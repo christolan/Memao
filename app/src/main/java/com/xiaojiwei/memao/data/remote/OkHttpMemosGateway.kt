@@ -363,7 +363,7 @@ class OkHttpMemosGateway(
     }
 
     private fun origin(account: Account): HttpUrl = MemosProtocol.serverOrigin(account.serverUrl)
-    private fun token(account: Account): String = tokenProvider(account.id)?.also(::requireToken)
+    private fun token(account: Account): String = tokenProvider(account.credentialKey)?.also(::requireToken)
         ?: throw MemosException("此账号缺少 Token，请重新连接", 401)
     private fun requireToken(token: String) {
         // Validate before OkHttp builds Authorization: its validation exception

@@ -98,7 +98,7 @@ class MemaoRepository(
                 }
                 dao.resetInterruptedSync()
                 recoverLocalFiles()
-                tokenVault.retainAccounts(stored.map { it.id }.toSet())
+                tokenVault.retainAccounts(stored.map { ModelCodec.account(it.payload).credentialKey }.toSet())
                 initialized.complete(Unit)
             } catch (error: Exception) { initialized.completeExceptionally(error) }
         }
@@ -119,23 +119,70 @@ class MemaoRepository(
     suspend fun connect(server: String, token: String): Account = withContext(Dispatchers.IO) {
         initialized.await()
         val origin = DomainRules.normalizeServer(server)
+        val credential = token.trim()
+        val info = inspectAccount(origin, credential)
+        val value = localLock.withLock { saveConnection(origin, info, credential, savedAccounts()) }
+        selectAccount(value.id)
+        value
+    }
+
+    suspend fun editAccount(id: String, server: String, token: String): Account = withContext(Dispatchers.IO) {
+        initialized.await()
+        val previous = account(id)
+        val origin = DomainRules.normalizeServer(server)
+        val savedToken = tokenVault.get(previous.credentialKey)
+        val credential = token.trim().ifEmpty { requireNotNull(savedToken) { "请填写新的访问令牌" } }
+        if (origin != previous.serverUrl && credential != savedToken) {
+            requireNotNull(savedToken) { "请先更新原地址的访问令牌，再修改服务器地址" }
+            val original = inspectAccount(origin, savedToken)
+            require(original.userName == previous.userName) { "新地址无法验证原账号" }
+        }
+        val info = inspectAccount(origin, credential)
+        require(origin == previous.serverUrl || info.userName == previous.userName) { "新地址返回了不同的账号" }
+        syncLock.withLock {
+            localLock.withLock {
+                val accounts = savedAccounts()
+                val current = accounts.firstOrNull { it.id == id }
+                check(current?.credentialKey == previous.credentialKey) { "该账号已变更，请重新打开编辑" }
+                if (origin != previous.serverUrl) {
+                    require(accounts.none { it.id != id && it.serverUrl == origin && it.userName == info.userName }) {
+                        "该服务器账号已存在"
+                    }
+                    persistConnection(origin, info, credential, id, previous.credentialKey)
+                } else saveConnection(origin, info, credential, accounts)
+            }
+        }
+    }
+
+    private suspend fun inspectAccount(origin: String, token: String): ConnectionInfo {
         require(token.isNotBlank()) { "请填写 Memos Token" }
-        val info = gateway.inspect(origin, token.trim())
+        val info = gateway.inspect(origin, token)
         require(info.version.removePrefix("v") == "0.31.0") { "首版只支持 Memos 0.31.0；当前实例为 ${info.version}" }
         require(info.userName.startsWith("users/")) { "服务器未返回有效的账号身份" }
-        val id = hash("$origin\n${info.userName}")
-        val value = Account(id, origin, info.userName, info.displayName.ifBlank { info.username.ifBlank { info.userName } }, info.username, info.version, info.commit)
-        localLock.withLock {
-            val previous = tokenVault.get(id)
-            tokenVault.put(id, token.trim())
-            try { dao.putAccount(AccountRecord(id, ModelCodec.account(value))) }
-            catch (error: Exception) {
-                if (previous == null) tokenVault.remove(id) else tokenVault.put(id, previous)
-                throw error
-            }
-            synchronized(searchHistoryLock) { removedSearchAccounts.remove(id) }
+        return info
+    }
+
+    private suspend fun savedAccounts(): List<Account> = dao.accounts().map { ModelCodec.account(it.payload) }
+
+    private suspend fun saveConnection(origin: String, info: ConnectionInfo, token: String, accounts: List<Account>): Account {
+        val existing = accounts.firstOrNull { it.serverUrl == origin && it.userName == info.userName }
+        val defaultId = hash("$origin\n${info.userName}")
+        val id = existing?.id ?: defaultId.takeUnless { candidate -> accounts.any { it.id == candidate } } ?: newUid()
+        return persistConnection(origin, info, token, id, existing?.credentialKey)
+    }
+
+    private suspend fun persistConnection(origin: String, info: ConnectionInfo, token: String, id: String, previousKey: String?): Account = withContext(NonCancellable) {
+        val key = if (previousKey == null) id else newUid()
+        val value = Account(id, origin, info.userName, info.displayName.ifBlank { info.username.ifBlank { info.userName } },
+            info.username, info.version, info.commit, credentialKey = key)
+        tokenVault.put(key, token)
+        try { dao.putAccount(AccountRecord(id, ModelCodec.account(value))) }
+        catch (error: Exception) {
+            tokenVault.remove(key)
+            throw error
         }
-        selectAccount(id)
+        if (previousKey != null) runCatching { tokenVault.remove(previousKey) }
+        synchronized(searchHistoryLock) { removedSearchAccounts.remove(id) }
         value
     }
 
@@ -155,6 +202,7 @@ class MemaoRepository(
     private suspend fun removeAccountData(id: String) {
         synchronized(activeSends) { activeSends.filterKeys { it.startsWith("$id:") }.values.toList() }.forEach { it.cancel() }
         localLock.withLock {
+            val credentialKey = dao.account(id)?.let { ModelCodec.account(it.payload).credentialKey } ?: id
             database.withTransaction {
                 dao.deleteSyncOperations(id); dao.deleteSyncProgress(id)
                 dao.deleteAttempts(id); dao.deleteDrafts(id); dao.deleteMemos(id); dao.deleteBlobs(id); dao.deleteAccount(id)
@@ -164,7 +212,7 @@ class MemaoRepository(
                 removedSearchAccounts.add(id)
                 preferences.edit().remove("recent_searches_$id").apply()
             }
-            tokenVault.remove(id)
+            tokenVault.remove(credentialKey)
             File(root, id).deleteRecursively()
             preferences.edit().remove("viewed_$id").apply()
             membership.value = membership.value.filterKeys { it.accountId != id }
@@ -1097,7 +1145,9 @@ class MemaoRepository(
         if (error is MemosException && error.statusCode == 401) localLock.withLock {
             dao.account(owner.id)?.let { record ->
                 val current = ModelCodec.account(record.payload)
-                dao.putAccount(AccountRecord(owner.id, ModelCodec.account(current.copy(needsAuthentication = true))))
+                if (current.credentialKey == owner.credentialKey && !current.needsAuthentication) {
+                    dao.putAccount(AccountRecord(owner.id, ModelCodec.account(current.copy(needsAuthentication = true))))
+                }
             }
         }
     }

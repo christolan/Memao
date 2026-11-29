@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.xiaojiwei.memao.ui.MemaoApp
 import com.xiaojiwei.memao.ui.MemaoViewModel
+import com.xiaojiwei.memao.ui.UiPage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -35,26 +36,31 @@ class MainActivity : ComponentActivity() {
         }
         val vm=ViewModelProvider(this,factory)[MemaoViewModel::class.java]
         setContent {
-            var pending by remember {mutableStateOf<Pair<String,String>?>(null)}
+            var pending by remember {mutableStateOf<((Boolean)->Unit)?>(null)}
             var checking by remember {mutableStateOf(false)}
             val scope=rememberCoroutineScope()
             val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {granted ->
-                val credentials=pending
+                val complete=pending
                 pending=null
-                if(granted&&credentials!=null)vm.connect(credentials.first,credentials.second)
-                else if(!granted)vm.loginError("未获得局域网访问权限，无法连接局域网服务器。请允许权限后重试；已有缓存和草稿保留。")
+                complete?.invoke(granted)
             }
             MemaoApp(vm) {server,token ->
-                if(!checking)scope.launch {
+                if(!checking&&pending==null)scope.launch {
                     checking=true
+                    val editing=vm.state.pendingAuthentication
+                    fun complete(granted:Boolean) {
+                        if(vm.state.page!=UiPage.LOGIN||vm.state.pendingAuthentication!==editing)return
+                        if(granted)vm.connect(server,token)
+                        else vm.loginError("未获得局域网访问权限，无法连接局域网服务器。请允许权限后重试；已有缓存和草稿保留。")
+                    }
                     try {
                         val needsLocalPermission=Build.VERSION.SDK_INT>=37&&
                             checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK")!=PackageManager.PERMISSION_GRANTED&&
                             withContext(Dispatchers.IO){isLocalServer(server)}
                         if(needsLocalPermission) {
-                            pending=server to token
+                            pending=::complete
                             permission.launch("android.permission.ACCESS_LOCAL_NETWORK")
-                        } else vm.connect(server,token)
+                        } else complete(true)
                     } finally {checking=false}
                 }
             }

@@ -19,11 +19,13 @@ object ModelCodec {
         put("id", value.id); put("serverUrl", value.serverUrl); put("userName", value.userName)
         put("displayName", value.displayName); put("username", value.username)
         put("version", value.version); put("commit", value.commit); put("needsAuthentication", value.needsAuthentication)
+        put("credentialKey", value.credentialKey)
     }.toString()
 
     fun account(json: String): Account = JSONObject(json).run {
         Account(getString("id"), getString("serverUrl"), getString("userName"), getString("displayName"),
-            optString("username"), optString("version", "0.31.0"), optString("commit"), optBoolean("needsAuthentication"))
+            optString("username"), optString("version", "0.31.0"), optString("commit"), optBoolean("needsAuthentication"),
+            optString("credentialKey", getString("id")))
     }
 
     private fun attachmentJson(value: Attachment): JSONObject = JSONObject().apply {

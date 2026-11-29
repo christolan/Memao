@@ -22,6 +22,7 @@ data class Account(
     val version: String = "0.31.0",
     val commit: String = "",
     val needsAuthentication: Boolean = false,
+    val credentialKey: String = id,
 )
 
 data class Attachment(

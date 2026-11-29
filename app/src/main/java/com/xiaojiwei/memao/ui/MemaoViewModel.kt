@@ -122,6 +122,7 @@ class MemaoViewModel(
     private val editPreparationMutex=Mutex()
     private val mediaJobs=mutableMapOf<String,Job>()
     private var importTarget:Pair<String,String>?=null
+    private var accountEditSource=UiPage.ACCOUNTS
     private val connection=context.applicationContext.getSystemService(ConnectivityManager::class.java)
     private val networkCallback=object:ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network:Network){viewModelScope.launch {
@@ -167,10 +168,18 @@ class MemaoViewModel(
     private fun query()=currentList?.query?:notes.query
     fun connect(server:String,token:String) {
         if(state.busy)return
+        val editing=state.pendingAuthentication
         viewModelScope.launch {
             shellState=shellState.copy(busy=true,loginError=null)
             try {
                 flushEditorOrThrow()
+                if(editing!=null) {
+                    val account=repository.editAccount(editing.id,server,token)
+                    repository.requestSync()
+                    shellState=shellState.copy(pendingAuthentication=null,page=accountEditSource,loginError=null,
+                        message=if(account.id==editing.id)"账号已保存" else "已新增服务器账号")
+                    return@launch
+                }
                 val previousAccount=state.accountId
                 val account=repository.connect(server,token)
                 repository.requestSync()
@@ -186,6 +195,7 @@ class MemaoViewModel(
     fun loginError(message:String){shellState=shellState.copy(loginError=message)}
     fun showLogin(account:Account?=null) {leaveEditor {
         if(shellState.page==UiPage.SEARCH)search.close()
+        if(account!=null)accountEditSource=shellState.page
         shellState=shellState.copy(page=UiPage.LOGIN,pendingAuthentication=account,loginError=null,loading=false,refreshing=false)
     }}
     fun navigate(page:UiPage) {
@@ -470,6 +480,10 @@ class MemaoViewModel(
         }
     }
     fun back() {
+        if(state.page==UiPage.LOGIN&&state.pendingAuthentication!=null) {
+            if(!state.busy)shellState=shellState.copy(page=accountEditSource,pendingAuthentication=null,loginError=null)
+            return
+        }
         val preparing=shellState.preparingMemo!=null
         cancelMemoRequest()
         if(state.editor!=null)leaveEditor {shellState=shellState.copy(paneOpen=false,draftDetail=null)}
