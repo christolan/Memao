@@ -11,7 +11,7 @@ class MemosProtocolTest {
         val keyword = "中文 A_% \"quote\" \\slash\nnext"
         val value = MemosProtocol.filter("users/test-user", MemoQuery(keyword = keyword, tag = "x\"y"))
         assertEquals(
-            "creator == \"users/test-user\" && space == null && \"x\\\"y\" in tags && " +
+            "creator == \"users/test-user\" && space == null && parent == null && \"x\\\"y\" in tags && " +
                 "content.contains(\"中文 A_% \\\"quote\\\" \\\\slash\\nnext\")",
             value,
         )
@@ -19,16 +19,16 @@ class MemosProtocolTest {
     }
 
     @Test fun archiveFilterHasNoKeywordOrTag() {
-        assertEquals("creator == \"users/self\" && space == null",
+        assertEquals("creator == \"users/self\" && space == null && parent == null",
             MemosProtocol.filter("users/self", MemoQuery(archived = true, keyword = "word", tag = "tag")))
     }
 
     @Test fun untaggedFilterUsesArraySizeAndPreservesOwnerAndKeywordConstraints() {
-        assertEquals("creator == \"users/self\" && space == null && size(tags) == 0 && content.contains(\"Hello \\\"world\\\"\")",
+        assertEquals("creator == \"users/self\" && space == null && parent == null && size(tags) == 0 && content.contains(\"Hello \\\"world\\\"\")",
             MemosProtocol.filter("users/self", MemoQuery(keyword = "Hello \"world\"", untagged = true)))
-        assertEquals("creator == \"users/self\" && space == null && \"无标签\" in tags",
+        assertEquals("creator == \"users/self\" && space == null && parent == null && \"无标签\" in tags",
             MemosProtocol.filter("users/self", MemoQuery(tag = "无标签")))
-        assertEquals("creator == \"users/self\" && space == null",
+        assertEquals("creator == \"users/self\" && space == null && parent == null",
             MemosProtocol.filter("users/self", MemoQuery(archived = true, keyword = "word", untagged = true)))
     }
 

@@ -102,7 +102,7 @@ private fun MediaImage(
     val c=LocalMemaoColors.current
     val metadataRatio = if (item.width > 0 && item.height > 0) item.width.toFloat() / item.height else 1.5f
     var loadedRatio by remember(item.key, item.file, metadataRatio) { mutableFloatStateOf(metadataRatio) }
-    LaunchedEffect(item.key,item.file) {if(item.file==null&&!item.loading)onLoad(item)}
+    LaunchedEffect(item.key) { onLoad(item) }
     val size = if (feedLayout && !square) {
         modifier.sizeIn(maxWidth = FeedSingleImageMaxEdge, maxHeight = FeedSingleImageMaxEdge)
     } else {
@@ -199,7 +199,7 @@ fun ImageGallery(items:List<MediaDisplay>,initialIndex:Int,onLoad:(MediaDisplay)
                         y=(y+pan.y).coerceIn(-limitY,limitY)
                     }
                 }
-                LaunchedEffect(item.key,item.file) {if(item.file==null&&!item.loading)onLoad(item)}
+                LaunchedEffect(item.key) { onLoad(item) }
                 Box(Modifier.fillMaxSize().onSizeChanged {viewport=it}.clip(RoundedCornerShape(0.dp)).transformable(transform,canPan={scale>1f}),contentAlignment=Alignment.Center) {
                     if(item.file!=null)AsyncImage(model=item.file,contentDescription=item.filename,contentScale=ContentScale.Fit,
                         modifier=Modifier.fillMaxSize().graphicsLayer {scaleX=scale;scaleY=scale;translationX=x;translationY=y})

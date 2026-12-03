@@ -566,7 +566,7 @@ class AdaptiveDrawerTest {
         @Volatile var nextPageToken = ""
         @Volatile var failure: Exception? = null
         @Volatile var lastQuery: MemoQuery? = null
-        override suspend fun inspect(serverUrl: String, token: String) = ConnectionInfo("users/1", "测试账号", version = "0.31.0")
+        override suspend fun inspect(serverUrl: String, token: String) = ConnectionInfo("users/1", "测试账号", version = "26.11.3")
         override suspend fun list(account: Account, query: MemoQuery, pageToken: String): MemoPage {
             lastQuery = query
             listCalls.incrementAndGet()

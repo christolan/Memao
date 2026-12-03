@@ -14,4 +14,16 @@ interface MemosGateway {
     suspend fun upload(account: Account, request: UploadFile): Attachment
     /** Atomically persist complete bytes at destination; no Token on external origins. */
     suspend fun download(account: Account, attachment: Attachment, destination: File)
+
+    suspend fun refreshAttachment(
+        account: Account,
+        attachment: Attachment,
+        destination: File,
+        validator: AttachmentValidator?,
+    ): AttachmentValidator? {
+        download(account, attachment, destination)
+        return AttachmentValidator()
+    }
 }
+
+data class AttachmentValidator(val etag: String = "", val lastModified: String = "")

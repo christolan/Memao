@@ -423,7 +423,7 @@ class UntaggedFilterTest {
         @Volatile var offline = false
         fun lastCall(): ListCall = synchronized(calls) { calls.last() }
         fun callCount() = calls.size
-        override suspend fun inspect(serverUrl: String, token: String) = ConnectionInfo("users/1", "隔离筛选账号", version = "0.31.0")
+        override suspend fun inspect(serverUrl: String, token: String) = ConnectionInfo("users/1", "隔离筛选账号", version = "26.11.3")
         override suspend fun list(account: Account, query: MemoQuery, pageToken: String): MemoPage {
             calls.add(ListCall(query, pageToken))
             if (offline) throw IOException("Fixture is offline")

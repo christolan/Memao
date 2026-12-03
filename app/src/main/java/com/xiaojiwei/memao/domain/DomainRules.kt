@@ -31,12 +31,12 @@ object DomainRules {
         Regex("""(?:^|\s)#([\p{L}\p{N}_-]+)""").findAll(content).map { it.groupValues[1] }.distinct().toList()
 
     fun sameBase(left: Memo, right: Memo): Boolean =
-        left.name == right.name && left.creator == right.creator && left.space == right.space &&
+        left.name == right.name && left.creator == right.creator && left.space == right.space && left.parent == right.parent &&
             left.content == right.content && left.visibility == right.visibility && left.state == right.state &&
             left.attachments.map { listOf(it.name, it.filename, it.type, it.size.toString(), it.externalLink) } ==
             right.attachments.map { listOf(it.name, it.filename, it.type, it.size.toString(), it.externalLink) }
 
-    fun isOwnPersonal(memo: Memo, userName: String): Boolean = memo.creator == userName && memo.space.isNullOrEmpty()
+    fun isOwnPersonal(memo: Memo, userName: String): Boolean = memo.creator == userName && memo.space.isNullOrEmpty() && memo.parent == null
 
     /** A resource cannot be deleted while preserved source still points at it. */
     fun validateAttachmentRemoval(base: Memo?, content: String, retainedNames: Set<String>) {

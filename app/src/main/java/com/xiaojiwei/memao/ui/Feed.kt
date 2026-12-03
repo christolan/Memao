@@ -273,7 +273,7 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
         }
     }
     MmRule()
-    if(deleting)MmDialog("删除这条笔记？","这条笔记及关联附件将被删除。",onDismiss={deleting=false},
+    if(deleting)MmDialog("删除这条笔记？","这条笔记、关联附件和所有评论及回复都会被删除。",onDismiss={deleting=false},
         actions={MmButton("取消",{deleting=false});MmButton("删除笔记",{deleting=false;vm.deleteMemo(memo)},danger=true)})
 }
 

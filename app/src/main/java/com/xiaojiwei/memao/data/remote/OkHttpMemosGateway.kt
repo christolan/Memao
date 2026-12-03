@@ -2,6 +2,8 @@ package com.xiaojiwei.memao.data.remote
 
 import com.xiaojiwei.memao.model.Account
 import com.xiaojiwei.memao.model.Attachment
+import com.xiaojiwei.memao.model.AttachmentValidator
+import com.xiaojiwei.memao.model.MEMOS_VERSION
 import com.xiaojiwei.memao.model.ConnectionInfo
 import com.xiaojiwei.memao.model.CreateMemo
 import com.xiaojiwei.memao.model.Memo
@@ -38,10 +40,6 @@ import java.util.Base64
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resumeWithException
 
-/**
- * Memos 0.31 REST gateway. Transport retries and implicit redirects are disabled:
- * a failed write may already have committed, and credentials are origin scoped.
- */
 class OkHttpMemosGateway(
     private val tokenProvider: (String) -> String?,
     client: OkHttpClient = OkHttpClient(),
@@ -62,12 +60,12 @@ class OkHttpMemosGateway(
     override suspend fun inspect(serverUrl: String, token: String): ConnectionInfo = io {
         val origin = MemosProtocol.serverOrigin(serverUrl)
         requireToken(token)
-        val profile = json(origin, endpoint(origin, "api/v1/instance/profile"), token)
+        val profile = json(origin, endpoint(origin, "api/instance/profile"), token)
         val version = profile.optString("version").removePrefix("v")
-        if (version != "0.31.0") throw MemosException(
-            "首版仅支持 Memos 0.31.0，当前服务器版本为 ${version.ifBlank { "未知" }}",
+        if (version != MEMOS_VERSION) throw MemosException(
+            "需要 Memos $MEMOS_VERSION，当前服务器版本为 ${version.ifBlank { "未知" }}", 412,
         )
-        val user = json(origin, endpoint(origin, "api/v1/auth/me"), token).getJSONObject("user")
+        val user = json(origin, endpoint(origin, "api/auth/me"), token).getJSONObject("user")
         ConnectionInfo(
             userName = MemosProtocol.resourceName(user.getString("name"), "users"),
             displayName = user.optString("displayName").ifBlank { user.optString("username") },
@@ -79,7 +77,7 @@ class OkHttpMemosGateway(
 
     override suspend fun list(account: Account, query: MemoQuery, pageToken: String): MemoPage = io {
         val origin = origin(account)
-        val url = endpoint(origin, "api/v1/memos").newBuilder()
+        val url = endpoint(origin, "api/memos").newBuilder()
             .addQueryParameter("state", if (query.archived) "ARCHIVED" else "NORMAL")
             .addQueryParameter("pageSize", query.pageSize.coerceIn(1, 1000).toString())
             .addQueryParameter("orderBy", if (query.updatedSince == null) "create_time desc" else "update_time asc, name asc")
@@ -103,17 +101,17 @@ class OkHttpMemosGateway(
     override suspend fun tags(account: Account): List<TagCount> = io {
         val origin = origin(account)
         MemosProtocol.resourceName(account.userName, "users")
-        val url = endpoint(origin, "api/v1/${account.userName}:getStats").newBuilder()
-            .addQueryParameter("filter", "space == null")
+        val url = endpoint(origin, "api/${account.userName}:getStats").newBuilder()
+            .addQueryParameter("filter", MemosProtocol.PERSONAL_FILTER)
             .build()
-        val values = json(origin, url, token(account)).optJSONObject("tagCount") ?: JSONObject()
+        val values = json(origin, url, token(account)).optJSONObject("tagCounts") ?: JSONObject()
         values.keys().asSequence().map { TagCount(it, values.optInt(it)) }
             .sortedBy { it.tag }.toList()
     }
 
     override suspend fun create(account: Account, request: CreateMemo): Memo = io {
         val origin = origin(account)
-        val url = endpoint(origin, "api/v1/memos").newBuilder()
+        val url = endpoint(origin, "api/memos").newBuilder()
             .addQueryParameter("memoId", MemosProtocol.uid(request.uid)).build()
         val body = JSONObject()
             .put("content", request.content)
@@ -157,7 +155,7 @@ class OkHttpMemosGateway(
             validateUploadIdentity(it, request)
             return@io it
         }
-        val uploadUrl = endpoint(origin, "api/v1/attachments:upload")
+        val uploadUrl = endpoint(origin, "api/attachments:upload")
         val specification = JSONObject()
             .put("attachment", JSONObject().put("filename", request.filename).put("type", request.type))
             .put("attachmentId", request.uid)
@@ -214,7 +212,16 @@ class OkHttpMemosGateway(
         throw MemosException("上传未完成")
     }
 
-    override suspend fun download(account: Account, attachment: Attachment, destination: File): Unit = io {
+    override suspend fun download(account: Account, attachment: Attachment, destination: File) {
+        refreshAttachment(account, attachment, destination, null)
+    }
+
+    override suspend fun refreshAttachment(
+        account: Account,
+        attachment: Attachment,
+        destination: File,
+        validator: AttachmentValidator?,
+    ): AttachmentValidator? = io {
         val origin = origin(account)
         val url = if (attachment.externalLink.isNotBlank()) {
             origin.resolve(attachment.externalLink)
@@ -228,9 +235,12 @@ class OkHttpMemosGateway(
         val directory = destination.absoluteFile.parentFile ?: throw MemosException("附件保存目录无效")
         if (!directory.exists() && !directory.mkdirs()) throw MemosException("无法创建附件保存目录")
         val temporary = File.createTempFile(".import-", ".part", directory)
+        val token = token(account)
         try {
-            downloadResponse(origin, url, token(account)).use { response ->
-                if (!response.isSuccessful) throw failure(response, token(account), false)
+            val downloaded = downloadResponse(origin, url, token, validator).use { response ->
+                if (response.code == 304 && validator != null) return@io null
+                if (!response.isSuccessful) throw failure(response, token, false)
+                val headers = AttachmentValidator(response.header("ETag").orEmpty(), response.header("Last-Modified").orEmpty())
                 val body = response.body ?: throw MemosException("服务器返回了空附件")
                 FileOutputStream(temporary).use { output ->
                     body.byteStream().use { input ->
@@ -246,6 +256,7 @@ class OkHttpMemosGateway(
                 }
                 val expected = body.contentLength()
                 if (expected >= 0 && temporary.length() != expected) throw MemosException("附件未完整下载，请重试")
+                headers
             }
             currentCoroutineContext().ensureActive()
             try {
@@ -255,6 +266,7 @@ class OkHttpMemosGateway(
                 // Same-directory rename is atomic on Android's private-file filesystem.
                 if (!temporary.renameTo(destination)) throw MemosException("无法保存完整附件")
             }
+            downloaded
         } finally {
             temporary.delete()
         }
@@ -273,12 +285,23 @@ class OkHttpMemosGateway(
         }
     }
 
-    private suspend fun downloadResponse(origin: HttpUrl, initial: HttpUrl, token: String): Response {
+    private suspend fun downloadResponse(
+        origin: HttpUrl,
+        initial: HttpUrl,
+        token: String,
+        validator: AttachmentValidator?,
+    ): Response {
         var target = initial
         var mayAuthenticate = sameOrigin(origin, initial)
         repeat(6) { hop ->
             val request = Request.Builder().url(target).get().apply {
                 if (mayAuthenticate && sameOrigin(origin, target)) header("Authorization", "Bearer $token")
+                if (hop == 0 && sameOrigin(origin, initial)) {
+                    when {
+                        !validator?.etag.isNullOrEmpty() -> header("If-None-Match", validator.etag)
+                        !validator?.lastModified.isNullOrEmpty() -> header("If-Modified-Since", validator.lastModified)
+                    }
+                }
             }.build()
             val response = execute(request, false)
             if (response.code !in REDIRECT_CODES) return response
@@ -312,7 +335,7 @@ class OkHttpMemosGateway(
             .method(method, body).build()
         try {
             return execute(request, write).use { response ->
-                if (!response.isSuccessful) throw failure(response, token, write)
+                if (!response.isSuccessful) throw failure(response, token, write, api = true)
                 val text = response.body?.string().orEmpty()
                 if (text.isBlank()) JSONObject() else try {
                     JSONObject(text)
@@ -343,8 +366,37 @@ class OkHttpMemosGateway(
         }
     }
 
-    private fun failure(response: Response, token: String, write: Boolean): MemosException {
-        val body = response.body?.string().orEmpty()
+    private fun failure(response: Response, token: String, write: Boolean, api: Boolean = false): MemosException {
+        val body = try {
+            JSONObject(response.body?.string().orEmpty())
+        } catch (_: org.json.JSONException) {
+            JSONObject()
+        }
+        if (api && (response.code == 410 || response.code == 404 && body.optInt("code") != 5)) {
+            return MemosException("服务器 API 不可用，请确认运行 Memos $MEMOS_VERSION", 412)
+        }
+        val info = body.optJSONArray("details")?.let { details ->
+            (0 until details.length()).asSequence().mapNotNull { details.optJSONObject(it) }
+                .firstOrNull { it.optString("domain") == "memos.api" && it.has("reason") }
+        }
+        val reason = info?.optString("reason").orEmpty()
+        val metadata = info?.optJSONObject("metadata")
+        val retryAfter = if (response.code == 429) {
+            (response.header("Retry-After")?.toLongOrNull()
+                ?: metadata?.optLong("retry_after_seconds") ?: 0).coerceIn(0, 86_400)
+        } else 0
+        if (reason == "QUOTA_EXCEEDED") {
+            val usage = when (metadata?.optString("metric")) {
+                "MEMO_CONTENT_BYTES" -> "笔记正文大小"
+                "MEMO_COUNT" -> "笔记数量"
+                "UPLOAD_BYTES" -> "单个附件大小"
+                "STORAGE_BYTES" -> "附件存储空间"
+                else -> "服务器使用配额"
+            }
+            val unit = if (metadata?.optString("metric") == "MEMO_COUNT") " 条" else " 字节"
+            val limit = metadata?.optLong("limit", -1)?.takeIf { it >= 0 }?.let { "（上限 $it$unit）" }.orEmpty()
+            return MemosException("${usage}已超限$limit，草稿已保留", response.code, reason = reason)
+        }
         val fallback = when (response.code) {
             401 -> "Token 无效或已过期，请更新该账号令牌"
             403 -> "没有权限执行此操作"
@@ -355,11 +407,10 @@ class OkHttpMemosGateway(
             in 300..399 -> "服务器接口发生重定向，请检查根地址"
             else -> "服务器请求失败（${response.code}）"
         }
-        val detail = try {
-            JSONObject(body).optString("message").replace(token, "[令牌]").take(240)
-        } catch (_: org.json.JSONException) { "" }
+        val detail = body.optString("message").replace(token, "[令牌]").take(240)
         val message = if (detail.isBlank() || response.code == 401) fallback else "$fallback：$detail"
-        return MemosException(message, response.code, write && response.code >= 500)
+        return MemosException(message, response.code, write && response.code >= 500, reason = reason,
+            retryAfterSeconds = retryAfter)
     }
 
     private fun origin(account: Account): HttpUrl = MemosProtocol.serverOrigin(account.serverUrl)
@@ -375,11 +426,11 @@ class OkHttpMemosGateway(
     private fun endpoint(origin: HttpUrl, path: String): HttpUrl =
         origin.newBuilder().addPathSegments(path).build()
     private fun resource(origin: HttpUrl, name: String, collection: String): HttpUrl =
-        endpoint(origin, "api/v1/${MemosProtocol.resourceName(name, collection)}")
+        endpoint(origin, "api/${MemosProtocol.resourceName(name, collection)}")
     private fun isPersonal(account: Account, memo: Memo): Boolean =
-        memo.creator == account.userName && memo.space.isNullOrBlank()
+        memo.creator == account.userName && memo.space.isNullOrBlank() && memo.parent == null
     private fun ownMemo(account: Account, memo: Memo): Memo {
-        if (!isPersonal(account, memo)) throw MemosException("只能访问本人个人笔记", 403)
+        if (!isPersonal(account, memo)) throw MemosException("只能访问本人个人笔记", 403, reason = "MEMO_OUTSIDE_SCOPE")
         return memo
     }
 

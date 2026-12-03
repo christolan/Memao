@@ -28,6 +28,7 @@ import com.xiaojiwei.memao.domain.DELETE
 import com.xiaojiwei.memao.domain.FAILED
 import com.xiaojiwei.memao.domain.QUEUED
 import com.xiaojiwei.memao.domain.RETRYABLE
+import com.xiaojiwei.memao.domain.REVIEW_DELETE
 import com.xiaojiwei.memao.domain.SENDING
 import com.xiaojiwei.memao.model.ConflictChoice
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
@@ -39,7 +40,7 @@ internal fun SyncSettingsEntry(vm: MemaoViewModel) {
     val id = vm.state.accountId ?: return
     val operations by remember(id) { vm.repository.syncOperations(id) }.collectAsStateWithLifecycle(emptyList())
     val progress by remember(id) { vm.repository.syncProgress(id) }.collectAsStateWithLifecycle(null)
-    val issueCount = operations.count { it.status == CONFLICT || it.status == FAILED || it.status == RETRYABLE } + if (progress?.error != null) 1 else 0
+    val issueCount = operations.count { it.status in setOf(CONFLICT, FAILED, RETRYABLE, REVIEW_DELETE) } + if (progress?.error != null) 1 else 0
     val completedAt = progress?.completedAt ?: 0
     val colors = LocalMemaoColors.current
     val summary = when {
@@ -73,6 +74,7 @@ internal fun SyncPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
     val progress by remember(account.id) { vm.repository.syncProgress(account.id) }.collectAsStateWithLifecycle(null)
     val scope = rememberCoroutineScope()
     var selected by remember(account.id) { mutableStateOf<Long?>(null) }
+    var deleteReview by remember(account.id) { mutableStateOf<Long?>(null) }
     var error by remember(account.id) { mutableStateOf<String?>(null) }
     var acting by remember(account.id) { mutableStateOf(false) }
     val colors = LocalMemaoColors.current
@@ -105,6 +107,17 @@ internal fun SyncPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
         return
     }
 
+    deleteReview?.let { id ->
+        MmDialog("确认同步删除？", "这条笔记、关联附件和所有评论及回复都会被删除。",
+            onDismiss = { deleteReview = null }, actions = {
+                MmButton("取消", { deleteReview = null })
+                MmButton("继续删除", {
+                    deleteReview = null
+                    act { vm.repository.retryOperation(account.id, id, confirmMigratedDelete = true) }
+                }, danger = true)
+            })
+    }
+
     Column(modifier.fillMaxWidth()) {
         MmTopBar("同步管理", vm::back)
         Column(
@@ -121,7 +134,7 @@ internal fun SyncPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
                 MmButton("重试读取", vm.repository::requestSync)
             }
             val groups = listOf(
-                "需要处理" to operations.filter { it.status == FAILED || it.status == RETRYABLE || it.status == CONFLICT },
+                "需要处理" to operations.filter { it.status in setOf(FAILED, RETRYABLE, CONFLICT, REVIEW_DELETE) },
                 "正在同步" to operations.filter { it.status == SENDING },
                 "待同步" to operations.filter { it.status == QUEUED },
             )
@@ -133,6 +146,7 @@ internal fun SyncPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
                     items.forEach { operation ->
                         val status = when (operation.status) {
                             FAILED, RETRYABLE -> "同步失败 · ${operation.error ?: "请求失败"}"
+                            REVIEW_DELETE -> "服务端已升级 · 删除待确认"
                             CONFLICT -> if (operation.kind == DELETE) "有冲突 · 删除已暂停" else "有冲突 · 已保留版本"
                             SENDING -> "同步中"
                             else -> when (operation.kind) {
@@ -145,10 +159,11 @@ internal fun SyncPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f).padding(end = 12.dp, top = 8.dp, bottom = 8.dp)) {
                                 Text(name, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(status, color = if (operation.status == FAILED || operation.status == RETRYABLE || operation.status == CONFLICT) colors.danger else colors.secondary,
+                                Text(status, color = if (operation.status in setOf(FAILED, RETRYABLE, CONFLICT, REVIEW_DELETE)) colors.danger else colors.secondary,
                                     style = MaterialTheme.typography.bodySmall)
                             }
                             when {
+                                operation.status == REVIEW_DELETE -> MmButton("复核删除", { deleteReview = operation.id }, enabled = !acting)
                                 operation.status == FAILED || operation.status == RETRYABLE -> MmButton("重试", { act { vm.repository.retryOperation(account.id, operation.id) } }, enabled = !acting)
                                 operation.status == CONFLICT -> MmButton("查看版本", { error = null; selected = operation.id }, enabled = !acting)
                             }
@@ -179,7 +194,7 @@ private fun SyncConflictPage(operation: SyncOperation, acting: Boolean, error: S
         add(if (deleting) Triple(ConflictChoice.KEEP_SERVER, "取消删除", "恢复笔记并显示服务器版本。")
             else Triple(ConflictChoice.KEEP_SERVER, "采用服务器版本", if (editing) "本机版本留在草稿箱。" else "恢复服务器上的笔记状态。"))
         if (server != null) {
-            add(if (deleting) Triple(ConflictChoice.OVERWRITE, "继续删除", "删除上方显示的服务器版本。")
+            add(if (deleting) Triple(ConflictChoice.OVERWRITE, "继续删除", "删除服务器版本及其附件、评论和回复。")
                 else Triple(ConflictChoice.OVERWRITE, "采用本机版本", "将本机版本同步到原笔记。"))
         }
         if (editing) add(Triple(ConflictChoice.SAVE_AS_NEW, "另存为新笔记", "保留原笔记的服务器版本，并将本机版本另存为私密笔记。"))

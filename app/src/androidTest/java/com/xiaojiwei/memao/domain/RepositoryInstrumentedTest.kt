@@ -379,7 +379,7 @@ class RepositoryInstrumentedTest {
             Memo("memos/$uid", content, account.userName, created, created, visibility, attachments = attachments).also { memos[it.name] = it }
 
         private fun online() { if (offline) throw IOException("offline") }
-        override suspend fun inspect(serverUrl: String, token: String): ConnectionInfo = ConnectionInfo("users/$token", "测试$token", version = "0.31.0")
+        override suspend fun inspect(serverUrl: String, token: String): ConnectionInfo = ConnectionInfo("users/$token", "测试$token", version = "26.11.3")
         override suspend fun list(account: Account, query: MemoQuery, pageToken: String): MemoPage {
             online()
             val items = memos.values.filter { DomainRules.isOwnPersonal(it, account.userName) && DomainRules.matches(it, query) }.sortedByDescending { it.createTime }

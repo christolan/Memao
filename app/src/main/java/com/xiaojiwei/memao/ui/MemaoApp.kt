@@ -186,7 +186,7 @@ fun MemaoApp(vm:MemaoViewModel,onConnect:(String,String)->Unit) {
             }
             if(gallery!=null) {
                 val current=gallery!!
-                val items=current.first.map {it.copy(file=it.file?:s.files[it.key],loading=it.key in s.loadingFiles)}
+                val items=current.first.map {it.copy(file=s.files[it.key]?:it.file,loading=it.key in s.loadingFiles)}
                 ImageGallery(items,current.second,{vm.loadMedia(it)},vm::closeGallery)
             }
         }

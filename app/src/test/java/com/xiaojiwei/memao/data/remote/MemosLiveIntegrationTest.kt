@@ -26,7 +26,6 @@ import java.awt.image.BufferedImage
 import java.util.concurrent.atomic.AtomicInteger
 import javax.imageio.ImageIO
 
-/** Opt-in: only an isolated loopback 0.31.0 instance, never a production server. */
 class MemosLiveIntegrationTest {
     @Test fun isolatedServerAudioOnlyAndManagementRoundTrip() = runBlocking {
         val credentialPath = System.getenv("MEMAO_TEST_CREDENTIALS")
@@ -39,7 +38,7 @@ class MemosLiveIntegrationTest {
         val token = credentials.getString("token")
         val gateway = OkHttpMemosGateway({ token })
         val info = gateway.inspect(origin.toString(), token)
-        assertEquals("0.31.0", info.version)
+        assertEquals("26.11.3", info.version)
         val account = Account("integration-only", origin.toString(), info.userName, info.displayName)
         val directory = Files.createTempDirectory("memao-live-network").toFile()
         val uid = newUid()
@@ -113,7 +112,7 @@ class MemosLiveIntegrationTest {
             try {
                 if (created) gateway.delete(account, memoName)
                 attachmentName?.let { name ->
-                    val request = Request.Builder().url(origin.newBuilder().addPathSegments("api/v1/$name").build())
+                    val request = Request.Builder().url(origin.newBuilder().addPathSegments("api/$name").build())
                         .header("Authorization", "Bearer $token").delete().build()
                     OkHttpClient().newCall(request).execute().use { response ->
                         check(response.isSuccessful || response.code == 404) {
@@ -158,7 +157,7 @@ class MemosLiveIntegrationTest {
         val uploadCalls = AtomicInteger()
         val http = OkHttpClient.Builder().addNetworkInterceptor { chain ->
             val request = chain.request()
-            if (request.method == "POST" && request.url.encodedPath == "/api/v1/attachments:upload") {
+            if (request.method == "POST" && request.url.encodedPath == "/api/attachments:upload") {
                 uploadCalls.incrementAndGet()
             }
             chain.proceed(request)
@@ -230,7 +229,7 @@ class MemosLiveIntegrationTest {
             fixture.memoNames.add(name)
             // Public visibility is seeded through the fixture HTTP API, not through
             // the client create method, which always creates PRIVATE memos.
-            val seeded = fixture.requestJson("POST", "/api/v1/memos?memoId=$uid", JSONObject()
+            val seeded = fixture.requestJson("POST", "/api/memos?memoId=$uid", JSONObject()
                 .put("content", "existing public ${newUid()}").put("visibility", "PUBLIC"))
             assertEquals("PUBLIC", seeded.getString("visibility"))
             val before = fixture.gateway.get(fixture.account, name)
@@ -278,6 +277,29 @@ class MemosLiveIntegrationTest {
         }
     }
 
+    @Test fun excludesCommentsFromNotesAndTagStatsAndReportsQuota() = runBlocking {
+        withLiveFixture { fixture ->
+            val ownTag = "top" + newUid()
+            val replyTag = "reply" + newUid()
+            val parent = fixture.create("Hello #$ownTag", emptyList())
+            val replyUid = newUid()
+            fixture.requestJson("POST", "/api/memos?memoId=$replyUid",
+                JSONObject().put("content", "Reply #$replyTag").put("parent", parent.name).put("visibility", "PRIVATE"))
+            val visible = fixture.gateway.list(fixture.account, MemoQuery(tag = replyTag))
+            assertTrue(visible.memos.isEmpty())
+            val tags = fixture.gateway.tags(fixture.account).map { it.tag }.toSet()
+            assertTrue(ownTag in tags)
+            assertFalse(replyTag in tags)
+            val replyError = runCatching { fixture.gateway.get(fixture.account, "memos/$replyUid") }.exceptionOrNull()
+            assertEquals("MEMO_OUTSIDE_SCOPE", (replyError as MemosException).reason)
+
+            val over = CreateMemo(newUid(), "a".repeat(8193), emptyList())
+            val quota = runCatching { fixture.gateway.create(fixture.account, over) }.exceptionOrNull()
+            assertEquals("QUOTA_EXCEEDED", (quota as MemosException).reason)
+            assertEquals(429, quota.statusCode)
+        }
+    }
+
     private suspend fun withLiveFixture(
         http: OkHttpClient = OkHttpClient(),
         block: suspend (LiveFixture) -> Unit,
@@ -292,7 +314,7 @@ class MemosLiveIntegrationTest {
         val token = credentials.getString("token")
         val gateway = OkHttpMemosGateway({ token }, http)
         val info = gateway.inspect(origin.toString(), token)
-        assertEquals("0.31.0", info.version)
+        assertEquals("26.11.3", info.version)
         val fixture = LiveFixture(
             Account("fixture-${newUid()}", origin.toString(), info.userName, info.displayName),
             gateway, http, token, Files.createTempDirectory("memao-live-fixture").toFile(),
@@ -355,7 +377,7 @@ class MemosLiveIntegrationTest {
                 try {
                     MemosProtocol.resourceName(name, "attachments")
                     val request = Request.Builder()
-                        .url(account.serverUrl.trimEnd('/') + "/api/v1/$name")
+                        .url(account.serverUrl.trimEnd('/') + "/api/$name")
                         .header("Authorization", "Bearer $token").delete().build()
                     http.newCall(request).execute().use { response ->
                         check(response.isSuccessful || response.code == 404) {

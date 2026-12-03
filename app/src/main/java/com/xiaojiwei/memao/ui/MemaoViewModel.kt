@@ -604,14 +604,20 @@ class MemaoViewModel(
     fun loadMedia(item:MediaDisplay,play:Boolean=false) {
         val id=state.accountId?:return
         val jobKey="$id|${item.key}"
-        if(item.file!=null){if(play)audio.toggle(item.file);return}
+        val playing=audio.state.value
+        val previousFile=item.file
+        if(play && previousFile!=null && previousFile.absolutePath==playing.path && playing.playing){audio.toggle(previousFile);return}
         if(jobKey in mediaJobs)return
         val original=sequenceOf(notes.state.memos,search.state.memos,archive.state.memos).flatten()
-            .flatMap {it.attachments.asSequence()}.find {it.name==item.key}?:return
+            .flatMap {it.attachments.asSequence()}.find {it.name==item.key}
+        if(original==null){
+            if(play && previousFile!=null)audio.toggle(previousFile)
+            return
+        }
         shellState=shellState.copy(loadingFiles=state.loadingFiles+item.key)
         mediaJobs[jobKey]=viewModelScope.launch {
             try {
-                val file=repository.localAttachment(id,original)?:repository.ensureAttachment(id,original)
+                val file=repository.ensureAttachment(id,original)
                 if(state.accountId==id){shellState=shellState.copy(files=state.files+(item.key to file));if(play)audio.toggle(file)}
             }catch(e:Exception){if(play)report(e)}
             finally {mediaJobs.remove(jobKey);if(state.accountId==id)shellState=shellState.copy(loadingFiles=state.loadingFiles-item.key)}

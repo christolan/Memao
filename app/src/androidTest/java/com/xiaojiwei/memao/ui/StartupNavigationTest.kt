@@ -525,7 +525,7 @@ class StartupNavigationTest {
         @Volatile var getCalls = 0
         var publishes = 0
         @Volatile var deletes = 0
-        override suspend fun inspect(serverUrl: String, token: String) = ConnectionInfo("users/1", "隔离测试账号", version = "0.31.0")
+        override suspend fun inspect(serverUrl: String, token: String) = ConnectionInfo("users/1", "隔离测试账号", version = "26.11.3")
         override suspend fun list(account: Account, query: MemoQuery, pageToken: String): MemoPage {
             val result = if (query.keyword.isNotEmpty() && searchMemo != null) searchMemo else memo
             return MemoPage(listOf(result).filter { deletes == 0 && it.archived == query.archived })

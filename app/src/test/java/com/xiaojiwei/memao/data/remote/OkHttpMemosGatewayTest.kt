@@ -2,6 +2,7 @@ package com.xiaojiwei.memao.data.remote
 
 import com.xiaojiwei.memao.model.Account
 import com.xiaojiwei.memao.model.Attachment
+import com.xiaojiwei.memao.model.AttachmentValidator
 import com.xiaojiwei.memao.model.MemoQuery
 import com.xiaojiwei.memao.model.MemosException
 import com.xiaojiwei.memao.model.UpdateMemo
@@ -34,6 +35,7 @@ class OkHttpMemosGatewayTest {
             assertEquals("opaque+/=", page.nextPageToken)
             val received = server.nextRequest()
             val url = (server.origin + received.target).toHttpUrlForTest()
+            assertEquals("/api/memos", url.encodedPath)
             assertEquals(MemosProtocol.filter(account.userName, query), url.queryParameter("filter"))
             assertEquals("create_time desc", url.queryParameter("orderBy"))
             assertEquals("token+/=", url.queryParameter("pageToken"))
@@ -63,12 +65,74 @@ class OkHttpMemosGatewayTest {
         listOf(
             """{"name":"memos/other","creator":"users/another","space":"","state":"NORMAL"}""",
             """{"name":"memos/space","creator":"users/self","space":"spaces/team","state":"NORMAL"}""",
+            """{"name":"memos/reply","creator":"users/self","parent":"memos/example","state":"NORMAL"}""",
         ).forEach { memo ->
             ScriptedServer { Reply(body = """{"memos":[$memo]}""") }.use { server ->
                 try {
                     OkHttpMemosGateway({ TOKEN }).list(account(server), MemoQuery())
                     fail("Out-of-scope data must be rejected")
                 } catch (error: MemosException) { assertTrue(error.message.orEmpty().contains("范围之外")) }
+            }
+        }
+    }
+
+    @Test fun checksTheVersionAndSeparatesMissingRoutesFromMissingMemos() = runBlocking {
+        ScriptedServer { request ->
+            when (request.target) {
+                "/api/instance/profile" -> Reply(body = """{"version":"26.11.3","commit":"verified"}""")
+                "/api/auth/me" -> Reply(body = """{"user":{"name":"users/self","username":"self"}}""")
+                "/api/memos/deleted" -> Reply(code = 404, body = """{"code":5,"message":"memo not found"}""")
+                else -> Reply(code = 404, body = """{"message":"Not Found"}""")
+            }
+        }.use { server ->
+            val gateway = OkHttpMemosGateway({ TOKEN })
+            assertEquals("verified", gateway.inspect(server.origin, TOKEN).commit)
+            val account = account(server)
+            assertEquals(404, (runCatching { gateway.get(account, "memos/deleted") }.exceptionOrNull() as MemosException).statusCode)
+            assertEquals(412, (runCatching { gateway.get(account, "memos/unrouted") }.exceptionOrNull() as MemosException).statusCode)
+        }
+        ScriptedServer { Reply(body = """{"version":"0.31.0"}""") }.use { server ->
+            val failure = runCatching { OkHttpMemosGateway({ TOKEN }).inspect(server.origin, TOKEN) }.exceptionOrNull()
+            assertEquals(412, (failure as MemosException).statusCode)
+            assertEquals("/api/instance/profile", server.nextRequest().target)
+            assertNull(server.requests.poll(150, TimeUnit.MILLISECONDS))
+        }
+    }
+
+    @Test fun distinguishesQuotaAndTemporaryRateLimits() = runBlocking {
+        listOf("QUOTA_EXCEEDED", "RATE_LIMITED").forEach { reason ->
+            val metadata = if (reason == "QUOTA_EXCEEDED") """"metric":"MEMO_CONTENT_BYTES","limit":"8192"""" else """"retry_after_seconds":"24""""
+            ScriptedServer {
+                Reply(code = 429, body = """{"code":8,"details":[{"domain":"memos.api","reason":"$reason","metadata":{$metadata}}]}""")
+            }.use { server ->
+                val gateway = OkHttpMemosGateway({ TOKEN })
+                val error = runCatching { gateway.create(account(server), CreateMemo("example", "content", emptyList())) }
+                    .exceptionOrNull() as MemosException
+                assertEquals(reason, error.reason)
+                assertFalse(error.uncertain)
+                assertEquals(if (reason == "RATE_LIMITED") 24L else 0L, error.retryAfterSeconds)
+                if (reason == "QUOTA_EXCEEDED") assertTrue(error.message.orEmpty().contains("8192"))
+            }
+        }
+    }
+
+    @Test fun revalidatesMediaAndLeavesTheExistingFileOn304() = runBlocking {
+        val etag = "\"file-v1\""
+        ScriptedServer { request ->
+            if (request.headers["if-none-match"] == etag) Reply(code = 304)
+            else Reply(body = "updated", headers = mapOf("ETag" to etag))
+        }.use { server ->
+            val directory = Files.createTempDirectory("memao-validation-test").toFile()
+            try {
+                val destination = File(directory, "cached").apply { writeText("previous") }
+                val gateway = OkHttpMemosGateway({ TOKEN })
+                val item = Attachment("attachments/example", "audio", "audio/wav")
+                assertNull(gateway.refreshAttachment(account(server), item, destination, AttachmentValidator(etag)))
+                assertEquals("previous", destination.readText())
+                assertEquals(AttachmentValidator(etag), gateway.refreshAttachment(account(server), item, destination, null))
+                assertEquals("updated", destination.readText())
+            } finally {
+                directory.deleteRecursively()
             }
         }
     }
@@ -191,7 +255,7 @@ class OkHttpMemosGatewayTest {
         val metadata = """{"name":"attachments/fixed-file","filename":"test.wav","type":"audio/wav","size":"5"}"""
         ScriptedServer { request ->
             if (request.method == "GET") {
-                if (finished) Reply(body = metadata) else Reply(code = 404, body = "{}")
+                if (finished) Reply(body = metadata) else Reply(code = 404, body = """{"code":5,"message":"not found"}""")
             } else {
                 val body = JSONObject(request.body.toString(Charsets.UTF_8))
                 if (body.has("spec")) {

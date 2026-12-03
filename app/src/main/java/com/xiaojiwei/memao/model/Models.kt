@@ -3,6 +3,8 @@ package com.xiaojiwei.memao.model
 import java.io.File
 import java.util.UUID
 
+const val MEMOS_VERSION = "26.11.3"
+
 fun newUid(): String = UUID.randomUUID().toString().replace("-", "")
 
 data class ConnectionInfo(
@@ -19,7 +21,7 @@ data class Account(
     val userName: String,
     val displayName: String,
     val username: String = "",
-    val version: String = "0.31.0",
+    val version: String = MEMOS_VERSION,
     val commit: String = "",
     val needsAuthentication: Boolean = false,
     val credentialKey: String = id,
@@ -52,6 +54,7 @@ data class Memo(
     val attachments: List<Attachment> = emptyList(),
     val tags: List<String> = emptyList(),
     val rawJson: String = "",
+    val parent: String? = null,
 ) {
     val uid: String get() = name.substringAfterLast('/')
     val archived: Boolean get() = state == "ARCHIVED"
@@ -139,4 +142,6 @@ class MemosException(
     val statusCode: Int = 0,
     val uncertain: Boolean = false,
     cause: Throwable? = null,
+    val reason: String = "",
+    val retryAfterSeconds: Long = 0,
 ) : Exception(message, cause)

@@ -138,7 +138,7 @@ class SettingsIntegrationTest {
         var writes = 0
         override suspend fun inspect(serverUrl: String, token: String): ConnectionInfo {
             val id = token.substringAfterLast('-')
-            return ConnectionInfo("users/$id", "设置测试账号$id", version = "0.31.0")
+            return ConnectionInfo("users/$id", "设置测试账号$id", version = "26.11.3")
         }
         override suspend fun list(account: Account, query: MemoQuery, pageToken: String) = MemoPage(listOf(memo(account)))
         override suspend fun tags(account: Account) = emptyList<TagCount>()

@@ -62,7 +62,7 @@ fun LoginPage(s:MemaoUiState,onConnect:(String,String)->Unit,onBack:(()->Unit)?,
                         if(serverError==null&&tokenError==null)onConnect(address,token.trim())
                     },Modifier.fillMaxWidth().testTag("connect"),primary=true,
                         enabled=!s.busy&&(editing==null||server.trim().trimEnd('/')!=editing.serverUrl||token.isNotBlank()))
-                    if(editing==null)Text("仅兼容 Memos 0.31.0 · 支持 HTTP 和 HTTPS",color=c.secondary,style=MaterialTheme.typography.bodySmall)
+                    if(editing==null)Text("需要 Memos 26.11.3 · 支持 HTTP 和 HTTPS",color=c.secondary,style=MaterialTheme.typography.bodySmall)
                     else Text("修改地址时，新地址需接受原令牌。",color=c.secondary,style=MaterialTheme.typography.bodySmall)
                 }
             }

@@ -1,6 +1,7 @@
 package com.xiaojiwei.memao.data.local
 
 import androidx.room.AutoMigration
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -10,6 +11,9 @@ import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "accounts")
@@ -29,6 +33,9 @@ data class BlobRecord(
     val path: String,
     val size: Long,
     val lastUsed: Long,
+    val etag: String? = null,
+    val lastModified: String? = null,
+    @ColumnInfo(defaultValue = "0") val checkedAt: Long = 0,
 )
 
 @Entity(tableName = "attempts", indices = [Index("accountId")])
@@ -57,6 +64,7 @@ data class SyncProgress(
     val reconciledAt: Long,
     val cursor: String?,
     val error: String?,
+    @ColumnInfo(defaultValue = "0") val retryAt: Long = 0,
 )
 
 @Dao
@@ -116,10 +124,20 @@ interface MemaoDao {
 
 @Database(
     entities = [AccountRecord::class, MemoRecord::class, DraftRecord::class, BlobRecord::class, AttemptRecord::class, SyncOperation::class, SyncProgress::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3, spec = MemaoDatabase.MigrationTo26::class),
+    ],
 )
 abstract class MemaoDatabase : RoomDatabase() {
     abstract fun dao(): MemaoDao
+
+    class MigrationTo26 : AutoMigrationSpec {
+        override fun onPostMigrate(connection: SQLiteConnection) {
+            connection.execSQL("UPDATE sync_progress SET cursor = NULL, reconciledAt = 0")
+            connection.execSQL("UPDATE sync_operations SET status = 'REVIEW_DELETE' WHERE kind = 'DELETE'")
+        }
+    }
 }

@@ -473,7 +473,7 @@ class IndependentPagesTest {
         }
         fun callCount(): Int = calls.size
         fun callsFor(archived: Boolean, second: Boolean = false) = synchronized(calls) { calls.count { it.query.archived == archived && it.second == second } }
-        override suspend fun inspect(serverUrl: String, token: String) = ConnectionInfo("users/1", "隔离分页账号", version = "0.31.0")
+        override suspend fun inspect(serverUrl: String, token: String) = ConnectionInfo("users/1", "隔离分页账号", version = "26.11.3")
         override suspend fun list(account: Account, query: MemoQuery, pageToken: String): MemoPage {
             val second = account.serverUrl.contains("second.")
             calls.add(ListCall(second, query, pageToken))

@@ -47,6 +47,7 @@ import org.json.JSONArray
 import org.json.JSONException
 
 private const val RECENT_SEARCH_LIMIT = 20
+private const val ATTACHMENT_RECHECK_MS = 60_000L
 
 class MemaoRepository(
     context: Context,
@@ -157,7 +158,7 @@ class MemaoRepository(
     private suspend fun inspectAccount(origin: String, token: String): ConnectionInfo {
         require(token.isNotBlank()) { "请填写 Memos Token" }
         val info = gateway.inspect(origin, token)
-        require(info.version.removePrefix("v") == "0.31.0") { "首版只支持 Memos 0.31.0；当前实例为 ${info.version}" }
+        if (info.version != MEMOS_VERSION) throw MemosException("需要 Memos $MEMOS_VERSION，当前服务器版本为 ${info.version}", 412)
         require(info.userName.startsWith("users/")) { "服务器未返回有效的账号身份" }
         return info
     }
@@ -350,52 +351,79 @@ class MemaoRepository(
         file.takeIf { it.isFile && it.canRead() && it.length() == record.size }
     }
 
-    suspend fun ensureAttachment(accountId: String, attachment: Attachment): File = withContext(Dispatchers.IO) {
+    suspend fun ensureAttachment(accountId: String, attachment: Attachment): File =
+        ensureAttachment(accountId, attachment, editLease = null)
+
+    private suspend fun ensureAttachment(accountId: String, attachment: Attachment, editLease: String?): File = withContext(Dispatchers.IO) {
         initialized.await()
         val id = attachmentKey(accountId, attachment)
         val lock = synchronized(blobLocks) { blobLocks.getOrPut(id) { Mutex() } }
         lock.withLock {
             val owner = account(accountId)
-            val cachedFile = localLock.withLock {
+            val cached = localLock.withLock {
                 account(accountId)
-                val cached = dao.blob(accountId, attachment.name)
-                if (cached?.id == id) {
-                    val file = File(cached.path)
-                    if (file.isFile && file.canRead() && file.length() == cached.size) {
-                        dao.putBlob(cached.copy(lastUsed = now()))
-                        return@withLock file
-                    }
+                dao.blob(accountId, attachment.name)?.takeIf {
+                    val file = File(it.path)
+                    it.id == id && file.isFile && file.canRead() && file.length() == it.size
                 }
-                null
             }
-            if (cachedFile != null) return@withLock cachedFile
-            val destination = blobFile(accountId, id)
+            val cachedFile = cached?.let { File(it.path) }
+            if (cached != null && cachedFile != null && cached.checkedAt >= now() - ATTACHMENT_RECHECK_MS) {
+                localLock.withLock {
+                    account(accountId)
+                    dao.putBlob(cached.copy(lastUsed = now()))
+                    editLease?.let { temporaryPins[it] = temporaryPins[it].orEmpty() + cached.path }
+                }
+                return@withLock cachedFile
+            }
+            val destination = blobFile(accountId, "$id.${newUid()}")
             val lease = "download:${newUid()}"
             localLock.withLock {
                 account(accountId)
-                temporaryPins[lease] = setOf(destination.absolutePath, destination.absolutePath + ".part")
+                temporaryPins[lease] = setOfNotNull(destination.absolutePath, cached?.path)
             }
             try {
-                // The network runs outside the global transaction lock so typing keeps saving.
-                gateway.download(owner, attachment, destination)
-                require(destination.isFile && destination.canRead()) { "附件尚未完整保存" }
+                val validator = cached?.let { AttachmentValidator(it.etag.orEmpty(), it.lastModified.orEmpty()) }
+                    ?.takeIf { it.etag.isNotEmpty() || it.lastModified.isNotEmpty() }
+                val response = gateway.refreshAttachment(owner, attachment, destination, validator)
+                val time = now()
+                val updated = if (response == null) {
+                    checkNotNull(cached).copy(lastUsed = time, checkedAt = time)
+                } else {
+                    require(destination.isFile && destination.canRead()) { "附件尚未完整保存" }
+                    BlobRecord(id, accountId, attachment.name, destination.absolutePath, destination.length(), time,
+                        response.etag, response.lastModified, time)
+                }
                 localLock.withLock {
                     account(accountId)
-                    dao.putBlob(BlobRecord(id, accountId, attachment.name, destination.absolutePath, destination.length(), now()))
-                    trimCacheLocked(setOf(destination.absolutePath))
+                    database.withTransaction {
+                        if (cached != null && cached.path != updated.path) {
+                            dao.putBlob(cached.copy(id = newUid(), remoteName = null))
+                        }
+                        dao.putBlob(updated)
+                    }
+                    editLease?.let { temporaryPins[it] = temporaryPins[it].orEmpty() + updated.path }
+                    removeUnreferencedImportsLocked()
                 }
-                destination
+                File(updated.path)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
-                destination.delete()
                 markAuthentication(owner, error)
-                throw error
+                if (cached != null && cachedFile != null && cachedFile.isFile && (error is IOException ||
+                        error is MemosException && (error.statusCode == 0 || error.statusCode == 429 || error.statusCode >= 500))) {
+                    localLock.withLock {
+                        editLease?.let { temporaryPins[it] = temporaryPins[it].orEmpty() + cached.path }
+                    }
+                    cachedFile
+                } else throw error
             } finally {
                 withContext(NonCancellable) {
                     localLock.withLock {
                         temporaryPins.remove(lease)
-                        // Count the newly released file against ordinary cache while retaining
-                        // the file being returned to its immediate consumer.
-                        trimCacheLocked(setOf(destination.absolutePath))
+                        if (dao.blob(accountId, attachment.name)?.path != destination.absolutePath) destination.delete()
+                        removeUnreferencedImportsLocked()
+                        trimCacheLocked(setOfNotNull(destination.absolutePath, cached?.path))
                     }
                 }
             }
@@ -432,7 +460,7 @@ class MemaoRepository(
                 try {
                     for (attachment in memo.attachments) {
                         if (localAttachment(accountId, attachment) == null) {
-                            try { ensureAttachment(accountId, attachment) }
+                            try { ensureAttachment(accountId, attachment, lease) }
                             catch (cancelled: CancellationException) { throw cancelled }
                             catch (error: Exception) { throw IOException("此笔记的附件尚未完整缓存，请联网补齐后编辑", error) }
                         }
@@ -652,10 +680,12 @@ class MemaoRepository(
         scheduleSync()
     }
 
-    internal suspend fun retryOperation(accountId: String, id: Long) = withContext(Dispatchers.IO) {
+    internal suspend fun retryOperation(accountId: String, id: Long, confirmMigratedDelete: Boolean = false) = withContext(Dispatchers.IO) {
         localLock.withLock {
             val value = dao.syncOperation(id) ?: return@withLock
-            if (value.accountId == accountId && value.status in setOf(FAILED, RETRYABLE)) dao.putSync(value.copy(status = QUEUED, error = null))
+            if (value.accountId != accountId) return@withLock
+            val canRetry = if (confirmMigratedDelete) value.status == REVIEW_DELETE else value.status in setOf(FAILED, RETRYABLE)
+            if (canRetry) dao.putSync(value.copy(status = QUEUED, error = null))
         }
         scheduleSync()
     }
@@ -720,15 +750,41 @@ class MemaoRepository(
     internal suspend fun synchronize(retry: Boolean): Boolean = syncLock.withLock {
         initialized.await()
         var needsRetry = false
-        for (record in dao.accounts()) {
+        accounts@ for (record in dao.accounts()) {
             val owner = ModelCodec.account(record.payload)
             if (owner.needsAuthentication) continue
+            var progress = dao.syncProgress(owner.id) ?: SyncProgress(owner.id, 0, 0, null, null)
+            if (progress.retryAt > now()) {
+                needsRetry = true
+                continue
+            }
+            try {
+                val pat = tokenVault.get(owner.credentialKey) ?: throw MemosException("请更新访问令牌", 401)
+                val info = inspectAccount(owner.serverUrl, pat)
+                if (info.userName != owner.userName) throw MemosException("访问令牌对应其他账号，请更新令牌", 401)
+                if (owner.version != info.version || owner.commit != info.commit) {
+                    localLock.withLock {
+                        val current = account(owner.id)
+                        if (current.credentialKey == owner.credentialKey) {
+                            val updated = current.copy(version = info.version, commit = info.commit)
+                            dao.putAccount(AccountRecord(updated.id, ModelCodec.account(updated)))
+                        }
+                    }
+                }
+                if (progress.reconciledAt == 0L) progress = readSyncProgress(owner, progress, full = true)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                recordSyncError(owner, progress, error)
+                needsRetry = needsRetry || retryableSyncError(error)
+                continue
+            }
             val blocked = mutableSetOf<String>()
             for (pending in dao.syncOperations(owner.id)) {
                 if (pending.memoName in blocked) continue
                 val operation = localLock.withLock {
                     val current = dao.syncOperation(pending.id) ?: return@withLock null
-                    if (current.status == CONFLICT || current.status == FAILED || current.status == RETRYABLE && !retry) return@withLock null
+                    if (current.status in setOf(CONFLICT, FAILED, REVIEW_DELETE) || current.status == RETRYABLE && !retry) return@withLock null
                     current.copy(status = SENDING, error = null).also { dao.putSync(it) }
                 }
                 if (operation == null) {
@@ -771,26 +827,43 @@ class MemaoRepository(
                         val status = if (automatic) RETRYABLE else FAILED
                         dao.syncOperation(operation.id)?.let { dao.putSync(it.copy(status = status, error = error.message ?: "请求失败")) }
                     }
+                    if (error is MemosException && error.retryAfterSeconds > 0 && automatic) {
+                        recordSyncError(owner, progress, error)
+                        continue@accounts
+                    }
                 }
             }
-            val progress = dao.syncProgress(owner.id) ?: SyncProgress(owner.id, 0, 0, null, null)
             try {
                 val full = progress.cursor == null || now() - progress.reconciledAt >= 15 * 60_000
-                val cursor = pullChanges(owner, progress.cursor.takeUnless { full })
-                dao.putSyncProgress(progress.copy(completedAt = now(),
-                    reconciledAt = if (full) now() else progress.reconciledAt, cursor = cursor ?: progress.cursor, error = null))
+                readSyncProgress(owner, progress, full)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                markAuthentication(owner, error)
-                dao.putSyncProgress(progress.copy(error = error.message ?: "无法读取服务器变更"))
+                recordSyncError(owner, progress, error)
                 needsRetry = needsRetry || retryableSyncError(error)
             }
         }
         needsRetry
     }
 
+    private suspend fun readSyncProgress(owner: Account, progress: SyncProgress, full: Boolean): SyncProgress {
+        val cursor = pullChanges(owner, progress.cursor.takeUnless { full })
+        val time = now()
+        val updated = progress.copy(completedAt = time, reconciledAt = if (full) time else progress.reconciledAt,
+            cursor = cursor, error = null, retryAt = 0)
+        dao.putSyncProgress(updated)
+        return updated
+    }
+
+    private suspend fun recordSyncError(owner: Account, progress: SyncProgress, error: Exception) {
+        markAuthentication(owner, error)
+        val seconds = (error as? MemosException)?.retryAfterSeconds ?: 0
+        dao.putSyncProgress(progress.copy(error = error.message ?: "无法读取服务器变更",
+            retryAt = if (seconds > 0) now() + seconds * 1_000 else 0))
+    }
+
     private fun retryableSyncError(error: Exception): Boolean {
+        if (error is MemosException && error.reason == "QUOTA_EXCEEDED") return false
         val status = (error as? MemosException)?.statusCode
         return error is IOException || status == 0 || status == 401 || status == 408 || status == 409 || status == 429 || (status ?: 0) >= 500
     }
@@ -847,7 +920,7 @@ class MemaoRepository(
             try {
                 found[name] = checkOwner(gateway.get(owner, name), owner)
             } catch (error: MemosException) {
-                if (error.statusCode == 404) removed.add(name) else throw error
+                if (error.statusCode in listOf(403, 404)) removed.add(name) else throw error
             }
         }
         localLock.withLock {
@@ -975,7 +1048,7 @@ class MemaoRepository(
                     else gateway.update(owner, UpdateMemo(value.memoName!!, value.content, resources))
                 } catch (cancelled: CancellationException) { throw cancelled }
                 catch (error: Exception) {
-                    if (error is MemosException && error.statusCode in listOf(400, 401, 403, 413) && !error.uncertain) {
+                    if (error is MemosException && (error.statusCode in listOf(400, 401, 403, 413) || error.reason == "QUOTA_EXCEEDED") && !error.uncertain) {
                         // Bound-resource validation may precede duplicate-UID validation (400).
                         // The previous create can also finish between our preflight GET and POST.
                         if (value.isNew && error.statusCode == 400) {

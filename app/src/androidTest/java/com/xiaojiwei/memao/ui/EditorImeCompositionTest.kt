@@ -131,7 +131,7 @@ class EditorImeCompositionTest {
 
     private object EditorImeGateway : MemosGateway {
         override suspend fun inspect(serverUrl: String, token: String) =
-            ConnectionInfo("users/1", "测试账号", version = "0.31.0")
+            ConnectionInfo("users/1", "测试账号", version = "26.11.3")
         override suspend fun list(account: Account, query: MemoQuery, pageToken: String) = MemoPage(emptyList())
         override suspend fun tags(account: Account) = emptyList<TagCount>()
         override suspend fun get(account: Account, name: String): Memo = error("Unexpected get")

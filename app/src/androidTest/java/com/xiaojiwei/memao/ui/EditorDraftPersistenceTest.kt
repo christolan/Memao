@@ -475,7 +475,7 @@ class EditorDraftPersistenceTest {
         @Volatile var pending: PendingResponse? = null
         @Volatile var publishes = 0
         @Volatile var listUnavailable = false
-        override suspend fun inspect(serverUrl: String, token: String) = ConnectionInfo("users/1", "隔离测试账号", version = "0.31.0")
+        override suspend fun inspect(serverUrl: String, token: String) = ConnectionInfo("users/1", "隔离测试账号", version = "26.11.3")
         override suspend fun list(account: Account, query: MemoQuery, pageToken: String): MemoPage {
             if (listUnavailable) throw java.io.IOException("隔离测试网关离线")
             return MemoPage(listOf(memo).filter { it.archived == query.archived })

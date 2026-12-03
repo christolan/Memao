@@ -9,8 +9,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** REST/ProtoJSON rules pinned to Memos 0.31.0. No credential is stored here. */
 object MemosProtocol {
+    const val PERSONAL_FILTER = "space == null && parent == null"
+
     private val uidPattern = Regex("^[a-zA-Z0-9]([a-zA-Z0-9-]{0,34}[a-zA-Z0-9])?$")
 
     fun serverOrigin(value: String): HttpUrl {
@@ -35,7 +36,6 @@ object MemosProtocol {
         return value
     }
 
-    /** CEL double-quoted literal, then HttpUrl performs URL encoding separately. */
     fun literal(value: String): String = buildString {
         append('"')
         for (character in value) {
@@ -56,7 +56,7 @@ object MemosProtocol {
 
     fun filter(userName: String, query: MemoQuery): String = buildString {
         resourceName(userName, "users")
-        append("creator == ").append(literal(userName)).append(" && space == null")
+        append("creator == ").append(literal(userName)).append(" && ").append(PERSONAL_FILTER)
         query.updatedSince?.let { append(" && updated_ts >= timestamp(").append(literal(it)).append(')') }
         if (!query.archived) {
             if (query.untagged) append(" && size(tags) == 0")
@@ -95,6 +95,7 @@ object MemosProtocol {
         tags = value.optJSONArray("tags")?.let { a -> List(a.length()) { a.getString(it) } }
             ?: emptyList(),
         rawJson = value.toString(),
+        parent = if (value.isNull("parent")) null else resourceName(value.getString("parent"), "memos"),
     )
 
     fun objects(array: JSONArray?): List<JSONObject> =

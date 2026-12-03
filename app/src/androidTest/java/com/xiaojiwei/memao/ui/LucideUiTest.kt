@@ -288,7 +288,7 @@ class LucideUiTest {
     private class FixtureGateway(var memo: Memo? = null) : MemosGateway {
         var publishes = 0
         val updates = mutableListOf<UpdateMemo>()
-        override suspend fun inspect(serverUrl: String, token: String) = ConnectionInfo("users/1", "测试账号", version = "0.31.0")
+        override suspend fun inspect(serverUrl: String, token: String) = ConnectionInfo("users/1", "测试账号", version = "26.11.3")
         override suspend fun list(account: Account, query: MemoQuery, pageToken: String) = MemoPage(listOfNotNull(memo).filter { it.archived == query.archived })
         override suspend fun tags(account: Account) = emptyList<TagCount>()
         override suspend fun get(account: Account, name: String): Memo = requireNotNull(memo?.takeIf { it.name == name })

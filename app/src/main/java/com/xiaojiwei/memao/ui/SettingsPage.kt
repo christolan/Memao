@@ -173,7 +173,7 @@ fun SettingsContent(
                 MemaoBrandTitle(style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(3.dp))
                 SettingsSupportingText("记录生活里的小事")
-                SettingsSupportingText("兼容 Memos 0.31.0 · 简体中文")
+                SettingsSupportingText("Memos 26.11.3 · 简体中文")
                 appUpdate()
             }
         }

@@ -24,7 +24,7 @@ object ModelCodec {
 
     fun account(json: String): Account = JSONObject(json).run {
         Account(getString("id"), getString("serverUrl"), getString("userName"), getString("displayName"),
-            optString("username"), optString("version", "0.31.0"), optString("commit"), optBoolean("needsAuthentication"),
+            optString("username"), optString("version"), optString("commit"), optBoolean("needsAuthentication"),
             optString("credentialKey", getString("id")))
     }
 
@@ -45,13 +45,14 @@ object ModelCodec {
         put("state", value.state); put("space", value.space ?: JSONObject.NULL)
         put("attachments", JSONArray(value.attachments.map(::attachmentJson)))
         put("tags", JSONArray(value.tags)); put("rawJson", value.rawJson)
+        put("parent", value.parent ?: JSONObject.NULL)
     }
 
     private fun memo(value: JSONObject): Memo = value.run {
         Memo(getString("name"), optString("content"), getString("creator"), optString("createTime"),
             optString("updateTime"), optString("visibility", "PRIVATE"), optString("state", "NORMAL"),
             nullable("space"), (optJSONArray("attachments") ?: JSONArray()).objects().map(::attachment),
-            (optJSONArray("tags") ?: JSONArray()).strings(), optString("rawJson"))
+            (optJSONArray("tags") ?: JSONArray()).strings(), optString("rawJson"), nullable("parent"))
     }
 
     fun memo(value: Memo): String = memoJson(value).toString()

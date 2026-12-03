@@ -18,6 +18,7 @@ internal const val DELETE = "DELETE"
 internal const val QUEUED = "QUEUED"
 internal const val SENDING = "SENDING"
 internal const val FAILED = "FAILED"
+internal const val REVIEW_DELETE = "REVIEW_DELETE"
 internal const val RETRYABLE = "RETRYABLE"
 internal const val CONFLICT = "CONFLICT"
 
