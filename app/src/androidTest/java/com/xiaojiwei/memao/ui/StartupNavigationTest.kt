@@ -275,20 +275,22 @@ class StartupNavigationTest {
         assertEquals(0, gateway.getCalls)
     }
 
-    @Test fun readingActionSitsBetweenBodyAndImageInBothLayouts() {
+    @Test fun cardHeaderSitsAboveBodyAndImageInBothLayouts() {
         val content = (1..8).joinToString("\n") { "笔记正文第 $it 行" }
         val image = Attachment("attachments/portrait", "portrait.png", "image/png", width = 300, height = 400)
         val memo = Memo("memos/spacing", content, "users/1", createTime = "2026-11-15T08:00:00Z", attachments = listOf(image))
-        val (repo, account) = fixture(StartupGateway(memo))
+        val followingMemo = Memo("memos/short", "下一条笔记", "users/1", createTime = "2026-11-14T08:00:00Z")
+        val (repo, account) = fixture(StartupGateway(memo, followingMemo = followingMemo))
         mount()
         val vm = replaceViewModel(repo)
         awaitReady(vm, account.id)
 
-        val feed = compose.onNodeWithTag("feedList")
+        val card = compose.onNodeWithTag("memoCard:${memo.name}", useUnmergedTree = true)
+        val nextCard = compose.onNodeWithTag("memoCard:${followingMemo.name}", useUnmergedTree = true)
         val actions = compose.onNodeWithTag("memoActions:${memo.name}")
         val topBar = compose.onNode(hasTestTag("pageTopBar") and hasAnyAncestor(hasTestTag("feedPage")))
         val body = compose.onNodeWithTag("memoLineText", useUnmergedTree = true)
-        val footer = compose.onNodeWithTag("memoFooter:${memo.name}", useUnmergedTree = true)
+        val header = compose.onNodeWithTag("memoHeader:${memo.name}", useUnmergedTree = true)
         val time = compose.onNodeWithTag("memoTime:${memo.name}", useUnmergedTree = true)
         val toggle = compose.onNodeWithTag("memoToggle:${memo.name}")
         compose.waitUntil(10_000) { vm.state.files[image.name] != null }
@@ -307,8 +309,7 @@ class StartupNavigationTest {
             val theme = if (compact) ThemeMode.DARK else ThemeMode.LIGHT
             compose.runOnIdle { vm.setTheme(theme) }
             compose.waitUntil(10_000) { vm.state.settings.theme == theme }
-            val footerColor = if (compact) Color(0xFFB3B8BE) else Color(0xFF5D6268)
-            val actionColor = if (compact) Color(0xFFA0B9E0) else Color(0xFF536789)
+            val metadataColor = if (compact) Color(0xFFB3B8BE) else Color(0xFF5D6268)
             if (compact) {
                 compose.runOnIdle { width.value = 1000.dp }
                 compose.onNodeWithTag("memo:${memo.name}").performTouchInput { longClick(Offset(centerX, 12f)) }
@@ -328,17 +329,16 @@ class StartupNavigationTest {
                 val bodyLayout = textLayout(body)
                 val timeLayout = textLayout(time)
                 val toggleLayout = textLayout(toggle)
-                assertEquals(15.sp, bodyLayout.layoutInput.style.fontSize)
-                assertEquals(27.sp, bodyLayout.layoutInput.style.lineHeight)
+                assertEquals(16.sp, bodyLayout.layoutInput.style.fontSize)
+                assertEquals(26.sp, bodyLayout.layoutInput.style.lineHeight)
                 val timeStyle = timeLayout.layoutInput.style
                 assertEquals(13.sp, timeStyle.fontSize)
-                assertEquals(27.sp, timeStyle.lineHeight)
-                assertEquals(footerColor, timeStyle.color)
+                assertEquals(26.sp, timeStyle.lineHeight)
+                assertEquals(metadataColor, timeStyle.color)
                 val toggleStyle = toggleLayout.layoutInput.style
-                assertEquals(15.sp, toggleStyle.fontSize)
-                assertEquals(27.sp, toggleStyle.lineHeight)
-                assertEquals(actionColor, toggleStyle.color)
-                assertNotEquals(bodyLayout.layoutInput.style.color, toggleStyle.color)
+                assertEquals(13.sp, toggleStyle.fontSize)
+                assertEquals(26.sp, toggleStyle.lineHeight)
+                assertEquals(bodyLayout.layoutInput.style.color, toggleStyle.color)
                 assertEquals(1, timeLayout.lineCount)
                 assertEquals(1, toggleLayout.lineCount)
                 assertEquals(label.length, toggleLayout.getLineEnd(0, visibleEnd = true))
@@ -348,31 +348,32 @@ class StartupNavigationTest {
                     assertFalse(timeLayout.isLineEllipsized(0))
                 }
                 assertEquals(if (expanded) 8 else 6, bodyLayout.lineCount)
-                val footerCenter = centerY(footer)
-                assertEquals(footerCenter, centerY(time), 1f)
-                assertEquals(footerCenter, centerY(actions), 1f)
+                val headerCenter = centerY(header)
+                assertEquals(headerCenter, centerY(time), 1f)
+                assertEquals(headerCenter, centerY(toggle), 1f)
+                assertEquals(headerCenter, centerY(actions), 1f)
                 val timeBounds = time.getUnclippedBoundsInRoot()
                 val toggleBounds = toggle.getUnclippedBoundsInRoot()
                 val actionBounds = actions.getUnclippedBoundsInRoot()
-                assertTrue(timeBounds.right <= actionBounds.left)
+                assertTrue(timeBounds.right <= toggleBounds.left)
+                assertTrue(toggleBounds.right <= actionBounds.left)
 
                 val item = compose.runOnIdle { vm.notes.listState.layoutInfo.visibleItemsInfo.first() }
                 assertEquals(memo.name, item.key)
-                assertEquals(0, item.offset)
                 val bodyBounds = body.getUnclippedBoundsInRoot()
                 val imageBounds = picture.getUnclippedBoundsInRoot()
-                val footerBounds = footer.getUnclippedBoundsInRoot()
-                val topGap = bodyBounds.top - topBar.getUnclippedBoundsInRoot().bottom
-                val dividerTop = feed.getUnclippedBoundsInRoot().top + with(compose.density) { (item.size - 1.dp.roundToPx()).toDp() }
-                val footerTopGap = footerBounds.top - imageBounds.bottom
-                val footerBottomGap = dividerTop - footerBounds.bottom
-                assertEquals(12f, topGap.value, 1f)
-                assertEquals(12f, footerTopGap.value, 1f)
-                assertEquals(12f, footerBottomGap.value, 1f)
-                assertEquals(bodyBounds.left.value, toggleBounds.left.value, 1f)
-                assertEquals(toggleBounds.left.value, imageBounds.left.value, 1f)
-                assertEquals(bodyBounds.bottom.value, toggleBounds.top.value, 1f)
-                assertEquals(8f, (imageBounds.top - toggleBounds.bottom).value, 1f)
+                val headerBounds = header.getUnclippedBoundsInRoot()
+                val cardBounds = card.getUnclippedBoundsInRoot()
+                assertEquals(15f, (cardBounds.top - topBar.getUnclippedBoundsInRoot().bottom).value, 1f)
+                assertEquals(12f, (headerBounds.top - cardBounds.top).value, 1f)
+                assertEquals(26f, (headerBounds.bottom - headerBounds.top).value, 1f)
+                assertEquals(8f, (bodyBounds.top - headerBounds.bottom).value, 1f)
+                assertEquals(8f, (imageBounds.top - bodyBounds.bottom).value, 1f)
+                assertEquals(12f, (cardBounds.bottom - imageBounds.bottom).value, 1f)
+                assertEquals(timeBounds.left.value, bodyBounds.left.value, 1f)
+                assertEquals(bodyBounds.left.value, imageBounds.left.value, 1f)
+                assertEquals(12f, (nextCard.getUnclippedBoundsInRoot().top - cardBounds.bottom).value, 1f)
+                compose.onNodeWithTag("memoToggle:${followingMemo.name}").assertDoesNotExist()
                 toggle.performTouchInput { click() }
             }
         }
@@ -520,6 +521,7 @@ class StartupNavigationTest {
     private class StartupGateway(
         val memo: Memo = Memo("memos/previous", "上次阅读的记录", "users/1"),
         private val searchMemo: Memo? = null,
+        private val followingMemo: Memo? = null,
     ) : MemosGateway {
         @Volatile var pending: PendingResponse? = null
         @Volatile var getCalls = 0
@@ -527,8 +529,9 @@ class StartupNavigationTest {
         @Volatile var deletes = 0
         override suspend fun inspect(serverUrl: String, token: String) = ConnectionInfo("users/1", "隔离测试账号", version = "26.11.3")
         override suspend fun list(account: Account, query: MemoQuery, pageToken: String): MemoPage {
-            val result = if (query.keyword.isNotEmpty() && searchMemo != null) searchMemo else memo
-            return MemoPage(listOf(result).filter { deletes == 0 && it.archived == query.archived })
+            val result = if (query.keyword.isNotEmpty() && searchMemo != null) listOf(searchMemo)
+                else listOfNotNull(memo, followingMemo)
+            return MemoPage(result.filter { deletes == 0 && it.archived == query.archived })
         }
         override suspend fun tags(account: Account) = emptyList<TagCount>()
         override suspend fun get(account: Account, name: String): Memo {

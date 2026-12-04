@@ -1,5 +1,6 @@
 package com.xiaojiwei.memao.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -185,7 +186,7 @@ private fun SearchResults(
     val offline = state.offline || shared.offline
     val error = state.error ?: shared.error
     val refreshState = rememberPullToRefreshState()
-    Box(Modifier.fillMaxSize().clipToBounds().pullToRefresh(
+    Box(Modifier.fillMaxSize().background(colors.soft).clipToBounds().pullToRefresh(
         state = refreshState,
         isRefreshing = state.refreshing,
         enabled = !state.loading,
@@ -200,6 +201,7 @@ private fun SearchResults(
             },
             state = page.listState,
             contentPadding = PaddingValues(horizontal = if (compact) 20.dp else 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(MemoCardSpacing),
         ) {
             if (offline) {
                 item(key = "offline") {

@@ -1,6 +1,7 @@
 package com.xiaojiwei.memao.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -20,8 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -50,6 +51,9 @@ fun displayTime(raw:String):String=runCatching {DateTimeFormatter.ofPattern("yyy
 fun displayTime(raw:Long):String=displayTime(Instant.ofEpochMilli(raw).toString())
 fun visibilityLabel(value:String):String=when(value){"PUBLIC"->"公开";"PROTECTED"->"受保护";else->"私密"}
 fun visibilityIcon(value:String):MmIcon=when(value){"PUBLIC"->MmIcon.PUBLIC;"PROTECTED"->MmIcon.PROTECTED;else->MmIcon.LOCK}
+internal val MemoCardSpacing = 12.dp
+private val MemoCardShape = RoundedCornerShape(12.dp)
+private val MemoCardPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
 
 @Composable
 fun NotesPage(vm:MemaoViewModel,page:NotesViewModel,audio:AudioState,onGallery:(List<MediaDisplay>,Int)->Unit,compact:Boolean) {
@@ -106,7 +110,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
     val shared=vm.state
     val c=LocalMemaoColors.current
     val notes=page.page==UiPage.NOTES
-    val topPadding=if(notes)0.dp else 16.dp
+    val topPadding=if(notes)15.dp else 16.dp
     val horizontalPadding=if(notes||compact)20.dp else 24.dp
     key(page.accountId,page.scrollKey) {
         TrackPageScroll(page)
@@ -126,15 +130,19 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
             MmTopBar(page.page.title,filterTag=if(notes)s.tag else null,filterUntagged=notes&&s.untagged,onClearTag={vm.setTag(null)}) {
                 if(notes)MmIconButton(MmIcon.SEARCH,"搜索",modifier=Modifier.testTag("openSearch"),onClick=vm::openSearch)
             }
-            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().pullToRefresh(
+            Box(Modifier.weight(1f).fillMaxWidth().background(c.soft).clipToBounds().pullToRefresh(
                 state=refreshState,isRefreshing=s.refreshing,enabled=!s.loading,onRefresh=page::pullRefresh,
             )) {
-                if(!s.cacheReady)Column(Modifier.fillMaxSize().padding(start=horizontalPadding,end=horizontalPadding,top=topPadding,bottom=16.dp)) {
+                if(!s.cacheReady)Column(
+                    Modifier.fillMaxSize().padding(start=horizontalPadding,end=horizontalPadding,top=topPadding,bottom=16.dp),
+                    verticalArrangement = Arrangement.spacedBy(MemoCardSpacing),
+                ) {
                     repeat(3) {SkeletonRow()}
                 }
                 else LazyColumn(Modifier.fillMaxSize().testTag("feedList").semantics {
                     if(!s.loading)customActions=listOf(CustomAccessibilityAction(if(notes)"刷新笔记" else "刷新归档") {page.pullRefresh();true})
-                },state=page.listState,contentPadding=PaddingValues(start=horizontalPadding,end=horizontalPadding,top=topPadding,bottom=16.dp)) {
+                },state=page.listState,contentPadding=PaddingValues(start=horizontalPadding,end=horizontalPadding,top=topPadding,bottom=16.dp),
+                    verticalArrangement = Arrangement.spacedBy(MemoCardSpacing)) {
                     if(!notes)item(key="header") {
                         Column {
                             Text("已归档的记录",color=c.secondary,style=MaterialTheme.typography.labelSmall)
@@ -190,49 +198,16 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
     var deleting by remember {mutableStateOf(false)}
     val toggle={if(overflowing)onToggle()}
     val edit={if(!shared.busy)vm.editMemo(memo)}
-    val noteSpacing = 12.dp
-    val footerIconSize = 15.dp
     val noteTextStyle = memoBodyTextStyle()
-    val footerTextStyle = noteTextStyle.copy(fontSize = 13.sp)
-    val footerLineHeight = with(LocalDensity.current) { footerTextStyle.lineHeight.toDp() }
-    Column(Modifier.fillMaxWidth().then(if(selected)Modifier.background(c.soft,RoundedCornerShape(8.dp))else Modifier).padding(vertical=noteSpacing)) {
-        Box(Modifier.fillMaxWidth().testTag("memo:${memo.name}")
-            // Text consumes tag/link gestures first; this handles only unconsumed body space.
-            .pointerInput(memo,overflowing,expanded,shared.busy) {
-                detectTapGestures(onTap={toggle()},onLongPress={edit()})
-            }.semantics {
-                stateDescription=if(!overflowing)"全文" else if(expanded)"已展开" else "已折叠"
-                role=Role.Button
-                onClick(label=if(overflowing)if(expanded)"收起正文" else "展开正文" else null) {toggle();true}
-                onLongClick(label="编辑笔记") {edit();true}
-            }) {
-            if(memo.content.isNotBlank())FoldableMarkdown(memo.content,expanded,{overflowing=it},toggle,edit,compact=compact,tags=memo.tags,onTagClick=vm::filterByBodyTag)
-            else Text(if(memo.attachments.any {it.isImage})"图片记录" else "音频记录",color=c.secondary,style=noteTextStyle)
-        }
-        if (overflowing) {
-            Text(
-                if (expanded) "收起" else "全文",
-                modifier = Modifier.widthIn(min = 48.dp).testTag("memoToggle:${memo.name}")
-                    .combinedClickable(
-                        role = Role.Button,
-                        onClickLabel = if (expanded) "收起正文" else "展开正文",
-                        onClick = onToggle,
-                        onLongClickLabel = "编辑笔记",
-                        onLongClick = edit,
-                    ),
-                color = c.memoReadAction,
-                style = noteTextStyle,
-                maxLines = 1,
-            )
-        }
-        if(memo.attachments.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            AttachmentList(memo.attachments.map(vm::media),audio,{vm.loadMedia(it)},{vm.loadMedia(it,true)},vm.audio::seekTo,onGallery,feedLayout=true)
-        }
-        Spacer(Modifier.height(noteSpacing))
+    val headerTextStyle = noteTextStyle.copy(fontSize = 13.sp)
+    Column(
+        Modifier.fillMaxWidth().testTag("memoCard:${memo.name}")
+            .background(c.background, MemoCardShape)
+            .border(1.dp, if (selected) c.secondary else c.divider, MemoCardShape)
+            .padding(MemoCardPadding),
+    ) {
         Row(
-            modifier = Modifier.fillMaxWidth().testTag("memoFooter:${memo.name}"),
-            // The 30 dp menu's automatic 48 dp touch target extends 9 dp on either side.
+            modifier = Modifier.fillMaxWidth().heightIn(min = 26.dp).testTag("memoHeader:${memo.name}"),
             horizontalArrangement = Arrangement.spacedBy(9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -245,23 +220,43 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
                     displayTime(memo.createTime),
                     modifier = Modifier.weight(1f).testTag("memoTime:${memo.name}")
                         .combinedClickable(onClick = {}, onLongClickLabel = "编辑笔记", onLongClick = edit),
-                    color = c.memoFooter,
-                    style = footerTextStyle,
+                    color = c.memoMetadata,
+                    style = headerTextStyle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (memo.visibility != "PRIVATE") {
-                    Text(visibilityLabel(memo.visibility), color = c.memoFooter, style = noteTextStyle, maxLines = 1)
+                    Text(visibilityLabel(memo.visibility), color = c.memoMetadata, style = headerTextStyle, maxLines = 1)
+                }
+            }
+            if (overflowing) {
+                Row(
+                    Modifier.widthIn(min = 58.dp).heightIn(min = 26.dp)
+                        .testTag("memoToggle:${memo.name}")
+                        .background(c.soft, RoundedCornerShape(6.dp))
+                        .combinedClickable(
+                            role = Role.Button,
+                            onClickLabel = if (expanded) "收起正文" else "展开正文",
+                            onClick = onToggle,
+                            onLongClickLabel = "编辑笔记",
+                            onLongClick = edit,
+                        )
+                        .padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(if (expanded) "收起" else "全文", color = c.ink, style = headerTextStyle, maxLines = 1)
+                    LineIcon(MmIcon.DOWN, Modifier.size(12.dp).rotate(if (expanded) 180f else 0f))
                 }
             }
             Box {
                 Box(
-                    modifier = Modifier.size(width = 30.dp, height = footerLineHeight).testTag("memoActions:${memo.name}")
+                    modifier = Modifier.size(width = 30.dp, height = 26.dp).testTag("memoActions:${memo.name}")
                         .clickable(role = Role.Button) { menuOpen = true }
                         .semantics { contentDescription = "笔记操作" },
                     contentAlignment = Alignment.Center,
                 ) {
-                    LineIcon(MmIcon.MORE, Modifier.size(footerIconSize), c.memoFooter)
+                    LineIcon(MmIcon.MORE, Modifier.size(15.dp), c.memoMetadata)
                 }
                 DropdownMenu(expanded=menuOpen,onDismissRequest={menuOpen=false},containerColor=c.background) {
                     DropdownMenuItem(text={Text("编辑",color=c.ink)},leadingIcon={LineIcon(MmIcon.EDIT)},enabled=!shared.busy,onClick={menuOpen=false;edit()})
@@ -271,8 +266,24 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
                 }
             }
         }
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.fillMaxWidth().testTag("memo:${memo.name}")
+            .pointerInput(memo,overflowing,expanded,shared.busy) {
+                detectTapGestures(onTap={toggle()},onLongPress={edit()})
+            }.semantics {
+                stateDescription=if(!overflowing)"全文" else if(expanded)"已展开" else "已折叠"
+                role=Role.Button
+                onClick(label=if(overflowing)if(expanded)"收起正文" else "展开正文" else null) {toggle();true}
+                onLongClick(label="编辑笔记") {edit();true}
+            }) {
+            if(memo.content.isNotBlank())FoldableMarkdown(memo.content,expanded,{overflowing=it},toggle,edit,compact=compact,tags=memo.tags,onTagClick=vm::filterByBodyTag)
+            else Text(if(memo.attachments.any {it.isImage})"图片记录" else "音频记录",color=c.secondary,style=noteTextStyle)
+        }
+        if(memo.attachments.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            AttachmentList(memo.attachments.map(vm::media),audio,{vm.loadMedia(it)},{vm.loadMedia(it,true)},vm.audio::seekTo,onGallery,feedLayout=true)
+        }
     }
-    MmRule()
     if(deleting)MmDialog("删除这条笔记？","这条笔记、关联附件和所有评论及回复都会被删除。",onDismiss={deleting=false},
         actions={MmButton("取消",{deleting=false});MmButton("删除笔记",{deleting=false;vm.deleteMemo(memo)},danger=true)})
 }
@@ -306,8 +317,11 @@ internal fun EmptyFeed(title:String,message:String,icon:MmIcon=MmIcon.NOTES,acti
 @Composable
 internal fun SkeletonRow() {
     val c=LocalMemaoColors.current
-    Column(Modifier.fillMaxWidth().padding(vertical=24.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+    Column(
+        Modifier.fillMaxWidth().background(c.background, MemoCardShape)
+            .border(1.dp, c.divider, MemoCardShape).padding(MemoCardPadding),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
         Box(Modifier.fillMaxWidth(.35f).height(8.dp).background(c.soft));Box(Modifier.fillMaxWidth().height(12.dp).background(c.soft));Box(Modifier.fillMaxWidth(.7f).height(12.dp).background(c.soft))
     }
-    MmRule()
 }

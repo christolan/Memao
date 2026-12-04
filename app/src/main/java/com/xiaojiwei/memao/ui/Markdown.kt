@@ -144,7 +144,8 @@ private fun memoTextBlocks(root: Node, lines: List<String>, color: Color, compac
 
 @Composable
 internal fun memoBodyTextStyle(): TextStyle = MaterialTheme.typography.bodyMedium.copy(
-    lineHeight = 27.sp,
+    fontSize = 16.sp,
+    lineHeight = 26.sp,
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
 )
 
