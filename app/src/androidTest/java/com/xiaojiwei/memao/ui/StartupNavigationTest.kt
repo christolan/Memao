@@ -289,7 +289,10 @@ class StartupNavigationTest {
         val nextCard = compose.onNodeWithTag("memoCard:${followingMemo.name}", useUnmergedTree = true)
         val actions = compose.onNodeWithTag("memoActions:${memo.name}")
         val topBar = compose.onNode(hasTestTag("pageTopBar") and hasAnyAncestor(hasTestTag("feedPage")))
-        val body = compose.onNodeWithTag("memoLineText", useUnmergedTree = true)
+        val body = compose.onNode(
+            hasTestTag("memoLineText") and hasAnyAncestor(hasTestTag("memo:${memo.name}")),
+            useUnmergedTree = true,
+        )
         val header = compose.onNodeWithTag("memoHeader:${memo.name}", useUnmergedTree = true)
         val time = compose.onNodeWithTag("memoTime:${memo.name}", useUnmergedTree = true)
         val toggle = compose.onNodeWithTag("memoToggle:${memo.name}")
@@ -328,7 +331,10 @@ class StartupNavigationTest {
                 time.assertTextEquals(displayTime(memo.createTime))
                 val bodyLayout = textLayout(body)
                 val timeLayout = textLayout(time)
-                val toggleLayout = textLayout(toggle)
+                val toggleLayout = textLayout(compose.onNode(
+                    hasText(label) and hasAnyAncestor(hasTestTag("memoToggle:${memo.name}")),
+                    useUnmergedTree = true,
+                ))
                 assertEquals(16.sp, bodyLayout.layoutInput.style.fontSize)
                 assertEquals(26.sp, bodyLayout.layoutInput.style.lineHeight)
                 val timeStyle = timeLayout.layoutInput.style
