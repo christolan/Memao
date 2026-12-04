@@ -298,6 +298,8 @@ class StartupNavigationTest {
         val toggle = compose.onNodeWithTag("memoToggle:${memo.name}")
         compose.waitUntil(10_000) { vm.state.files[image.name] != null }
         val picture = compose.onNode(hasContentDescription(image.filename) and hasAnyAncestor(hasTestTag("feedList")))
+        assertEquals(12f, (nextCard.getUnclippedBoundsInRoot().top - card.getUnclippedBoundsInRoot().bottom).value, 1f)
+        compose.onNodeWithTag("memoToggle:${followingMemo.name}").assertDoesNotExist()
         fun textLayout(node: SemanticsNodeInteraction): TextLayoutResult {
             val layouts = mutableListOf<TextLayoutResult>()
             node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
@@ -378,8 +380,6 @@ class StartupNavigationTest {
                 assertEquals(12f, (cardBounds.bottom - imageBounds.bottom).value, 1f)
                 assertEquals(timeBounds.left.value, bodyBounds.left.value, 1f)
                 assertEquals(bodyBounds.left.value, imageBounds.left.value, 1f)
-                assertEquals(12f, (nextCard.getUnclippedBoundsInRoot().top - cardBounds.bottom).value, 1f)
-                compose.onNodeWithTag("memoToggle:${followingMemo.name}").assertDoesNotExist()
                 toggle.performTouchInput { click() }
             }
         }
