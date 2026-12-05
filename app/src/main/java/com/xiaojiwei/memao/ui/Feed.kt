@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.pointer.pointerInput
@@ -52,8 +51,9 @@ fun displayTime(raw:Long):String=displayTime(Instant.ofEpochMilli(raw).toString(
 fun visibilityLabel(value:String):String=when(value){"PUBLIC"->"公开";"PROTECTED"->"受保护";else->"私密"}
 fun visibilityIcon(value:String):MmIcon=when(value){"PUBLIC"->MmIcon.PUBLIC;"PROTECTED"->MmIcon.PROTECTED;else->MmIcon.LOCK}
 internal val MemoCardSpacing = 12.dp
+internal val MemoListContentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 16.dp)
 private val MemoCardShape = RoundedCornerShape(12.dp)
-private val MemoCardPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+private val MemoCardPadding = PaddingValues(12.dp)
 
 @Composable
 fun NotesPage(vm:MemaoViewModel,page:NotesViewModel,audio:AudioState,onGallery:(List<MediaDisplay>,Int)->Unit,compact:Boolean) {
@@ -110,8 +110,6 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
     val shared=vm.state
     val c=LocalMemaoColors.current
     val notes=page.page==UiPage.NOTES
-    val topPadding=if(notes)15.dp else 16.dp
-    val horizontalPadding=if(notes||compact)20.dp else 24.dp
     key(page.accountId,page.scrollKey) {
         TrackPageScroll(page)
         s.memoToReveal?.let { name ->
@@ -134,14 +132,14 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                 state=refreshState,isRefreshing=s.refreshing,enabled=!s.loading,onRefresh=page::pullRefresh,
             )) {
                 if(!s.cacheReady)Column(
-                    Modifier.fillMaxSize().padding(start=horizontalPadding,end=horizontalPadding,top=topPadding,bottom=16.dp),
+                    Modifier.fillMaxSize().padding(MemoListContentPadding),
                     verticalArrangement = Arrangement.spacedBy(MemoCardSpacing),
                 ) {
                     repeat(3) {SkeletonRow()}
                 }
                 else LazyColumn(Modifier.fillMaxSize().testTag("feedList").semantics {
                     if(!s.loading)customActions=listOf(CustomAccessibilityAction(if(notes)"刷新笔记" else "刷新归档") {page.pullRefresh();true})
-                },state=page.listState,contentPadding=PaddingValues(start=horizontalPadding,end=horizontalPadding,top=topPadding,bottom=16.dp),
+                },state=page.listState,contentPadding=MemoListContentPadding,
                     verticalArrangement = Arrangement.spacedBy(MemoCardSpacing)) {
                     if(!notes)item(key="header") {
                         Column {
@@ -230,24 +228,13 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
                 }
             }
             if (overflowing) {
-                Row(
-                    Modifier.widthIn(min = 58.dp).heightIn(min = 26.dp)
-                        .testTag("memoToggle:${memo.name}")
-                        .background(c.soft, RoundedCornerShape(6.dp))
-                        .combinedClickable(
-                            role = Role.Button,
-                            onClickLabel = if (expanded) "收起正文" else "展开正文",
-                            onClick = onToggle,
-                            onLongClickLabel = "编辑笔记",
-                            onLongClick = edit,
-                        )
-                        .padding(horizontal = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(if (expanded) "收起" else "全文", color = c.ink, style = headerTextStyle, maxLines = 1)
-                    LineIcon(MmIcon.DOWN, Modifier.size(12.dp).rotate(if (expanded) 180f else 0f))
-                }
+                Text(
+                    if (expanded) "收起" else "全文",
+                    modifier = Modifier.testTag("memoReadState:${memo.name}"),
+                    color = c.memoMetadata,
+                    style = headerTextStyle,
+                    maxLines = 1,
+                )
             }
             Box {
                 Box(
@@ -272,8 +259,10 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
                 detectTapGestures(onTap={toggle()},onLongPress={edit()})
             }.semantics {
                 stateDescription=if(!overflowing)"全文" else if(expanded)"已展开" else "已折叠"
-                role=Role.Button
-                onClick(label=if(overflowing)if(expanded)"收起正文" else "展开正文" else null) {toggle();true}
+                if (overflowing) {
+                    role = Role.Button
+                    onClick(label = if (expanded) "收起正文" else "展开正文") { toggle(); true }
+                }
                 onLongClick(label="编辑笔记") {edit();true}
             }) {
             if(memo.content.isNotBlank())FoldableMarkdown(memo.content,expanded,{overflowing=it},toggle,edit,compact=compact,tags=memo.tags,onTagClick=vm::filterByBodyTag)

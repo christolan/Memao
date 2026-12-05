@@ -200,7 +200,7 @@ private fun SearchResults(
                 })
             },
             state = page.listState,
-            contentPadding = PaddingValues(horizontal = if (compact) 20.dp else 24.dp, vertical = 16.dp),
+            contentPadding = MemoListContentPadding,
             verticalArrangement = Arrangement.spacedBy(MemoCardSpacing),
         ) {
             if (offline) {
