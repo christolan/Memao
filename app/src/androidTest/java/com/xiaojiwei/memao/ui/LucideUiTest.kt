@@ -251,11 +251,12 @@ class LucideUiTest {
         saveScreenshot("lucide-menu-expanded-dark.png", "app-fixture")
         compose.onNodeWithText("取消归档").performClick()
         compose.waitUntil(10_000) { vm.state.message == "已恢复到笔记列表" }
-        assertEquals("NORMAL", gateway.memo?.state)
-        assertEquals(listOf(UpdateMemo(archived.name, state = "NORMAL")), gateway.updates)
         compose.onNodeWithTag("navNotes").performClick()
         compose.waitUntil(10_000) { vm.state.memos.any { it.name == archived.name } }
         compose.onNodeWithTag("memo:${archived.name}").assertExists()
+        runBlocking { vm.repository.synchronize(retry = true) }
+        assertEquals("NORMAL", gateway.memo?.state)
+        assertEquals(listOf(UpdateMemo(archived.name, state = "NORMAL")), gateway.updates)
     }
 
     private fun saveScreenshot(name: String, tag: String? = null) {
