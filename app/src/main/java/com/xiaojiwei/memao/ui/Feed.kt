@@ -227,15 +227,6 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
                     Text(visibilityLabel(memo.visibility), color = c.memoMetadata, style = headerTextStyle, maxLines = 1)
                 }
             }
-            if (overflowing) {
-                Text(
-                    if (expanded) "收起" else "全文",
-                    modifier = Modifier.testTag("memoReadState:${memo.name}"),
-                    color = c.memoMetadata,
-                    style = headerTextStyle,
-                    maxLines = 1,
-                )
-            }
             Box {
                 Box(
                     modifier = Modifier.size(width = 30.dp, height = 26.dp).testTag("memoActions:${memo.name}")

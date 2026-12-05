@@ -1,15 +1,22 @@
 package com.xiaojiwei.memao.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalCursorBlinkEnabled
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -20,6 +27,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 import com.xiaojiwei.memao.ui.theme.MemaoTheme
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
@@ -123,6 +131,76 @@ class UiPresentationTest {
         compose.onNodeWithText("待办").assertExists()
         compose.onNodeWithText("完成").assertExists()
         compose.onNodeWithText("最后一行").assertExists()
+    }
+
+    @Test fun foldedMarkdownFadesOnlyTheEndInBothThemes() {
+        val dark = mutableStateOf(false)
+        val expanded = mutableStateOf(false)
+        val content = (1..8).joinToString("\n") { "笔记第 $it 行的正文" }
+        compose.setContent {
+            MemaoTheme(darkTheme = dark.value) {
+                Box(Modifier.width(320.dp).background(LocalMemaoColors.current.background).testTag("fadeFixture")) {
+                    FoldableMarkdown(content, expanded.value, {}, {}, {})
+                }
+            }
+        }
+        val surface = compose.onNodeWithTag("fadeFixture")
+        val fade = compose.onNodeWithTag("memoFoldFade", useUnmergedTree = true)
+        fun contrast(pixels: PixelMap, from: Int, to: Int): Double {
+            val background = pixels[pixels.width - 1, 0].red
+            var total = 0.0
+            for (y in from until to) {
+                for (x in 0 until pixels.width) total += abs(pixels[x, y].red - background)
+            }
+            return total
+        }
+        for (darkMode in listOf(false, true)) {
+            compose.runOnIdle { dark.value = darkMode; expanded.value = false }
+            fade.assertExists()
+            val folded = surface.captureToImage().toPixelMap()
+            compose.runOnIdle { expanded.value = true }
+            fade.assertDoesNotExist()
+            val full = surface.captureToImage().toPixelMap()
+            val start = folded.height - with(compose.density) { 24.dp.roundToPx() }
+            val sharpContrast = contrast(full, 0, start)
+            val lastLineContrast = contrast(full, start, folded.height)
+            assertTrue(sharpContrast > 0 && lastLineContrast > 0)
+            assertEquals(sharpContrast, contrast(folded, 0, start), sharpContrast * 0.05)
+            assertTrue(contrast(folded, start, folded.height) in 0.01..lastLineContrast * 0.8)
+        }
+    }
+
+    @Test fun buttonsKeepTheSameBackgroundWhilePressedAndStillClick() {
+        val dark = mutableStateOf(false)
+        var clicks = 0
+        compose.setContent {
+            MemaoTheme(darkTheme = dark.value) {
+                Column(Modifier.width(240.dp).background(LocalMemaoColors.current.background)) {
+                    MmButton("保存", { clicks++ }, Modifier.testTag("pressButton"), primary = true)
+                    MmIconButton(MmIcon.SEARCH, "搜索", modifier = Modifier.testTag("pressIcon")) { clicks++ }
+                    DropdownMenuItem(
+                        text = { Text("菜单项") },
+                        onClick = { clicks++ },
+                        modifier = Modifier.testTag("pressMenu"),
+                    )
+                }
+            }
+        }
+        for (darkMode in listOf(false, true)) {
+            compose.runOnIdle { dark.value = darkMode }
+            for (tag in listOf("pressButton", "pressIcon", "pressMenu")) {
+                val node = compose.onNodeWithTag(tag)
+                val before = node.captureToImage().toPixelMap()
+                node.performTouchInput { down(center) }
+                compose.mainClock.advanceTimeBy(200)
+                val pressed = node.captureToImage().toPixelMap()
+                node.performTouchInput { up() }
+                for (y in 0 until before.height) {
+                    for (x in 0 until before.width) assertEquals("$tag at $x,$y", before[x, y], pressed[x, y])
+                }
+            }
+        }
+        compose.runOnIdle { assertEquals(6, clicks) }
     }
 
     @Test fun foldedMarkdownDistinguishesLinkTapsLongPressAndBlankSpaceAtLargeFont() {

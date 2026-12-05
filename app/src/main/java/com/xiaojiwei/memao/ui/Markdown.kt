@@ -1,5 +1,7 @@
 package com.xiaojiwei.memao.ui
 
+import android.graphics.RenderEffect
+import android.graphics.RuntimeShader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -14,6 +16,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -52,6 +56,41 @@ private val markdownParser = Parser.builder()
     .extensions(listOf(TaskListItemsExtension.create()))
     .includeSourceSpans(IncludeSourceSpans.BLOCKS_AND_INLINES)
     .build()
+
+private const val FoldedTextShader = """
+    uniform shader content;
+    uniform float fadeStart;
+    uniform float fadeHeight;
+    uniform float blurRadius;
+
+    half4 main(float2 position) {
+        float fade = smoothstep(fadeStart, fadeStart + fadeHeight, position.y);
+        half4 original = content.eval(position);
+        if (fade <= 0.0) return original;
+        float offset = blurRadius * fade;
+        float2 horizontal = float2(offset, 0.0);
+        float2 vertical = float2(0.0, offset);
+        half4 blurred = (original * 4.0
+            + content.eval(position + horizontal) + content.eval(position - horizontal)
+            + content.eval(position + vertical) + content.eval(position - vertical)) * 0.125;
+        return mix(original, blurred, half(fade)) * half(1.0 - fade);
+    }
+"""
+
+@Composable
+private fun foldedTextFade(): Modifier {
+    val shader = remember { RuntimeShader(FoldedTextShader) }
+    return Modifier.testTag("memoFoldFade").graphicsLayer {
+        val height = 24.dp.toPx().coerceAtMost(size.height)
+        if (height > 0f) {
+            shader.setFloatUniform("fadeStart", size.height - height)
+            shader.setFloatUniform("fadeHeight", height)
+            shader.setFloatUniform("blurRadius", 1.dp.toPx())
+            renderEffect = RenderEffect.createRuntimeShaderEffect(shader, "content").asComposeRenderEffect()
+        }
+        clip = true
+    }
+}
 
 /** CommonMark is only parsed to native text. HTML is shown literally and is never executed. */
 @Composable
@@ -218,7 +257,7 @@ fun FoldableMarkdown(
         }
         val overflowing=layouts.sumOf {it?.lineCount?:0}>6
         SideEffect {onOverflowChange(overflowing)}
-        Column {
+        Column(if (overflowing && !expanded) foldedTextFade() else Modifier) {
             var remaining=if(expanded)Int.MAX_VALUE else 6
             blocks.forEachIndexed {index,block->
                 if(remaining>0) {
