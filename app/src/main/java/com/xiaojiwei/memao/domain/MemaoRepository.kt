@@ -127,11 +127,36 @@ class MemaoRepository(
         value
     }
 
+    suspend fun connectWithPassword(server: String, username: String, password: String, editingId: String?): Account =
+        withContext(Dispatchers.IO) {
+            initialized.await()
+            val origin = DomainRules.normalizeServer(server)
+            val previous = editingId?.let { account(it) }
+            require(previous == null || previous.serverUrl == origin) { "请使用原服务器地址重新登录" }
+            val connection = gateway.signIn(origin, username.trim(), password)
+            val info = validateConnection(connection.info)
+            require(previous == null || previous.userName == info.userName) { "请使用原账号重新登录" }
+            val value = syncLock.withLock {
+                localLock.withLock {
+                    val accounts = savedAccounts()
+                    if (previous != null) {
+                        check(accounts.any { it.id == previous.id && it.credentialKey == previous.credentialKey }) {
+                            "该账号已变更，请重新打开编辑"
+                        }
+                    }
+                    saveConnection(origin, info, connection.refreshToken, accounts, passwordLogin = true)
+                }
+            }
+            if (previous == null) selectAccount(value.id)
+            value
+        }
+
     suspend fun editAccount(id: String, server: String, token: String): Account = withContext(Dispatchers.IO) {
         initialized.await()
         val previous = account(id)
         val origin = DomainRules.normalizeServer(server)
-        val savedToken = tokenVault.get(previous.credentialKey)
+        require(!previous.passwordLogin || origin == previous.serverUrl) { "请先改用访问令牌，再修改服务器地址" }
+        val savedToken = if (previous.passwordLogin) null else tokenVault.get(previous.credentialKey)
         val credential = token.trim().ifEmpty { requireNotNull(savedToken) { "请填写新的访问令牌" } }
         if (origin != previous.serverUrl && credential != savedToken) {
             requireNotNull(savedToken) { "请先更新原地址的访问令牌，再修改服务器地址" }
@@ -140,6 +165,7 @@ class MemaoRepository(
         }
         val info = inspectAccount(origin, credential)
         require(origin == previous.serverUrl || info.userName == previous.userName) { "新地址返回了不同的账号" }
+        require(!previous.passwordLogin || info.userName == previous.userName) { "请使用原账号的访问令牌" }
         syncLock.withLock {
             localLock.withLock {
                 val accounts = savedAccounts()
@@ -157,7 +183,10 @@ class MemaoRepository(
 
     private suspend fun inspectAccount(origin: String, token: String): ConnectionInfo {
         require(token.isNotBlank()) { "请填写 Memos Token" }
-        val info = gateway.inspect(origin, token)
+        return validateConnection(gateway.inspect(origin, token))
+    }
+
+    private fun validateConnection(info: ConnectionInfo): ConnectionInfo {
         if (info.version != MEMOS_VERSION) throw MemosException("需要 Memos $MEMOS_VERSION，当前服务器版本为 ${info.version}", 412)
         require(info.userName.startsWith("users/")) { "服务器未返回有效的账号身份" }
         return info
@@ -165,17 +194,21 @@ class MemaoRepository(
 
     private suspend fun savedAccounts(): List<Account> = dao.accounts().map { ModelCodec.account(it.payload) }
 
-    private suspend fun saveConnection(origin: String, info: ConnectionInfo, token: String, accounts: List<Account>): Account {
+    private suspend fun saveConnection(
+        origin: String, info: ConnectionInfo, token: String, accounts: List<Account>, passwordLogin: Boolean = false,
+    ): Account {
         val existing = accounts.firstOrNull { it.serverUrl == origin && it.userName == info.userName }
         val defaultId = hash("$origin\n${info.userName}")
         val id = existing?.id ?: defaultId.takeUnless { candidate -> accounts.any { it.id == candidate } } ?: newUid()
-        return persistConnection(origin, info, token, id, existing?.credentialKey)
+        return persistConnection(origin, info, token, id, existing?.credentialKey, passwordLogin)
     }
 
-    private suspend fun persistConnection(origin: String, info: ConnectionInfo, token: String, id: String, previousKey: String?): Account = withContext(NonCancellable) {
-        val key = if (previousKey == null) id else newUid()
+    private suspend fun persistConnection(
+        origin: String, info: ConnectionInfo, token: String, id: String, previousKey: String?, passwordLogin: Boolean = false,
+    ): Account = withContext(NonCancellable) {
+        val key = if (previousKey == null && !passwordLogin) id else newUid()
         val value = Account(id, origin, info.userName, info.displayName.ifBlank { info.username.ifBlank { info.userName } },
-            info.username, info.version, info.commit, credentialKey = key)
+            info.username, info.version, info.commit, credentialKey = key, passwordLogin = passwordLogin)
         tokenVault.put(key, token)
         try { dao.putAccount(AccountRecord(id, ModelCodec.account(value))) }
         catch (error: Exception) {
@@ -759,9 +792,12 @@ class MemaoRepository(
                 continue
             }
             try {
-                val pat = tokenVault.get(owner.credentialKey) ?: throw MemosException("请更新访问令牌", 401)
-                val info = inspectAccount(owner.serverUrl, pat)
-                if (info.userName != owner.userName) throw MemosException("访问令牌对应其他账号，请更新令牌", 401)
+                val credential = tokenVault.get(owner.credentialKey)
+                    ?: throw MemosException(if (owner.passwordLogin) "请重新登录" else "请更新访问令牌", 401)
+                val info = validateConnection(gateway.inspect(owner, credential))
+                if (info.userName != owner.userName) throw MemosException(
+                    if (owner.passwordLogin) "登录会话对应其他账号，请重新登录" else "访问令牌对应其他账号，请更新令牌", 401,
+                )
                 if (owner.version != info.version || owner.commit != info.commit) {
                     localLock.withLock {
                         val current = account(owner.id)

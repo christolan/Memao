@@ -11,6 +11,7 @@ import com.xiaojiwei.memao.model.MemoPage
 import com.xiaojiwei.memao.model.MemoQuery
 import com.xiaojiwei.memao.model.MemosException
 import com.xiaojiwei.memao.model.MemosGateway
+import com.xiaojiwei.memao.model.PasswordConnection
 import com.xiaojiwei.memao.model.TagCount
 import com.xiaojiwei.memao.model.UpdateMemo
 import com.xiaojiwei.memao.model.UploadFile
@@ -43,6 +44,7 @@ import kotlin.coroutines.resumeWithException
 class OkHttpMemosGateway(
     private val tokenProvider: (String) -> String?,
     client: OkHttpClient = OkHttpClient(),
+    replaceRefreshToken: (String, String, String) -> Boolean = { _, _, _ -> false },
 ) : MemosGateway {
     private val http = client.newBuilder()
         .followRedirects(false)
@@ -56,6 +58,16 @@ class OkHttpMemosGateway(
         .readTimeout(45, TimeUnit.SECONDS)
         .writeTimeout(45, TimeUnit.SECONDS)
         .build()
+
+    private val passwordAuth = MemosPasswordAuth(tokenProvider, replaceRefreshToken) { execute(it, write = false) }
+
+    override suspend fun signIn(serverUrl: String, username: String, password: String): PasswordConnection = io {
+        val session = passwordAuth.signIn(MemosProtocol.serverOrigin(serverUrl), username, password)
+        PasswordConnection(inspect(serverUrl, session.accessToken.value), session.refreshToken)
+    }
+
+    override suspend fun inspect(account: Account, credential: String): ConnectionInfo =
+        inspect(account.serverUrl, if (account.passwordLogin) token(account) else credential)
 
     override suspend fun inspect(serverUrl: String, token: String): ConnectionInfo = io {
         val origin = MemosProtocol.serverOrigin(serverUrl)
@@ -414,8 +426,12 @@ class OkHttpMemosGateway(
     }
 
     private fun origin(account: Account): HttpUrl = MemosProtocol.serverOrigin(account.serverUrl)
-    private fun token(account: Account): String = tokenProvider(account.credentialKey)?.also(::requireToken)
-        ?: throw MemosException("此账号缺少 Token，请重新连接", 401)
+    private suspend fun token(account: Account): String {
+        val token = if (account.passwordLogin) passwordAuth.accessToken(account, origin(account))
+            else tokenProvider(account.credentialKey) ?: throw MemosException("此账号缺少 Token，请重新连接", 401)
+        requireToken(token)
+        return token
+    }
     private fun requireToken(token: String) {
         // Validate before OkHttp builds Authorization: its validation exception
         // can include the supplied header value, which must never expose a PAT.

@@ -166,23 +166,29 @@ class MemaoViewModel(
         }
     }
     private fun query()=currentList?.query?:notes.query
-    fun connect(server:String,token:String) {
+    fun connect(server:String,token:String) = authenticate { editing ->
+        if(editing!=null)repository.editAccount(editing.id,server,token) else repository.connect(server,token)
+    }
+
+    fun connectWithPassword(server:String,username:String,password:String) = authenticate { editing ->
+        repository.connectWithPassword(server,username,password,editing?.id)
+    }
+
+    private fun authenticate(connect:suspend (Account?)->Account) {
         if(state.busy)return
         val editing=state.pendingAuthentication
         viewModelScope.launch {
             shellState=shellState.copy(busy=true,loginError=null)
             try {
                 flushEditorOrThrow()
+                val previousAccount=state.accountId
+                val account=connect(editing)
+                repository.requestSync()
                 if(editing!=null) {
-                    val account=repository.editAccount(editing.id,server,token)
-                    repository.requestSync()
                     shellState=shellState.copy(pendingAuthentication=null,page=accountEditSource,loginError=null,
                         message=if(account.id==editing.id)"账号已保存" else "已新增服务器账号")
                     return@launch
                 }
-                val previousAccount=state.accountId
-                val account=repository.connect(server,token)
-                repository.requestSync()
                 cancelMemoRequest()
                 clearEditor()
                 shellState=shellState.copy(pendingAuthentication=null,page=UiPage.NOTES,tag=null,error=null,loginError=null,
@@ -192,7 +198,7 @@ class MemaoViewModel(
             finally {shellState=shellState.copy(busy=false)}
         }
     }
-    fun loginError(message:String){shellState=shellState.copy(loginError=message)}
+    fun loginError(message:String?){shellState=shellState.copy(loginError=message)}
     fun showLogin(account:Account?=null) {leaveEditor {
         if(shellState.page==UiPage.SEARCH)search.close()
         if(account!=null)accountEditSource=shellState.page

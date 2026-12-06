@@ -44,13 +44,13 @@ class MainActivity : ComponentActivity() {
                 pending=null
                 complete?.invoke(granted)
             }
-            MemaoApp(vm) {server,token ->
+            fun connect(server:String,authenticate:()->Unit) {
                 if(!checking&&pending==null)scope.launch {
                     checking=true
                     val editing=vm.state.pendingAuthentication
                     fun complete(granted:Boolean) {
                         if(vm.state.page!=UiPage.LOGIN||vm.state.pendingAuthentication!==editing)return
-                        if(granted)vm.connect(server,token)
+                        if(granted)authenticate()
                         else vm.loginError("未获得局域网访问权限，无法连接局域网服务器。请允许权限后重试；已有缓存和草稿保留。")
                     }
                     try {
@@ -64,6 +64,9 @@ class MainActivity : ComponentActivity() {
                     } finally {checking=false}
                 }
             }
+            MemaoApp(vm,onPasswordConnect={server,username,password ->
+                connect(server) {vm.connectWithPassword(server,username,password)}
+            }) {server,token -> connect(server) {vm.connect(server,token)}}
         }
     }
 }

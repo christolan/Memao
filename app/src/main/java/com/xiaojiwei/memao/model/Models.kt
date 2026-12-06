@@ -15,6 +15,8 @@ data class ConnectionInfo(
     val commit: String = "",
 )
 
+class PasswordConnection(val info: ConnectionInfo, val refreshToken: String)
+
 data class Account(
     val id: String,
     val serverUrl: String,
@@ -25,6 +27,7 @@ data class Account(
     val commit: String = "",
     val needsAuthentication: Boolean = false,
     val credentialKey: String = id,
+    val passwordLogin: Boolean = false,
 )
 
 data class Attachment(

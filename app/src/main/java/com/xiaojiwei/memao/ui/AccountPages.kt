@@ -3,13 +3,17 @@ package com.xiaojiwei.memao.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -22,14 +26,29 @@ import kotlinx.coroutines.flow.first
 import java.net.URI
 
 @Composable
-fun LoginPage(s:MemaoUiState,onConnect:(String,String)->Unit,onBack:(()->Unit)?,modifier:Modifier=Modifier) {
+fun LoginPage(
+    s:MemaoUiState,
+    onConnect:(String,String)->Unit,
+    onBack:(()->Unit)?,
+    modifier:Modifier=Modifier,
+    onPasswordConnect:((String,String,String)->Unit)?=null,
+    onMethodChange:()->Unit={},
+) {
     val c=LocalMemaoColors.current
+    val keyboard=LocalSoftwareKeyboardController.current
     val editing=s.pendingAuthentication
     var server by remember(editing?.id){mutableStateOf(editing?.serverUrl?:"")}
     var token by remember(editing?.id){mutableStateOf("")}
+    var username by remember(editing?.id){mutableStateOf(editing?.username.orEmpty())}
+    var password by remember(editing?.id){mutableStateOf("")}
+    var passwordLogin by remember(editing?.id){mutableStateOf(editing?.passwordLogin==true)}
     var visible by remember {mutableStateOf(false)}
     var serverError by remember {mutableStateOf<String?>(null)}
-    var tokenError by remember {mutableStateOf<String?>(null)}
+    var usernameError by remember {mutableStateOf<String?>(null)}
+    var credentialError by remember {mutableStateOf<String?>(null)}
+    val fixedServer=editing!=null&&(passwordLogin||editing.passwordLogin)
+    val savedTokenAvailable=editing!=null&&!editing.passwordLogin
+    val credentialLabel=if(passwordLogin)"密码" else "访问令牌"
     Column(modifier.fillMaxWidth()) {
         if(onBack!=null)MmTopBar(if(editing!=null)"编辑账号" else "连接服务器",onBack)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=28.dp,vertical=32.dp),verticalArrangement=Arrangement.spacedBy(24.dp)) {
@@ -39,18 +58,53 @@ fun LoginPage(s:MemaoUiState,onConnect:(String,String)->Unit,onBack:(()->Unit)?,
                         Text("m.",color=c.ink,fontSize=34.sp)
                         Spacer(Modifier.height(8.dp))
                         Text("连接你的 Memos",color=c.ink,style=MaterialTheme.typography.headlineLarge)
-                        Text("输入服务器地址与访问令牌，开始记录生活里的小事。",color=c.secondary,style=MaterialTheme.typography.bodySmall)
                     }
-                    MmField(server,{server=it;serverError=null},"服务器地址",placeholder="https://memos.example.com",error=serverError,
-                        keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Uri),inputTag="server",enabled=!s.busy)
-                    MmField(token,{token=it;tokenError=null},"访问令牌 Token",
-                        placeholder=if(editing==null)"粘贴 Memos 访问令牌" else "留空则使用已保存的令牌",error=tokenError,
+                    if(onPasswordConnect!=null) {
+                        Row(Modifier.fillMaxWidth().selectableGroup(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            listOf(false to "访问令牌",true to "用户名和密码").forEach { (method,label) ->
+                                MmButton(label,{
+                                    if(passwordLogin!=method) {
+                                        passwordLogin=method
+                                        visible=false
+                                        credentialError=null
+                                        serverError=null
+                                        onMethodChange()
+                                    }
+                                },Modifier.weight(1f).testTag(if(method)"passwordLogin" else "tokenLogin")
+                                    .semantics { selected=passwordLogin==method },
+                                    primary=passwordLogin==method,enabled=!s.busy)
+                            }
+                        }
+                    }
+                    MmField(if(fixedServer)editing.serverUrl else server,{server=it;serverError=null},
+                        "服务器地址",placeholder="https://memos.example.com",error=serverError,
+                        keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Uri),inputTag="server",enabled=!s.busy&&!fixedServer)
+                    if(passwordLogin) {
+                        MmField(username,{username=it;usernameError=null},"用户名",error=usernameError,
+                            keyboardOptions=KeyboardOptions(autoCorrectEnabled=false),inputTag="username",enabled=!s.busy)
+                    }
+                    MmField(if(passwordLogin)password else token,{
+                        if(passwordLogin)password=it else token=it
+                        credentialError=null
+                    },if(passwordLogin)"密码" else "访问令牌 Token",
+                        placeholder=when {
+                            passwordLogin->""
+                            savedTokenAvailable->"留空则使用已保存的令牌"
+                            else->"粘贴 Memos 访问令牌"
+                        },error=credentialError,
                         visualTransformation=if(visible)VisualTransformation.None else PasswordVisualTransformation(),
-                        keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password),inputTag="token",enabled=!s.busy,
-                        trailing={MmIconButton(if(visible)MmIcon.EYE_OFF else MmIcon.EYE,if(visible)"隐藏访问令牌" else "显示访问令牌"){visible=!visible}})
+                        keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password),
+                        inputTag=if(passwordLogin)"password" else "token",enabled=!s.busy,
+                        trailing={MmIconButton(if(visible)MmIcon.EYE_OFF else MmIcon.EYE,
+                            (if(visible)"隐藏" else "显示")+credentialLabel){visible=!visible}})
                     s.loginError?.let {Text(it,color=c.danger,style=MaterialTheme.typography.bodySmall)}
-                    MmButton(if(s.busy)"正在验证连接…" else if(editing!=null)"保存" else "连接服务器",{
-                        val address=server.trim()
+                    MmButton(when {
+                        s.busy->"正在验证连接…"
+                        passwordLogin->"登录"
+                        editing!=null->"保存"
+                        else->"连接服务器"
+                    },{
+                        val address=if(fixedServer)editing.serverUrl else server.trim()
                         val parsed=runCatching {URI(address)}.getOrNull()
                         serverError=when {
                             parsed==null||parsed.scheme !in listOf("http","https")||parsed.host.isNullOrBlank()->"请输入有效的 HTTP 或 HTTPS 服务器地址。"
@@ -58,12 +112,21 @@ fun LoginPage(s:MemaoUiState,onConnect:(String,String)->Unit,onBack:(()->Unit)?,
                             !parsed.path.isNullOrBlank()&&parsed.path!="/"->"首版支持部署在域名根路径的 Memos。"
                             else->null
                         }
-                        tokenError=if(editing==null&&token.isBlank())"请填写访问令牌。" else null
-                        if(serverError==null&&tokenError==null)onConnect(address,token.trim())
+                        usernameError=if(passwordLogin&&username.isBlank())"请填写用户名。" else null
+                        credentialError=when {
+                            passwordLogin&&password.isEmpty()->"请填写密码。"
+                            !passwordLogin&&!savedTokenAvailable&&token.isBlank()->"请填写访问令牌。"
+                            else->null
+                        }
+                        if(serverError==null&&usernameError==null&&credentialError==null) {
+                            keyboard?.hide()
+                            if(passwordLogin)onPasswordConnect?.invoke(address,username.trim(),password)
+                            else onConnect(address,token.trim())
+                        }
                     },Modifier.fillMaxWidth().testTag("connect"),primary=true,
-                        enabled=!s.busy&&(editing==null||server.trim().trimEnd('/')!=editing.serverUrl||token.isNotBlank()))
+                        enabled=!s.busy&&(passwordLogin||editing==null||!fixedServer&&server.trim().trimEnd('/')!=editing.serverUrl||token.isNotBlank()))
                     if(editing==null)Text("需要 Memos 26.11.3 · 支持 HTTP 和 HTTPS",color=c.secondary,style=MaterialTheme.typography.bodySmall)
-                    else Text("修改地址时，新地址需接受原令牌。",color=c.secondary,style=MaterialTheme.typography.bodySmall)
+                    else if(!fixedServer)Text("修改地址时，新地址需接受原令牌。",color=c.secondary,style=MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -95,7 +158,9 @@ fun AccountsPage(vm:MemaoViewModel,modifier:Modifier=Modifier) {
                         }
                         if(account.id==s.accountId)Text("当前",color=c.secondary,style=MaterialTheme.typography.bodySmall)
                     }
-                    if(account.needsAuthentication)Text("访问令牌失效，缓存和草稿仍保留",Modifier.padding(top=10.dp),color=c.danger,style=MaterialTheme.typography.bodySmall)
+                    if(account.needsAuthentication)Text(
+                        if(account.passwordLogin)"登录会话已失效，缓存和草稿仍保留" else "访问令牌失效，缓存和草稿仍保留",
+                        Modifier.padding(top=10.dp),color=c.danger,style=MaterialTheme.typography.bodySmall)
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
                         if(account.id!=s.accountId)MmButton("切换",{vm.selectAccount(account)},Modifier.testTag("account:${account.id}"))
                         MmButton("编辑",{vm.showLogin(account)})
@@ -108,7 +173,7 @@ fun AccountsPage(vm:MemaoViewModel,modifier:Modifier=Modifier) {
         }
     }
     deleting?.let {account ->
-        MmDialog("删除本地账号？","将清理这个账号在本机的数据，包括访问令牌、缓存、${deleteDraftCount?.let {it.toString()+" 份"}?:"所有"}未发送草稿及其图片、音频附件。不影响服务端账号、笔记或其他账号的数据。",
+        MmDialog("删除本地账号？","将清理这个账号在本机的数据，包括登录凭据、缓存、${deleteDraftCount?.let {it.toString()+" 份"}?:"所有"}未发送草稿及其图片、音频附件。不影响服务端账号、笔记或其他账号的数据。",
             onDismiss={deleting=null},
             actions={MmButton("取消",{deleting=null});MmButton("删除账号",{deleting=null;vm.removeAccount(account)},danger=true,enabled=deleteDraftCount!=null)},
             body={Spacer(Modifier.height(16.dp));Text(account.displayName,color=c.ink,style=MaterialTheme.typography.titleMedium);Text(account.serverUrl,color=c.secondary,style=MaterialTheme.typography.bodySmall)})

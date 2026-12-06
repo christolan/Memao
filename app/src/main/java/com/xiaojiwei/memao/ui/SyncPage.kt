@@ -44,7 +44,8 @@ internal fun SyncSettingsEntry(vm: MemaoViewModel) {
     val completedAt = progress?.completedAt ?: 0
     val colors = LocalMemaoColors.current
     val summary = when {
-        vm.state.account?.needsAuthentication == true -> "需要更新访问令牌"
+        vm.state.account?.needsAuthentication == true ->
+            if (vm.state.account?.passwordLogin == true) "需要重新登录" else "需要更新访问令牌"
         issueCount > 0 -> "${issueCount} 项需要处理"
         operations.any { it.status == SENDING } -> "正在同步"
         operations.isNotEmpty() -> "${operations.size} 项待同步"
@@ -125,8 +126,8 @@ internal fun SyncPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (account.needsAuthentication) {
-                Text("访问令牌已失效", color = colors.danger)
-                MmButton("更新令牌", { vm.showLogin(account) })
+                Text(if (account.passwordLogin) "登录会话已失效" else "访问令牌已失效", color = colors.danger)
+                MmButton(if (account.passwordLogin) "重新登录" else "更新令牌", { vm.showLogin(account) })
             }
             error?.let { Text(it, color = colors.danger, style = MaterialTheme.typography.bodySmall) }
             progress?.error?.takeUnless { account.needsAuthentication }?.let {

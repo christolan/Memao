@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-fun MemaoApp(vm:MemaoViewModel,onConnect:(String,String)->Unit) {
+fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?=null,onConnect:(String,String)->Unit) {
     val s=vm.state
     val dark=when(s.settings.theme){ThemeMode.SYSTEM->androidx.compose.foundation.isSystemInDarkTheme();ThemeMode.DARK->true;ThemeMode.LIGHT->false}
     val view=LocalView.current
@@ -76,7 +76,8 @@ fun MemaoApp(vm:MemaoViewModel,onConnect:(String,String)->Unit) {
                 CompositionLocalProvider(LocalBottomChrome provides if(showDock)104.dp else 0.dp) {
                     Column(Modifier.fillMaxSize()) {
                         if(s.page==UiPage.LOGIN) {
-                            LoginPage(s,onConnect,if(s.accountId!=null)({vm.back()})else null,Modifier.weight(1f))
+                            LoginPage(s,onConnect,if(s.accountId!=null)({vm.back()})else null,Modifier.weight(1f),
+                                onPasswordConnect,onMethodChange={vm.loginError(null)})
                         } else if(s.page==UiPage.ACCOUNTS&&s.editor==null) {
                             AccountsPage(vm,Modifier.weight(1f))
                         } else if(s.page==UiPage.SETTINGS&&s.editor==null) {

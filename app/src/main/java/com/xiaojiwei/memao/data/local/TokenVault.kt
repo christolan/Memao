@@ -50,6 +50,13 @@ class TokenVault(context: Context, preferencesName: String = "memao_credentials"
     }
 
     @Synchronized
+    fun replace(accountId: String, expected: String, replacement: String): Boolean {
+        if (get(accountId) != expected) return false
+        put(accountId, replacement)
+        return true
+    }
+
+    @Synchronized
     fun remove(accountId: String) {
         check(preferences.edit().remove(accountId).commit()) { "无法清理登录令牌" }
     }

@@ -19,7 +19,8 @@ import java.util.concurrent.TimeUnit
 class MemaoApplication : Application() {
     internal val repository by lazy {
         val vault = TokenVault(this)
-        MemaoRepository(this, OkHttpMemosGateway(vault::get), vault, scheduleSync = ::requestSync)
+        MemaoRepository(this, OkHttpMemosGateway(vault::get, replaceRefreshToken = vault::replace),
+            vault, scheduleSync = ::requestSync)
     }
 
     private val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
