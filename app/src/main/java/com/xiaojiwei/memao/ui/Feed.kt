@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.media.AudioState
@@ -55,7 +56,9 @@ fun displayTime(raw:Long):String=displayTime(Instant.ofEpochMilli(raw).toString(
 fun visibilityLabel(value:String):String=when(value){"PUBLIC"->"公开";"PROTECTED"->"受保护";else->"私密"}
 fun visibilityIcon(value:String):MmIcon=when(value){"PUBLIC"->MmIcon.PUBLIC;"PROTECTED"->MmIcon.PROTECTED;else->MmIcon.LOCK}
 internal val MemoCardSpacing = 12.dp
-internal val MemoListContentPadding = PaddingValues(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 16.dp)
+internal fun memoListContentPadding(bottomInset: Dp = 0.dp) =
+    PaddingValues(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 16.dp + bottomInset)
+
 private val MemoCardShape = RoundedCornerShape(28.dp)
 private val MemoCardPadding = PaddingValues(14.dp)
 
@@ -91,7 +94,7 @@ fun DraftsPage(vm:MemaoViewModel,page:DraftsViewModel,compact:Boolean) {
             MmTopBar("草稿")
             if(!page.state.cacheReady)Box(Modifier.weight(1f).fillMaxWidth())
             else LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("feedList"),state=page.listState,
-                contentPadding=MemoListContentPadding,
+                contentPadding=memoListContentPadding(LocalDockClearance.current),
                 verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 item(key="header") {
                     FeedCaption("草稿保存在这台设备")
@@ -127,7 +130,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
         }
         val refreshState=rememberPullToRefreshState()
         Column(Modifier.fillMaxSize().testTag("feedPage")) {
-            MmTopBar(page.page.title,filterTag=if(notes)s.tag else null,filterUntagged=notes&&s.untagged,onClearTag={vm.setTag(null)},below={
+            MmTopBar(page.page.title,onBack=if(notes)null else vm::back,filterTag=if(notes)s.tag else null,filterUntagged=notes&&s.untagged,onClearTag={vm.setTag(null)},below={
                 if(notes)NoteTagStrip(s,vm)
             }) {
                 if(notes)MmGlassIcon(MmIcon.SEARCH,"搜索",Modifier.testTag("openSearch"),onClick=vm::openSearch)
@@ -136,14 +139,14 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                 state=refreshState,isRefreshing=s.refreshing,enabled=!s.loading,onRefresh=page::pullRefresh,
             )) {
                 if(!s.cacheReady)Column(
-                    Modifier.fillMaxSize().padding(MemoListContentPadding),
+                    Modifier.fillMaxSize().padding(memoListContentPadding()),
                     verticalArrangement = Arrangement.spacedBy(MemoCardSpacing),
                 ) {
                     repeat(3) {SkeletonRow()}
                 }
                 else LazyColumn(Modifier.fillMaxSize().testTag("feedList").semantics {
                     if(!s.loading)customActions=listOf(CustomAccessibilityAction(if(notes)"刷新笔记" else "刷新归档") {page.pullRefresh();true})
-                },state=page.listState,contentPadding=MemoListContentPadding,
+                },state=page.listState,contentPadding=memoListContentPadding(LocalDockClearance.current),
                     verticalArrangement = Arrangement.spacedBy(MemoCardSpacing)) {
                     if(!notes)item(key="header") {
                         FeedCaption("已归档的记录")
@@ -178,9 +181,6 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                     modifier=Modifier.align(Alignment.TopCenter).testTag("feedRefreshIndicator"),
                     containerColor=c.background,color=c.ink,
                 )
-                if (notes) shared.message?.let { message ->
-                    MessageNotice(message, vm::dismissMessage, Modifier.align(Alignment.BottomCenter))
-                }
             }
         }
     }

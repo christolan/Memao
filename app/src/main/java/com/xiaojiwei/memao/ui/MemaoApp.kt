@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -25,6 +26,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -37,6 +39,8 @@ import com.xiaojiwei.memao.media.AudioState
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 import com.xiaojiwei.memao.ui.theme.MemaoTheme
 import kotlinx.coroutines.launch
+
+internal val LocalDockClearance = compositionLocalOf { 0.dp }
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -66,15 +70,18 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
             Atmosphere()
             val showDetail=s.editor!=null||s.paneOpen
             val gallery=s.gallery
-            val showDock=s.accountId!=null&&!showDetail&&gallery==null&&s.page in setOf(UiPage.NOTES,UiPage.DRAFTS,UiPage.ARCHIVE,UiPage.SETTINGS)
-            BackHandler(s.editor!=null||s.paneOpen||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||(s.page==UiPage.LOGIN&&s.accountId!=null)) {
+            val showDock = s.accountId != null && !showDetail && gallery == null &&
+                s.page in setOf(UiPage.NOTES, UiPage.DRAFTS, UiPage.SETTINGS)
+            val dockHeight = maxOf(64.dp, 48.dp + with(LocalDensity.current) { 14.sp.toDp() })
+            val dockClearance = if (showDock) dockHeight + 10.dp else 0.dp
+            BackHandler(s.editor!=null||s.paneOpen||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ARCHIVE||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||(s.page==UiPage.LOGIN&&s.accountId!=null)) {
                 if(imeVisible)keyboard?.hide() else vm.back()
             }
             val audio by vm.audio.state.collectAsStateWithLifecycle()
             val showGallery:(List<MediaDisplay>,Int)->Unit=vm::showGallery
             Box(Modifier.fillMaxSize().safeDrawingPadding().testTag("navigationShell")) {
-                Column(Modifier.fillMaxSize()) {
-                    Column(Modifier.weight(1f)) {
+                CompositionLocalProvider(LocalDockClearance provides dockClearance) {
+                    Column(Modifier.fillMaxSize()) {
                         if(s.page==UiPage.LOGIN) {
                             LoginPage(s,onConnect,if(s.accountId!=null)({vm.back()})else null,Modifier.weight(1f),
                                 onPasswordConnect,onMethodChange={vm.loginError(null)})
@@ -100,13 +107,22 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
                             )
                         }
                     }
-                    if (showDock) PhoneDock(s, vm, Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 10.dp))
                 }
-                s.message?.let {message ->
-                    if (s.page != UiPage.NOTES || showDetail) {
-                        MessageNotice(message, vm::dismissMessage, Modifier.align(Alignment.BottomCenter).padding(bottom = if(showDock) 96.dp else 12.dp))
+                if (showDock) {
+                    PhoneDock(
+                        s, vm, dockHeight,
+                        Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+                    )
+                }
+                s.message?.let { message ->
+                    MessageNotice(
+                        message, vm::dismissMessage,
+                        Modifier.align(Alignment.BottomCenter).padding(bottom = dockClearance + 12.dp),
+                    )
+                    LaunchedEffect(message) {
+                        kotlinx.coroutines.delay(4500)
+                        vm.dismissMessage()
                     }
-                    LaunchedEffect(message){kotlinx.coroutines.delay(4500);vm.dismissMessage()}
                 }
                 if(gallery!=null) {
                     val current=gallery
@@ -135,15 +151,18 @@ private fun AdaptivePanes(showDetail:Boolean,modifier:Modifier=Modifier,feed:@Co
 }
 
 @Composable
-private fun PhoneDock(s:MemaoUiState,vm:MemaoViewModel,modifier:Modifier=Modifier) {
+private fun PhoneDock(s: MemaoUiState, vm: MemaoViewModel, height: Dp, modifier: Modifier = Modifier) {
     val colors=LocalMemaoColors.current
     val enabled=s.accountId!=null&&!s.sending&&!s.importing
     Row(modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.weight(1f).heightIn(min=64.dp).memaoGlass(RoundedCornerShape(32.dp)).padding(6.dp)) {
-            listOf(UiPage.NOTES,UiPage.DRAFTS,UiPage.ARCHIVE,UiPage.SETTINGS).forEach {page->
-                val selected=if(page==UiPage.SETTINGS) s.page==UiPage.SETTINGS||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC else s.page==page
-                DockDestination(page,selected) {vm.navigate(page)}
-            }
+        Row(
+            Modifier.weight(1f).height(height)
+                .background(colors.field.copy(alpha = .68f), CircleShape)
+                .memaoGlass(CircleShape).padding(6.dp),
+        ) {
+            DockDestination("笔记", MmIcon.NOTES, "navNotes", s.page == UiPage.NOTES) { vm.navigate(UiPage.NOTES) }
+            DockDestination("草稿", MmIcon.DRAFT, "navDrafts", s.page == UiPage.DRAFTS) { vm.navigate(UiPage.DRAFTS) }
+            DockDestination("设置", MmIcon.SETTINGS, "navSettings", s.page == UiPage.SETTINGS) { vm.navigate(UiPage.SETTINGS) }
         }
         Box(
             Modifier.size(64.dp).alpha(if(enabled)1f else .4f).memaoSolid(CircleShape)
@@ -157,18 +176,19 @@ private fun PhoneDock(s:MemaoUiState,vm:MemaoViewModel,modifier:Modifier=Modifie
 }
 
 @Composable
-private fun RowScope.DockDestination(page:UiPage,selected:Boolean,onClick:()->Unit) {
-    val colors=LocalMemaoColors.current
-    val icon=when(page){UiPage.DRAFTS->MmIcon.DRAFT;UiPage.ARCHIVE->MmIcon.ARCHIVE;UiPage.SETTINGS->MmIcon.SETTINGS;else->MmIcon.NOTES}
-    val tag=when(page){UiPage.NOTES->"navNotes";UiPage.DRAFTS->"navDrafts";UiPage.ARCHIVE->"navArchive";else->"navSettings"}
+private fun RowScope.DockDestination(label: String, icon: MmIcon, tag: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = LocalMemaoColors.current
+    val tint = if (selected) colors.ink else colors.secondary
     Column(
-        Modifier.weight(1f).heightIn(min=52.dp).clip(RoundedCornerShape(26.dp))
-            .then(if(selected)Modifier.background(colors.background.copy(alpha=.82f)) else Modifier)
-            .clickable(role=Role.Tab,onClick=onClick).semantics {this.selected=selected}.testTag(tag),
-        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+        Modifier.weight(1f).fillMaxHeight().clip(CircleShape)
+            .then(if (selected) Modifier.background(colors.background.copy(alpha = .82f)) else Modifier)
+            .clickable(role = Role.Tab, onClick = onClick).semantics { this.selected = selected }.testTag(tag)
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
-        LineIcon(icon,Modifier.size(22.dp),tint=if(selected)colors.ink else colors.secondary)
-        Text(page.title,color=if(selected)colors.ink else colors.secondary,fontSize=10.sp,maxLines=1)
+        LineIcon(icon, Modifier.size(20.dp), tint = tint)
+        Text(label, color = tint, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 14.sp), maxLines = 1)
     }
 }
 

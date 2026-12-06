@@ -65,7 +65,7 @@ fun SettingsPage(vm:MemaoViewModel,modifier:Modifier=Modifier) {
             updater.confirm(confirmation::launch)
         }
     }
-    SettingsContent(vm.state,vm::setTheme,{vm.navigate(UiPage.ACCOUNTS)},vm::loadCache,vm::clearCache,modifier,sync={SyncSettingsEntry(vm)}) {
+    SettingsContent(vm.state,vm::setTheme,{vm.navigate(UiPage.ACCOUNTS)},vm::loadCache,vm::clearCache,modifier,onArchive={vm.navigate(UiPage.ARCHIVE)},sync={SyncSettingsEntry(vm)}) {
         SettingsUpdate(
             installedVersion = updater.installedVersionName,
             state = state,
@@ -93,6 +93,7 @@ fun SettingsContent(
     onLoadCache:()->Unit,
     onClearCache:()->Unit,
     modifier:Modifier=Modifier,
+    onArchive: (() -> Unit)? = null,
     sync:@Composable ()->Unit={},
     appUpdate:@Composable ()->Unit={},
 ) {
@@ -102,11 +103,17 @@ fun SettingsContent(
         Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),contentAlignment=Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 640.dp).fillMaxWidth().testTag("settingsBody")
-                    .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 16.dp),
+                    .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 16.dp + LocalDockClearance.current),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 SettingsHeading("外观")
                 SettingsThemeOptions(s.settings.theme, onTheme)
+
+                if (onArchive != null) {
+                    SettingsGroup {
+                        SettingsLinkRow("归档", "", "settingsArchive", onArchive)
+                    }
+                }
 
                 SettingsHeading("服务器", Modifier.padding(top = 6.dp))
                 SettingsGroup {
@@ -327,8 +334,10 @@ internal fun SettingsLinkRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(label, Modifier.weight(1f), color = c.ink, fontSize = 16.sp)
-        Text(value, Modifier.weight(1f), color = if (error) c.danger else c.secondary,
-            fontSize = 14.sp, textAlign = TextAlign.End)
+        if (value.isNotEmpty()) {
+            Text(value, Modifier.weight(1f), color = if (error) c.danger else c.secondary,
+                fontSize = 14.sp, textAlign = TextAlign.End)
+        }
         LineIcon(MmIcon.NEXT, Modifier.size(16.dp), c.secondary)
     }
 }

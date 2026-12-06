@@ -73,6 +73,7 @@ class AdaptiveDrawerTest {
         compose.onNodeWithTag("navNotes").assertIsDisplayed().assertIsSelected().assertTextEquals("笔记")
         compose.onNodeWithTag("newMemo").assertIsDisplayed().assert(hasContentDescription("记录"))
         compose.onNodeWithText("测试账号").assertDoesNotExist()
+        compose.onNodeWithText("归档").assertDoesNotExist()
         saveScreenshot("dock-notes.png")
         compose.onNodeWithTag("navDrafts").performClick()
         compose.waitUntil(10_000) { vm.state.page == UiPage.DRAFTS }
@@ -81,6 +82,12 @@ class AdaptiveDrawerTest {
         compose.onNodeWithTag("navSettings").performClick()
         compose.waitUntil(10_000) { vm.state.page == UiPage.SETTINGS }
         compose.onNodeWithTag("navSettings").assertIsSelected()
+        compose.onNodeWithTag("settingsArchive").performScrollTo().performClick()
+        compose.waitUntil(10_000) { vm.state.page == UiPage.ARCHIVE }
+        compose.onNodeWithTag("newMemo").assertDoesNotExist()
+        compose.onNodeWithTag("navSettings").assertDoesNotExist()
+        compose.onNodeWithContentDescription("返回").performClick()
+        compose.waitUntil(10_000) { vm.state.page == UiPage.SETTINGS }
         compose.runOnIdle { width.value = 1000.dp }
         compose.onNodeWithTag("navSettings").assertIsDisplayed().assertIsSelected()
         compose.onNodeWithTag("navigationDrawer").assertDoesNotExist()
@@ -206,10 +213,11 @@ class AdaptiveDrawerTest {
         compose.onNode(feedTitle).assertTextEquals("笔记")
         compose.onAllNodes(hasText("#旅行") and !hasAnyAncestor(hasTestTag("tag:旅行")), useUnmergedTree = true).assertCountEquals(0)
         saveScreenshot("tag-display-list-inline.png")
-        compose.onNodeWithTag("navArchive").performScrollTo().performClick()
+        compose.onNodeWithTag("navSettings").performClick()
+        compose.onNodeWithTag("settingsArchive").performScrollTo().performClick()
         compose.waitUntil(10_000) { vm.state.page == UiPage.ARCHIVE && vm.state.memos.singleOrNull()?.name == archived.name }
         compose.onNode(feedTitle).assertTextEquals("归档")
-        newMemo.assertIsDisplayed()
+        newMemo.assertDoesNotExist()
         compose.onNode(hasTestTag("memoLineText") and hasAnyAncestor(hasTestTag("memo:${archived.name}")), useUnmergedTree = true)
             .assertTextContains("归档正文", substring = true)
             .assertTextContains("#存档", substring = true)

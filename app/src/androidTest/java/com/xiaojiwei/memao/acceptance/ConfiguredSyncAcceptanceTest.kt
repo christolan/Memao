@@ -77,9 +77,11 @@ class ConfiguredSyncAcceptanceTest {
             compose.activityRule.scenario.onActivity { it.setShowWhenLocked(true); it.setTurnScreenOn(true) }
             waitText(marker)
             rowAction(name, "归档笔记")
-            openMenu("navArchive")
+            openMenu("navSettings")
+            compose.onNodeWithTag("settingsArchive").performScrollTo().performClick()
             waitText(marker)
             rowAction(name, "取消归档")
+            compose.onNodeWithContentDescription("返回").performClick()
             openMenu("navNotes")
             waitText(marker)
             rowAction(name, "删除笔记")
@@ -165,7 +167,6 @@ class ConfiguredSyncAcceptanceTest {
     }
 
     private fun openMenu(tag: String) {
-        compose.onNodeWithContentDescription("打开导航菜单").performClick()
         compose.onNodeWithTag(tag).performClick()
     }
 

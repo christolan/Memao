@@ -494,6 +494,7 @@ class MemaoViewModel(
         cancelMemoRequest()
         if(state.editor!=null)leaveEditor {shellState=shellState.copy(paneOpen=false,draftDetail=null)}
         else if(state.page==UiPage.SEARCH) {if(!preparing)closeSearch()}
+        else if(state.page==UiPage.ARCHIVE&&!state.paneOpen&&!preparing)navigate(UiPage.SETTINGS)
         else if(state.page==UiPage.LOGIN||state.page==UiPage.ACCOUNTS||state.page==UiPage.SYNC)navigate(if(state.accountId==null)UiPage.LOGIN else UiPage.SETTINGS)
         else shellState=shellState.copy(paneOpen=false,draftDetail=null)
     }

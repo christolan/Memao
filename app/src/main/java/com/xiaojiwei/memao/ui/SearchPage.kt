@@ -222,7 +222,7 @@ private fun SearchResults(
                 })
             },
             state = page.listState,
-            contentPadding = MemoListContentPadding,
+            contentPadding = memoListContentPadding(),
             verticalArrangement = Arrangement.spacedBy(MemoCardSpacing),
         ) {
             if (state.memos.isNotEmpty() || showExpandedScope) {

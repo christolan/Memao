@@ -174,11 +174,13 @@ class LiveAppAcceptanceTest {
             compose.onNodeWithTag("memoActions:${first.name}", useUnmergedTree = true).performClick()
             compose.onNodeWithText("归档笔记").performClick()
             compose.waitUntil(30_000) { runBlocking { gateway.get(account, first.name).archived } }
-            go("navArchive")
+            go("navSettings")
+            compose.onNodeWithTag("settingsArchive").performScrollTo().performClick()
             waitTag("memo:${first.name}")
             compose.onNodeWithTag("memoActions:${first.name}", useUnmergedTree = true).performClick()
             compose.onNodeWithText("取消归档").performClick()
             compose.waitUntil(30_000) { runBlocking { !gateway.get(account, first.name).archived } }
+            compose.onNodeWithContentDescription("返回").performClick()
             go("navNotes")
             waitTag("memo:${first.name}")
 
@@ -304,7 +306,9 @@ class LiveAppAcceptanceTest {
             compose.onNodeWithTag("drawerToggle", useUnmergedTree = true).performClick()
         }
         waitTag(tag)
-        compose.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo().performClick()
+        val item = compose.onNodeWithTag(tag, useUnmergedTree = true)
+        if (compact || tag.startsWith("tag:")) item.performScrollTo()
+        item.performClick()
         if (compact) compose.waitUntil(30_000) { !compose.onNodeWithTag("navigationDrawer", useUnmergedTree = true).isDisplayed() }
     }
     private fun exists(tag: String): Boolean = compose.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()

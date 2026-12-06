@@ -67,14 +67,15 @@
   .top { top: calc(env(safe-area-inset-top) + 10px); }
   .dock { bottom: calc(env(safe-area-inset-bottom) + 10px); display: flex; gap: 10px; }
   .toolbar { bottom: calc(env(safe-area-inset-bottom) + 10px); display: none; }
-  .bar, .dock > *, .toolbar > * { pointer-events: auto; }
-  .bar { display: none; align-items: center; gap: 10px; }
+  .top .bar, .dock > *, .toolbar > * { pointer-events: auto; }
+  .top .bar { display: none; align-items: center; gap: 10px; }
   body[data-screen="notes"] [data-bar="tabs"],
   body[data-screen="drafts"] [data-bar="tabs"],
-  body[data-screen="archive"] [data-bar="tabs"],
+  body[data-screen="archive"] [data-bar="archive"],
   body[data-screen="settings"] [data-bar="tabs"],
   body[data-screen="search"] [data-bar="search"],
   body[data-screen="editor"] [data-bar="editor"] { display: flex; }
+  body[data-screen="archive"] .dock,
   body[data-screen="search"] .dock,
   body[data-screen="editor"] .dock { display: none; }
   body[data-screen="editor"] .toolbar { display: block; }
@@ -146,6 +147,7 @@
     overflow: auto;
     padding: calc(env(safe-area-inset-top) + 76px) var(--inset) calc(env(safe-area-inset-bottom) + 100px);
   }
+  body[data-screen="archive"] main,
   body[data-screen="search"] main { padding-bottom: calc(env(safe-area-inset-bottom) + 28px); }
   body[data-screen="editor"] main { padding-bottom: calc(env(safe-area-inset-bottom) + 92px); }
   .page { display: none; flex-direction: column; gap: 12px; }
@@ -269,8 +271,8 @@
   .track { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .track .line { display: flex; justify-content: space-between; gap: 8px; color: var(--meta); font-size: 12px; font-variant-numeric: tabular-nums; }
   .track .name { color: var(--ink); font-size: 14px; }
-  .bar { height: 3px; border-radius: 2px; background: rgba(36, 38, 41, 0.12); }
-  .bar span { display: block; height: 100%; width: 22%; border-radius: inherit; background: var(--ink); }
+  .track .bar { height: 3px; border-radius: 2px; background: rgba(36, 38, 41, 0.12); }
+  .track .bar span { display: block; height: 100%; width: 22%; border-radius: inherit; background: var(--ink); }
   .end, .kicker { color: var(--secondary); font-size: 13px; }
   .end { text-align: center; padding: 16px 0 4px; }
   .kicker { margin: 6px 8px 0; }
@@ -290,9 +292,11 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 4px;
     font-size: 10px;
+    line-height: 14px;
   }
+  .nav .i { width: 20px; height: 20px; }
   .nav button.on {
     background: rgba(255,255,255,0.82);
     color: var(--ink);
@@ -429,12 +433,17 @@
         </svg>
         <b data-for="notes">笔记</b>
         <b data-for="drafts" hidden>草稿</b>
-        <b data-for="archive" hidden>归档</b>
         <b data-for="settings" hidden>设置</b>
       </div>
       <button class="icon glass search-btn" type="button" data-go="search" aria-label="搜索">
         <svg class="i"><use href="#i-search"/></svg>
       </button>
+    </div>
+    <div class="bar" data-bar="archive">
+      <button class="icon glass" type="button" data-go="settings" aria-label="返回" style="display:grid">
+        <svg class="i"><use href="#i-back"/></svg>
+      </button>
+      <div class="title glass"><b>归档</b></div>
     </div>
     <div class="bar" data-bar="search">
       <button class="icon glass" type="button" data-go="back" aria-label="返回" style="display:grid">
@@ -553,6 +562,9 @@
         <button class="on" type="button">浅色</button>
         <button type="button">深色</button>
       </div>
+      <div class="rows glass">
+        <button class="row" type="button" data-go="archive"><span>归档</span><span class="side"><svg class="i sm"><use href="#i-next"/></svg></span></button>
+      </div>
       <p class="kicker">服务器</p>
       <div class="rows glass">
         <button class="row" type="button"><span>管理账号</span><span class="side">家里 <svg class="i sm"><use href="#i-next"/></svg></span></button>
@@ -620,9 +632,6 @@
       <button type="button" data-go="drafts">
         <svg class="i"><use href="#i-draft"/></svg>草稿
       </button>
-      <button type="button" data-go="archive">
-        <svg class="i"><use href="#i-archive"/></svg>归档
-      </button>
       <button type="button" data-go="settings">
         <svg class="i"><use href="#i-settings"/></svg>设置
       </button>
@@ -633,7 +642,7 @@
   </nav>
 </div>
 <script>
-  const tabs = ["notes", "drafts", "archive", "settings"];
+  const tabs = ["notes", "drafts", "settings"];
   let tab = "notes";
   const main = document.querySelector("main");
   const titles = document.querySelectorAll(".title [data-for]");

@@ -388,8 +388,18 @@ class IndependentPagesTest {
     }
 
     private fun navigate(vm: MemaoViewModel, page: UiPage) {
-        val tag = when (page) { UiPage.NOTES -> "navNotes"; UiPage.DRAFTS -> "navDrafts"; UiPage.ARCHIVE -> "navArchive"; else -> error("Not a list page") }
-        compose.onNodeWithTag(tag).performScrollTo().performClick()
+        if (vm.state.page == UiPage.ARCHIVE) {
+            compose.onNodeWithContentDescription("返回").performClick()
+        }
+        when (page) {
+            UiPage.NOTES -> compose.onNodeWithTag("navNotes").performClick()
+            UiPage.DRAFTS -> compose.onNodeWithTag("navDrafts").performClick()
+            UiPage.ARCHIVE -> {
+                compose.onNodeWithTag("navSettings").performClick()
+                compose.onNodeWithTag("settingsArchive").performScrollTo().performClick()
+            }
+            else -> error("Not a list page")
+        }
         compose.waitUntil(10_000) { vm.state.page == page }
         compose.waitForIdle()
     }
