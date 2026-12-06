@@ -317,12 +317,11 @@ private fun TagChipRow(viewport:Dp,content:@Composable ()->Unit) {
         val placeables=measurables.map { it.measure(loose) }
         val height=placeables.maxOfOrNull { it.height } ?: 0
         val viewportPx=viewport.roundToPx()
+        val start=16.dp.roundToPx()
         val end=16.dp.roundToPx()
-        val peek=40.dp.roundToPx()
-        val minStart=8.dp.roundToPx()
+        val peek=32.dp.roundToPx()
         var gap=8.dp.roundToPx()
-        val minGap=2.dp.roundToPx()
-        var start=16.dp.roundToPx()
+        val minGap=0
         fun origins(): List<Int> {
             val xs=ArrayList<Int>(placeables.size)
             var x=start
@@ -332,31 +331,26 @@ private fun TagChipRow(viewport:Dp,content:@Composable ()->Unit) {
             }
             return xs
         }
-        fun needed(xs: List<Int>): Int {
+        fun hiddenTail(xs: List<Int>): Boolean {
             for(index in xs.indices) {
                 val x=xs[index]
-                if(x>=viewportPx || x+placeables[index].width>viewportPx) {
-                    val visible=viewportPx-x
-                    return if(visible<peek) (peek-visible).coerceAtLeast(0) else 0
-                }
+                if(x>=viewportPx) return viewportPx-x<peek
+                if(x+placeables[index].width>viewportPx) return viewportPx-x<peek
             }
-            return 0
+            return false
         }
         var xs=origins()
-        var shift=needed(xs)
-        while(shift>start-minStart && gap>minGap) {
+        while(hiddenTail(xs) && gap>minGap) {
             gap-=1
             xs=origins()
-            shift=needed(xs)
         }
-        shift=shift.coerceAtMost((start-minStart).coerceAtLeast(0))
-        var contentWidth=(start-shift)+end
+        var contentWidth=start+end
         placeables.forEachIndexed { index, chip ->
             contentWidth+=chip.width
             if(index<placeables.lastIndex) contentWidth+=gap
         }
         layout(contentWidth.coerceAtLeast(viewportPx), height) {
-            var x=start-shift
+            var x=start
             placeables.forEach { chip ->
                 chip.placeRelative(x, (height-chip.height)/2)
                 x+=chip.width+gap
