@@ -62,7 +62,8 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
         }
         val keyboard=LocalSoftwareKeyboardController.current
         val imeVisible=WindowInsets.isImeVisible
-        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+        Box(Modifier.fillMaxSize()) {
+            Atmosphere()
             val showDetail=s.editor!=null||s.paneOpen
             val gallery=s.gallery
             val showDock=s.accountId!=null&&!showDetail&&gallery==null&&s.page in setOf(UiPage.NOTES,UiPage.DRAFTS,UiPage.ARCHIVE,UiPage.SETTINGS)
@@ -71,10 +72,9 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
             }
             val audio by vm.audio.state.collectAsStateWithLifecycle()
             val showGallery:(List<MediaDisplay>,Int)->Unit=vm::showGallery
-            Box(Modifier.fillMaxSize().testTag("navigationShell")) {
-                Atmosphere()
-                CompositionLocalProvider(LocalBottomChrome provides if(showDock)104.dp else 0.dp) {
-                    Column(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize().safeDrawingPadding().testTag("navigationShell")) {
+                Column(Modifier.fillMaxSize()) {
+                    Column(Modifier.weight(1f)) {
                         if(s.page==UiPage.LOGIN) {
                             LoginPage(s,onConnect,if(s.accountId!=null)({vm.back()})else null,Modifier.weight(1f),
                                 onPasswordConnect,onMethodChange={vm.loginError(null)})
@@ -100,8 +100,8 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
                             )
                         }
                     }
+                    if (showDock) PhoneDock(s, vm, Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 10.dp))
                 }
-                if(showDock) PhoneDock(s,vm,Modifier.align(Alignment.BottomCenter).padding(start=16.dp,end=16.dp,bottom=10.dp))
                 s.message?.let {message ->
                     if (s.page != UiPage.NOTES || showDetail) {
                         MessageNotice(message, vm::dismissMessage, Modifier.align(Alignment.BottomCenter).padding(bottom = if(showDock) 96.dp else 12.dp))
@@ -146,7 +146,7 @@ private fun PhoneDock(s:MemaoUiState,vm:MemaoViewModel,modifier:Modifier=Modifie
             }
         }
         Box(
-            Modifier.size(64.dp).clip(CircleShape).background(colors.strong).alpha(if(enabled)1f else .4f)
+            Modifier.size(64.dp).alpha(if(enabled)1f else .4f).memaoSolid(CircleShape)
                 .clickable(enabled=enabled,role=Role.Button,onClick=vm::newDraft)
                 .testTag("newMemo").semantics {contentDescription="记录"},
             contentAlignment=Alignment.Center,
@@ -165,7 +165,7 @@ private fun RowScope.DockDestination(page:UiPage,selected:Boolean,onClick:()->Un
         Modifier.weight(1f).heightIn(min=52.dp).clip(RoundedCornerShape(26.dp))
             .then(if(selected)Modifier.background(colors.background.copy(alpha=.82f)) else Modifier)
             .clickable(role=Role.Tab,onClick=onClick).semantics {this.selected=selected}.testTag(tag),
-        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center,
+        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     ) {
         LineIcon(icon,Modifier.size(22.dp),tint=if(selected)colors.ink else colors.secondary)
         Text(page.title,color=if(selected)colors.ink else colors.secondary,fontSize=10.sp,maxLines=1)

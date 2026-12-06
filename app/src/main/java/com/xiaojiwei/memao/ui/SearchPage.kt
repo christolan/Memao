@@ -1,5 +1,6 @@
 package com.xiaojiwei.memao.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -16,9 +17,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -33,6 +36,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.focus.FocusRequester
@@ -66,6 +70,7 @@ fun SearchPage(
     val focusRequester = remember { FocusRequester() }
     val state = page.state
     val scopeLabel = if (state.untagged) "无标签" else state.tag?.let { "#$it" }
+    val showExpandedScope = scopeLabel == null && (vm.notes.state.untagged || vm.notes.state.tag != null)
 
     fun submit(keyword: String) {
         if (keyword.isBlank()) return
@@ -89,7 +94,7 @@ fun SearchPage(
 
     Column(Modifier.fillMaxSize().imePadding().testTag("searchPage")) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, end = 16.dp, bottom = 8.dp),
+            Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -99,80 +104,87 @@ fun SearchPage(
                 vm.closeSearch()
             }
             Row(
-                Modifier.weight(1f).height(52.dp).memaoGlass(RoundedCornerShape(26.dp)).padding(start = 8.dp, end = 8.dp),
+                Modifier.weight(1f).height(52.dp).memaoGlass(RoundedCornerShape(26.dp)).padding(start = 4.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MmIconButton(MmIcon.SEARCH, "执行搜索", enabled = page.input.isNotBlank()) { submit(page.input) }
+                Box(
+                    Modifier.size(38.dp, 48.dp).clickable(
+                        enabled = page.input.isNotBlank(), role = Role.Button, onClick = { submit(page.input) },
+                    ).semantics { contentDescription = "执行搜索" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    LineIcon(MmIcon.SEARCH, Modifier.size(16.dp), colors.ink)
+                }
                 BasicTextField(
                     value = page.input,
                     onValueChange = vm::searchInputChanged,
                     modifier = Modifier.weight(1f).focusRequester(focusRequester).testTag("search")
                         .semantics { contentDescription = "搜索关键词" },
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.ink),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.ink, lineHeight = 24.sp),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { submit(page.input) }),
                     cursorBrush = SolidColor(colors.ink),
                     decorationBox = { inner ->
                         Box(contentAlignment = Alignment.CenterStart) {
-                            if (page.input.isEmpty()) Text("搜索笔记", color = colors.secondary, fontSize = 16.sp)
+                            if (page.input.isEmpty()) Text("搜索记录", color = colors.secondary, fontSize = 16.sp)
                             inner()
                         }
                     },
                 )
                 if (page.input.isNotEmpty()) {
-                    MmIconButton(MmIcon.CLOSE, "清除关键词") {
-                        vm.searchInputChanged("")
-                        focusRequester.requestFocus()
-                        keyboard?.show()
+                    Box(
+                        Modifier.size(40.dp, 48.dp).clickable(role = Role.Button) {
+                            vm.searchInputChanged("")
+                            focusRequester.requestFocus()
+                            keyboard?.show()
+                        }.semantics { contentDescription = "清除关键词" },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(
+                            Modifier.size(28.dp).clip(CircleShape).background(colors.ink.copy(alpha = .08f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            LineIcon(MmIcon.CLOSE, Modifier.size(16.dp), colors.ink)
+                        }
                     }
                 }
             }
         }
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                "搜索范围",
-                color = colors.secondary,
-                style = MaterialTheme.typography.labelSmall,
-            )
-            Spacer(Modifier.width(8.dp))
-            if (scopeLabel != null) {
+        if (scopeLabel != null) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("搜索范围", color = colors.secondary, fontSize = 13.sp)
+                Spacer(Modifier.width(8.dp))
                 MmFilterChip(
                     scopeLabel, ::clearScope, Modifier.weight(1f, fill = false).testTag("clearSearchScope"),
                     clearDescription = "清除筛选，搜索全部笔记",
                 )
-            } else {
-                Text("全部笔记", color = colors.secondary, style = MaterialTheme.typography.labelSmall)
             }
         }
-        MmRule()
         when {
-            page.input.isBlank() -> RecentSearches(page.recent, ::submit)
-            state.keyword == page.input -> SearchResults(vm, page, audio, onGallery, compact, ::clearScope)
+            page.input.isBlank() -> RecentSearches(page.recent, showExpandedScope, ::submit)
+            state.keyword == page.input -> SearchResults(vm, page, audio, onGallery, compact, showExpandedScope, ::clearScope)
         }
     }
 }
 
 @Composable
-private fun RecentSearches(recent: List<String>, onSearch: (String) -> Unit) {
+private fun RecentSearches(recent: List<String>, showExpandedScope: Boolean, onSearch: (String) -> Unit) {
     val colors = LocalMemaoColors.current
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text("最近搜索", color = colors.secondary, fontSize = 13.sp)
+    Column(Modifier.fillMaxSize().padding(top = 14.dp, bottom = 16.dp)) {
+        SearchCaption("最近搜索", showExpandedScope, Modifier.padding(horizontal = 16.dp))
         Spacer(Modifier.height(12.dp))
         if (recent.isEmpty()) {
-            Text("暂无搜索记录", color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+            Text("暂无搜索记录", Modifier.padding(horizontal = 24.dp), color = colors.secondary, style = MaterialTheme.typography.bodySmall)
         } else {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 recent.forEach { keyword ->
                     Box(
                         Modifier.heightIn(min = 36.dp).memaoGlass(RoundedCornerShape(18.dp))
-                            .clickable(role = Role.Button) { onSearch(keyword) }.padding(horizontal = 14.dp, vertical = 8.dp),
+                            .clickable(role = Role.Button) { onSearch(keyword) }.padding(horizontal = 14.dp, vertical = 4.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(keyword, color = colors.ink, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(keyword, color = colors.secondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -187,6 +199,7 @@ private fun SearchResults(
     audio: AudioState,
     onGallery: (List<MediaDisplay>, Int) -> Unit,
     compact: Boolean,
+    showExpandedScope: Boolean,
     onClearScope: () -> Unit,
 ) {
     val colors = LocalMemaoColors.current
@@ -212,6 +225,12 @@ private fun SearchResults(
             contentPadding = MemoListContentPadding,
             verticalArrangement = Arrangement.spacedBy(MemoCardSpacing),
         ) {
+            if (state.memos.isNotEmpty() || showExpandedScope) {
+                item(key = "count") {
+                    val count = if (state.hasMore) "已显示 ${state.memos.size} 条记录" else "${state.memos.size} 条记录"
+                    SearchCaption(count, showExpandedScope)
+                }
+            }
             if (offline) {
                 item(key = "offline") {
                     Text("当前只搜索已缓存的内容，联网后可以查找更多。", color = colors.secondary, style = MaterialTheme.typography.bodySmall)
@@ -279,5 +298,14 @@ private fun SearchResults(
             containerColor = colors.background,
             color = colors.ink,
         )
+    }
+}
+
+@Composable
+private fun SearchCaption(label: String, showExpandedScope: Boolean, modifier: Modifier = Modifier) {
+    val color = LocalMemaoColors.current.secondary
+    Row(modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = color, fontSize = 13.sp)
+        if (showExpandedScope) Text("全部笔记", color = color, fontSize = 13.sp)
     }
 }

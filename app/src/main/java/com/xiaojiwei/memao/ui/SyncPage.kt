@@ -42,30 +42,16 @@ internal fun SyncSettingsEntry(vm: MemaoViewModel) {
     val progress by remember(id) { vm.repository.syncProgress(id) }.collectAsStateWithLifecycle(null)
     val issueCount = operations.count { it.status in setOf(CONFLICT, FAILED, RETRYABLE, REVIEW_DELETE) } + if (progress?.error != null) 1 else 0
     val completedAt = progress?.completedAt ?: 0
-    val colors = LocalMemaoColors.current
     val summary = when {
         vm.state.account?.needsAuthentication == true ->
             if (vm.state.account?.passwordLogin == true) "需要重新登录" else "需要更新访问令牌"
         issueCount > 0 -> "${issueCount} 项需要处理"
         operations.any { it.status == SENDING } -> "正在同步"
         operations.isNotEmpty() -> "${operations.size} 项待同步"
-        completedAt > 0 -> "上次同步 " + displayTime(completedAt)
+        completedAt > 0 -> "已同步"
         else -> "等待首次同步"
     }
-    Spacer(Modifier.height(12.dp))
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 78.dp).testTag("settingsSync")
-            .memaoGlass(RoundedCornerShape(20.dp))
-            .clickable(role = Role.Button) { vm.navigate(UiPage.SYNC) }.padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("同步管理", color = colors.ink, style = MaterialTheme.typography.titleSmall)
-            Text(summary, color = if (issueCount > 0) colors.danger else colors.secondary, style = MaterialTheme.typography.bodySmall)
-        }
-        Spacer(Modifier.width(12.dp))
-        LineIcon(MmIcon.NEXT, tint = colors.secondary)
-    }
+    SettingsLinkRow("同步管理", summary, "settingsSync", { vm.navigate(UiPage.SYNC) }, error = issueCount > 0)
 }
 
 @Composable

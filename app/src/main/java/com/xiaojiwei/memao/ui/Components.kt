@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
@@ -153,11 +154,13 @@ fun MmTopBar(
     filterTag: String? = null,
     filterUntagged: Boolean = false,
     onClearTag: () -> Unit = {},
+    titleAction: @Composable RowScope.() -> Unit = {},
     below: @Composable ColumnScope.() -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = LocalMemaoColors.current
     val filterLabel = if (filterUntagged) "无标签" else filterTag?.let { "#$it" }
+    val floatingTitle = onBack == null && filterLabel == null
     Column(Modifier.fillMaxWidth().padding(top = 10.dp).testTag("pageTopBar")) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -166,16 +169,22 @@ fun MmTopBar(
         ) {
             if (onBack != null) MmGlassIcon(MmIcon.BACK, "返回", onClick = onBack)
             Row(
-                Modifier.weight(1f).heightIn(min = 52.dp).memaoGlass(RoundedCornerShape(26.dp)).padding(start = 14.dp, end = 12.dp),
+                (if (floatingTitle) Modifier else Modifier.weight(1f)).heightIn(min = 52.dp)
+                    .memaoGlass(RoundedCornerShape(26.dp)).padding(start = 14.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (onBack == null) {
-                    MemaoAppIcon(22.dp)
-                    Spacer(Modifier.width(8.dp))
+                    Image(
+                        painter = painterResource(R.drawable.ic_memao_brand_mark),
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp),
+                        colorFilter = ColorFilter.tint(colors.ink),
+                    )
+                    Spacer(Modifier.width(10.dp))
                 }
                 Text(
                     title,
-                    Modifier.weight(1f).testTag("pageTitle"),
+                    (if (floatingTitle) Modifier else Modifier.weight(1f)).testTag("pageTitle"),
                     color = colors.ink,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -186,7 +195,9 @@ fun MmTopBar(
                     Spacer(Modifier.width(8.dp))
                     MmFilterChip(filterLabel, onClearTag, Modifier.weight(1f, fill = false).testTag("clearTagFilter"))
                 }
+                titleAction()
             }
+            if (floatingTitle) Spacer(Modifier.weight(1f))
             actions()
         }
         below()

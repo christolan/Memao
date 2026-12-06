@@ -1,49 +1,68 @@
 package com.xiaojiwei.memao.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.dp
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
-
-val LocalBottomChrome = compositionLocalOf { 0.dp }
 
 @Composable
 fun Modifier.memaoGlass(shape: Shape, content: Boolean = false): Modifier {
     val colors = LocalMemaoColors.current
-    return this
-        .shadow(10.dp, shape, clip = false, ambientColor = colors.ink.copy(alpha = 0.08f), spotColor = colors.ink.copy(alpha = 0.10f))
+    val top = if (content) colors.glassContent else colors.glass
+    val edge = colors.ink.copy(alpha = 0.10f)
+    return shadow(10.dp, shape, clip = false, ambientColor = edge, spotColor = edge)
         .clip(shape)
-        .background(if (content) colors.glassContent else colors.glass)
+        .background(Brush.verticalGradient(listOf(top, top.copy(alpha = top.alpha * if (content) .70f else .54f))))
         .border(1.dp, colors.glassBorder, shape)
+}
+
+@Composable
+fun Modifier.memaoSolid(shape: Shape): Modifier {
+    val colors = LocalMemaoColors.current
+    val shadow = colors.ink.copy(alpha = .25f)
+    return shadow(12.dp, shape, clip = false, ambientColor = shadow, spotColor = shadow)
+        .clip(shape)
+        .background(colors.strong)
 }
 
 @Composable
 fun Atmosphere(modifier: Modifier = Modifier) {
     val colors = LocalMemaoColors.current
-    Box(modifier.fillMaxSize().background(colors.field)) {
-        Orb(240.dp, 72.dp, (-40).dp, colors.orbCool, Alignment.TopEnd)
-        Orb(280.dp, (-70).dp, 80.dp, colors.orbWarm, Alignment.BottomStart)
-        Orb(180.dp, 24.dp, 0.dp, colors.orbMist, Alignment.CenterStart)
+    Canvas(modifier.fillMaxSize()) {
+        drawRect(colors.field)
+        glow(colors.fieldLight, -.06f, -.08f, 460f, 290f)
+        glow(colors.orbCool.copy(alpha = .55f), 1.08f, 0f, 380f, 260f)
+        glow(colors.orbWarm.copy(alpha = .36f), .84f, 1.08f, 310f, 230f)
+        glow(colors.orbMist.copy(alpha = .34f), 0f, .72f, 240f, 210f)
+        glow(colors.orbCool, 1f, .26f, 178f, 178f)
+        glow(colors.orbWarm, .12f, .69f, 184f, 150f)
+        glow(colors.orbMist.copy(alpha = .9f), .40f, .59f, 134f, 134f)
     }
 }
 
-@Composable
-private fun BoxScope.Orb(size: Dp, x: Dp, y: Dp, color: Color, alignment: Alignment) {
-    Box(Modifier.align(alignment).offset(x, y).size(size).blur(36.dp).background(color, CircleShape))
+private fun DrawScope.glow(color: Color, x: Float, y: Float, radiusX: Float, radiusY: Float) {
+    val center = Offset(size.width * x, size.height * y)
+    val radius = radiusX.dp.toPx()
+    scale(1f, radiusY / radiusX, pivot = center) {
+        drawCircle(
+            Brush.radialGradient(
+                0f to color, .40f to color, .72f to color.copy(alpha = color.alpha * .42f),
+                1f to color.copy(alpha = 0f), center = center, radius = radius,
+            ),
+            radius = radius,
+            center = center,
+        )
+    }
 }

@@ -113,7 +113,7 @@ private fun MediaImage(
         feedLayout -> loadedRatio.coerceIn(.02f, 50f)
         else -> loadedRatio.coerceIn(.1f, 10f)
     }
-    Box(size.aspectRatio(ratio).clip(RoundedCornerShape(4.dp)).background(c.soft)) {
+    Box(size.aspectRatio(ratio).clip(RoundedCornerShape(14.dp)).background(c.soft)) {
         if(item.file!=null) AsyncImage(
             model=item.file,contentDescription=item.filename,modifier=Modifier.fillMaxSize().clickable(onClick=onClick),
             contentScale=if(square)ContentScale.Crop else ContentScale.Fit,
@@ -149,8 +149,8 @@ private fun AudioRow(item:MediaDisplay,audio:AudioState,onPlay:()->Unit,onSeek:(
     val active=item.file?.absolutePath==audio.path
     val duration=if(active)audio.duration else 0L
     var drag by remember(item.key) {mutableStateOf<Float?>(null)}
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(c.soft).padding(8.dp)) {
-        Row(verticalAlignment=Alignment.CenterVertically) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.background.copy(alpha = .42f)).padding(horizontal = 12.dp, vertical = 4.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MmIconButton(if(active&&audio.playing)MmIcon.PAUSE else MmIcon.PLAY,if(active&&audio.playing)"暂停音频" else "播放音频",enabled=!item.loading,onClick=onPlay)
             Column(Modifier.weight(1f)) {
                 Text(item.filename,color=c.ink,style=MaterialTheme.typography.bodySmall)

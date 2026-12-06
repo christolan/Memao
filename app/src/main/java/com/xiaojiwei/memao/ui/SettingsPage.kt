@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -99,81 +100,60 @@ fun SettingsContent(
     Column(modifier.fillMaxWidth()) {
         MmTopBar("设置")
         Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),contentAlignment=Alignment.TopCenter) {
-            Column(Modifier.widthIn(max=640.dp).fillMaxWidth().testTag("settingsBody").padding(24.dp).padding(bottom=LocalBottomChrome.current)) {
+            Column(
+                Modifier.widthIn(max = 640.dp).fillMaxWidth().testTag("settingsBody")
+                    .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 SettingsHeading("外观")
-                Spacer(Modifier.height(14.dp))
-                SettingsThemeOptions(s.settings.theme,onTheme)
+                SettingsThemeOptions(s.settings.theme, onTheme)
 
-                SettingsSectionBreak()
-                SettingsHeading("服务器")
-                Spacer(Modifier.height(14.dp))
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min=78.dp).testTag("settingsAccounts")
-                        .memaoGlass(RoundedCornerShape(20.dp))
-                        .clickable(role=Role.Button,onClick=onAccounts).padding(16.dp),
-                    verticalAlignment=Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                        Text("管理账号",color=c.ink,fontSize=15.sp,lineHeight=24.sp,fontWeight=FontWeight.Medium)
-                        SettingsSupportingText(s.account?.displayName?.let {"当前：$it"}?:"查看已保存的服务器账号")
+                SettingsHeading("服务器", Modifier.padding(top = 6.dp))
+                SettingsGroup {
+                    SettingsLinkRow("管理账号", s.account?.displayName.orEmpty(), "settingsAccounts", onAccounts)
+                    sync()
+                }
+
+                SettingsHeading("本机存储", Modifier.padding(top = 6.dp))
+                SettingsGroup {
+                    val missingValue = if (s.cacheReadError != null) "—" else "读取中…"
+                    SettingsStorageValue("普通缓存", s.cache?.ordinaryBytes?.let(::formatSettingsBytes) ?: missingValue, "settingsOrdinaryValue")
+                    SettingsStorageValue("受保护的草稿及附件", s.cache?.protectedBytes?.let(::formatSettingsBytes) ?: missingValue, "settingsProtectedValue")
+
+                    s.cacheReadError?.let { error ->
+                        SettingsError(error, "settingsReadError")
+                        SettingsOutlineButton("重试读取", onLoadCache, Modifier.testTag("cacheReadRetry"), enabled = !s.cacheLoading && !s.cacheClearing, icon = MmIcon.REFRESH)
                     }
-                    Spacer(Modifier.width(12.dp))
-                    LineIcon(MmIcon.NEXT,tint=c.secondary)
-                }
-                sync()
-
-                SettingsSectionBreak()
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                    SettingsHeading("本机存储",Modifier.weight(1f))
-                    Spacer(Modifier.width(12.dp))
-                    SettingsSupportingText("所有账号")
-                }
-                Spacer(Modifier.height(14.dp))
-                val missingValue=if(s.cacheReadError!=null)"—" else "读取中…"
-                SettingsStorageValue("普通缓存",s.cache?.ordinaryBytes?.let(::formatSettingsBytes)?:missingValue,"settingsOrdinaryValue")
-                Spacer(Modifier.height(3.dp))
-                SettingsSupportingText("按需缓存，默认上限 1 GB。")
-                Spacer(Modifier.height(20.dp))
-                SettingsStorageValue("受保护的草稿及附件",s.cache?.protectedBytes?.let(::formatSettingsBytes)?:missingValue,"settingsProtectedValue",MmIcon.DRAFT_PROTECTED)
-                Spacer(Modifier.height(3.dp))
-                SettingsSupportingText("不参与自动清理，总占用可超过上限。")
-
-                if(s.cacheLoading&&s.cache!=null) {
-                    Spacer(Modifier.height(12.dp))
-                    SettingsSupportingText("正在更新缓存占用…",Modifier.semantics {liveRegion=LiveRegionMode.Polite})
-                }
-                s.cacheReadError?.let {error ->
-                    Spacer(Modifier.height(14.dp))
-                    SettingsError(error,"settingsReadError")
-                    Spacer(Modifier.height(8.dp))
-                    SettingsOutlineButton("重试读取",onLoadCache,Modifier.testTag("cacheReadRetry"),enabled=!s.cacheLoading&&!s.cacheClearing,icon=MmIcon.REFRESH)
-                }
-                Spacer(Modifier.height(22.dp))
-                val hasCache=(s.cache?.ordinaryBytes?:0)>0
-                val clearLabel=when {
-                    s.cacheClearing->"正在清理…"
-                    s.cacheClearError!=null->"重试清理"
-                    s.cache!=null&&!hasCache->"暂无可清理缓存"
-                    else->"清理普通缓存"
-                }
-                SettingsOutlineButton(
-                    clearLabel,onClearCache,Modifier.testTag("clearCache"),
-                    enabled=!s.cacheLoading&&!s.cacheClearing&&s.cacheReadError==null&&hasCache,
-                    icon=MmIcon.CLEAR_CACHE,
-                )
-                Spacer(Modifier.height(10.dp))
-                SettingsSupportingText("保留所有未发送草稿及其图片、音频。")
-                s.cacheClearError?.let {error ->
-                    Spacer(Modifier.height(12.dp))
-                    SettingsError(error,"settingsClearError")
+                    val hasCache = (s.cache?.ordinaryBytes ?: 0) > 0
+                    val clearLabel = when {
+                        s.cacheClearing -> "正在清理…"
+                        s.cacheLoading && s.cache != null -> "正在更新缓存占用…"
+                        s.cacheClearError != null -> "重试清理"
+                        s.cache != null && !hasCache -> "暂无可清理缓存"
+                        else -> "清理普通缓存"
+                    }
+                    val clearEnabled = !s.cacheLoading && !s.cacheClearing && s.cacheReadError == null && hasCache
+                    Box(
+                        Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("clearCache")
+                            .clip(RoundedCornerShape(20.dp))
+                            .clickable(enabled = clearEnabled, role = Role.Button, onClick = onClearCache)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Text(clearLabel, color = if (clearEnabled) c.ink else c.secondary, fontSize = 16.sp)
+                    }
+                    SettingsSupportingText("保留所有未发送草稿及其图片、音频。", Modifier.padding(horizontal = 12.dp))
+                    s.cacheClearError?.let { SettingsError(it, "settingsClearError") }
                 }
 
-                SettingsSectionBreak()
-                MemaoBrandTitle(style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(3.dp))
-                SettingsSupportingText("记录生活里的小事")
-                SettingsSupportingText("Memos 26.11.3 · 简体中文")
-                appUpdate()
+                Column(
+                    Modifier.fillMaxWidth().memaoGlass(RoundedCornerShape(28.dp), content = true)
+                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                ) {
+                    Text("Memao", color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    SettingsSupportingText("记录生活里的小事")
+                    appUpdate()
+                }
             }
         }
     }
@@ -284,15 +264,14 @@ private fun SettingsThemeOptions(selected:ThemeMode,onTheme:(ThemeMode)->Unit) {
     val style=MaterialTheme.typography.bodyMedium.copy(fontSize=14.sp,lineHeight=22.sp,fontWeight=FontWeight.Medium)
     val measurer=rememberTextMeasurer()
     val density=LocalDensity.current
-    // Measure the selected shape for every option; switching modes cannot change the layout.
     val longestLabel=options.maxOf {measurer.measure(AnnotatedString(it.second),style=style,softWrap=false,maxLines=1).size.width}
-    val minimumOptionWidth=with(density){longestLabel.toDp()}+16.dp+6.dp+16.dp
+    val minimumOptionWidth=with(density){longestLabel.toDp()}+16.dp
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val horizontal=maxWidth>=minimumOptionWidth*3+16.dp
         val container=Modifier.fillMaxWidth().testTag(if(horizontal)"settingsThemeHorizontal" else "settingsThemeVertical")
-            .selectableGroup().memaoGlass(RoundedCornerShape(24.dp)).padding(4.dp)
+            .selectableGroup().memaoGlass(RoundedCornerShape(24.dp)).padding(horizontal = 4.dp)
         if(horizontal) {
-            Row(container,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+            Row(container) {
                 options.forEach { (mode,label,tag) ->
                     SettingsThemeOption(label,tag,selected==mode,true,style,{onTheme(mode)},Modifier.weight(1f))
                 }
@@ -310,45 +289,69 @@ private fun SettingsThemeOptions(selected:ThemeMode,onTheme:(ThemeMode)->Unit) {
 @Composable
 private fun SettingsThemeOption(label:String,tag:String,selected:Boolean,horizontal:Boolean,style:TextStyle,onClick:()->Unit,modifier:Modifier) {
     val c=LocalMemaoColors.current
-    val foreground=if(selected)c.onStrong else c.ink
-    Row(
-        modifier.heightIn(min=48.dp).testTag(tag).clip(RoundedCornerShape(20.dp))
-            .background(if(selected)c.strong else Color.Transparent)
-            .selectable(selected=selected,role=Role.RadioButton,onClick=onClick).padding(horizontal=8.dp,vertical=10.dp),
-        horizontalArrangement=if(horizontal)Arrangement.Center else Arrangement.Start,
-        verticalAlignment=Alignment.CenterVertically,
+    val foreground = if (selected) c.onStrong else c.secondary
+    Box(
+        modifier.heightIn(min = 48.dp).testTag(tag)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(vertical = 4.dp),
     ) {
-        if(selected&&horizontal) {LineIcon(MmIcon.CHECK,Modifier.size(16.dp),foreground);Spacer(Modifier.width(6.dp))}
-        Text(label,modifier=if(horizontal)Modifier else Modifier.weight(1f),color=foreground,style=style.copy(fontWeight=if(selected)FontWeight.Medium else FontWeight.Normal))
-        if(selected&&!horizontal) {Spacer(Modifier.width(8.dp));LineIcon(MmIcon.CHECK,Modifier.size(16.dp),foreground)}
+        Box(
+            Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp))
+                .background(if (selected) c.strong else Color.Transparent)
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            contentAlignment = if (horizontal) Alignment.Center else Alignment.CenterStart,
+        ) {
+            Text(label, color = foreground, style = style.copy(fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal))
+        }
     }
 }
 
 @Composable
-private fun SettingsStorageValue(label:String,value:String,tag:String,icon:MmIcon?=null) {
-    val c=LocalMemaoColors.current
-    val style=MaterialTheme.typography.bodyMedium.copy(fontSize=15.sp,lineHeight=24.sp)
-    val valueStyle=style.copy(fontWeight=FontWeight.Medium)
-    val measurer=rememberTextMeasurer()
-    val density=LocalDensity.current
-    val labelWidth=with(density){measurer.measure(AnnotatedString(label),style=style,softWrap=false,maxLines=1).size.width.toDp()}+if(icon!=null)22.dp else 0.dp
-    val valueWidth=with(density){measurer.measure(AnnotatedString(value),style=valueStyle,softWrap=false,maxLines=1).size.width.toDp()}
-    val name:@Composable ()->Unit={
-        Row(verticalAlignment=Alignment.CenterVertically) {
-            if(icon!=null) {LineIcon(icon,Modifier.size(16.dp),c.secondary);Spacer(Modifier.width(6.dp))}
-            Text(label,color=c.ink,style=style)
-        }
+private fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().memaoGlass(RoundedCornerShape(28.dp)).padding(8.dp), content = content)
+}
+
+@Composable
+internal fun SettingsLinkRow(
+    label: String,
+    value: String,
+    tag: String,
+    onClick: () -> Unit,
+    error: Boolean = false,
+) {
+    val c = LocalMemaoColors.current
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(tag).clip(RoundedCornerShape(20.dp))
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(label, Modifier.weight(1f), color = c.ink, fontSize = 16.sp)
+        Text(value, Modifier.weight(1f), color = if (error) c.danger else c.secondary,
+            fontSize = 14.sp, textAlign = TextAlign.End)
+        LineIcon(MmIcon.NEXT, Modifier.size(16.dp), c.secondary)
     }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        if(maxWidth>=labelWidth+valueWidth+16.dp) {
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                name()
-                Text(value,Modifier.testTag(tag),color=c.ink,style=valueStyle)
+}
+
+@Composable
+private fun SettingsStorageValue(label: String, value: String, tag: String) {
+    val c = LocalMemaoColors.current
+    val style = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp, lineHeight = 24.sp)
+    val valueStyle = style.copy(fontSize = 14.sp)
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labelWidth = with(density) { measurer.measure(AnnotatedString(label), style, softWrap = false).size.width.toDp() }
+    val valueWidth = with(density) { measurer.measure(AnnotatedString(value), valueStyle, softWrap = false).size.width.toDp() }
+    BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 12.dp, vertical = 8.dp)) {
+        if (maxWidth >= labelWidth + valueWidth + 12.dp) {
+            Row(Modifier.fillMaxWidth().align(Alignment.Center), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(label, color = c.ink, style = style)
+                Text(value, Modifier.testTag(tag), color = c.secondary, style = valueStyle)
             }
         } else {
-            Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                name()
-                Text(value,Modifier.align(Alignment.End).testTag(tag),color=c.ink,style=valueStyle)
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(label, color = c.ink, style = style)
+                Text(value, Modifier.align(Alignment.End).testTag(tag), color = c.secondary, style = valueStyle)
             }
         }
     }
@@ -372,7 +375,7 @@ private fun SettingsOutlineButton(label:String,onClick:()->Unit,modifier:Modifie
 
 @Composable
 private fun SettingsHeading(label:String,modifier:Modifier=Modifier) {
-    Text(label,modifier,color=LocalMemaoColors.current.secondary,fontSize=13.sp,lineHeight=20.sp,fontWeight=FontWeight.Medium)
+    Text(label, modifier.padding(horizontal = 8.dp), color = LocalMemaoColors.current.secondary, fontSize = 13.sp, lineHeight = 16.sp)
 }
 
 @Composable
@@ -383,11 +386,6 @@ private fun SettingsSupportingText(text:String,modifier:Modifier=Modifier) {
 @Composable
 private fun SettingsError(text:String,tag:String) {
     Text(text,Modifier.testTag(tag).semantics {liveRegion=LiveRegionMode.Polite},color=LocalMemaoColors.current.danger,fontSize=13.sp,lineHeight=21.sp)
-}
-
-@Composable
-private fun SettingsSectionBreak() {
-    Spacer(Modifier.height(24.dp));MmRule();Spacer(Modifier.height(24.dp))
 }
 
 private fun formatSettingsBytes(bytes:Long):String=when {
