@@ -24,7 +24,7 @@ val LightColors = MemaoColors(
     orbWarm = Color(0xFFF0C9A8),
     orbCool = Color(0xFFB7D4C4),
     orbMist = Color(0xFFC9D4EA),
-    onField = Color(0xFF3A4148),
+    onField = Color(0xFF2E3338),
 )
 val DarkColors = MemaoColors(
     Color(0xFF171819), Color(0xFFECEEEF), Color(0xFFA9AFB5), Color(0xFF34373B),

@@ -186,7 +186,8 @@ private fun visibleTagBounds(
             // visibleEnd excludes elided characters, so hidden tags cannot intercept taps.
             val end = minOf(tag.end, layout.getLineEnd(line, visibleEnd = true))
             if (start < end) {
-                val boxes = (start until end).map { layout.getBoundingBox(it) }
+                val boxes = (start until end).map { layout.getBoundingBox(it) }.filter { it.width > 0.5f }
+                if (boxes.isEmpty()) continue
                 val left = boxes.minOf { it.left }.coerceAtLeast(0f)
                 val right = boxes.maxOf { it.right }.coerceAtMost(layout.size.width.toFloat())
                 val top = layout.getLineTop(line) + inset
@@ -397,7 +398,8 @@ private fun inlineText(node: Node, color: Color, nativeLinks: Boolean = true, ta
             builder.pushStringAnnotation("tag",match.groupValues[1])
             builder.pushStyle(SpanStyle(fontSize=0.9.em))
             // Match the title capsule's roomy sides while scaling with text, without changing line height.
-            builder.append("\u00a0\u00a0\u00a0"+match.value+"\u00a0\u00a0\u00a0")
+            builder.append("\u200b")
+            builder.append("\u00a0\u00a0\u00a0"+match.value.toList().joinToString("\u2060")+"\u00a0\u00a0\u00a0")
             builder.pop();builder.pop()
             cursor=match.range.last+1
         }

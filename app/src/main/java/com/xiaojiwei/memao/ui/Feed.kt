@@ -3,11 +3,6 @@ package com.xiaojiwei.memao.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -26,6 +21,9 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -296,35 +294,72 @@ private fun DraftRow(draft:Draft,selected:Boolean,onClick:()->Unit) {
 
 @Composable
 private fun NoteTagStrip(s:MemoListState,vm:MemaoViewModel) {
-    val colors=LocalMemaoColors.current
     val tags=(s.tags.map {it.tag}+s.memos.flatMap {it.tags}+listOfNotNull(s.tag)).distinct()
     val scroll=rememberScrollState()
-    Box(Modifier.fillMaxWidth().padding(top=10.dp).drawWithContent {
-        drawContent()
-        val edge=28.dp.toPx()
-        if(scroll.canScrollBackward) {
-            drawRect(
-                brush=Brush.horizontalGradient(listOf(colors.field, Color.Transparent), startX=0f, endX=edge),
-                size=Size(edge, size.height),
-            )
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(top=10.dp)) {
+        val viewport=maxWidth
+        Box(Modifier.fillMaxWidth().horizontalScroll(scroll)) {
+            TagChipRow(viewport) {
+                NoteFilterChip("全部",s.tag==null&&!s.untagged,"tag:all") {vm.setTag(null)}
+                NoteFilterChip("无标签",s.untagged,"filter:untagged") {vm.setUntagged(!s.untagged)}
+                tags.forEach {tag->
+                    NoteFilterChip("#$tag",s.tag==tag&&!s.untagged,"tag:$tag") {vm.setTag(if(s.tag==tag&&!s.untagged)null else tag)}
+                }
+            }
         }
-        if(scroll.canScrollForward) {
-            val start=size.width-edge
-            drawRect(
-                brush=Brush.horizontalGradient(listOf(Color.Transparent, colors.field), startX=start, endX=size.width),
-                topLeft=Offset(start, 0f),
-                size=Size(edge, size.height),
-            )
+    }
+}
+
+@Composable
+private fun TagChipRow(viewport:Dp,content:@Composable ()->Unit) {
+    Layout(content) { measurables, constraints ->
+        val loose=Constraints(maxWidth=Constraints.Infinity, maxHeight=constraints.maxHeight)
+        val placeables=measurables.map { it.measure(loose) }
+        val height=placeables.maxOfOrNull { it.height } ?: 0
+        val viewportPx=viewport.roundToPx()
+        val end=16.dp.roundToPx()
+        val peek=40.dp.roundToPx()
+        val minStart=8.dp.roundToPx()
+        var gap=8.dp.roundToPx()
+        val minGap=2.dp.roundToPx()
+        var start=16.dp.roundToPx()
+        fun origins(): List<Int> {
+            val xs=ArrayList<Int>(placeables.size)
+            var x=start
+            for(chip in placeables) {
+                xs+=x
+                x+=chip.width+gap
+            }
+            return xs
         }
-    }) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal=16.dp).horizontalScroll(scroll).padding(end=12.dp),
-            horizontalArrangement=Arrangement.spacedBy(8.dp),
-        ) {
-            NoteFilterChip("全部",s.tag==null&&!s.untagged,"tag:all") {vm.setTag(null)}
-            NoteFilterChip("无标签",s.untagged,"filter:untagged") {vm.setUntagged(!s.untagged)}
-            tags.forEach {tag->
-                NoteFilterChip("#$tag",s.tag==tag&&!s.untagged,"tag:$tag") {vm.setTag(if(s.tag==tag&&!s.untagged)null else tag)}
+        fun needed(xs: List<Int>): Int {
+            for(index in xs.indices) {
+                val x=xs[index]
+                if(x>=viewportPx || x+placeables[index].width>viewportPx) {
+                    val visible=viewportPx-x
+                    return if(visible<peek) (peek-visible).coerceAtLeast(0) else 0
+                }
+            }
+            return 0
+        }
+        var xs=origins()
+        var shift=needed(xs)
+        while(shift>start-minStart && gap>minGap) {
+            gap-=1
+            xs=origins()
+            shift=needed(xs)
+        }
+        shift=shift.coerceAtMost((start-minStart).coerceAtLeast(0))
+        var contentWidth=(start-shift)+end
+        placeables.forEachIndexed { index, chip ->
+            contentWidth+=chip.width
+            if(index<placeables.lastIndex) contentWidth+=gap
+        }
+        layout(contentWidth.coerceAtLeast(viewportPx), height) {
+            var x=start-shift
+            placeables.forEach { chip ->
+                chip.placeRelative(x, (height-chip.height)/2)
+                x+=chip.width+gap
             }
         }
     }
