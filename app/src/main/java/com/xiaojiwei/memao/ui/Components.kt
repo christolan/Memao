@@ -21,10 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -33,9 +30,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -149,31 +146,6 @@ fun MmGlassIcon(icon: MmIcon, label: String, modifier: Modifier = Modifier, enab
     }
 }
 
-private val HeaderPill = RoundedCornerShape(26.dp)
-
-@Composable
-fun MmGlassLabel(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    HeaderLabel(label, LocalMemaoColors.current.ink, modifier.memaoGlass(HeaderPill), enabled, onClick)
-}
-
-@Composable
-fun MmSolidLabel(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    val colors = LocalMemaoColors.current
-    HeaderLabel(label, colors.onStrong, modifier.clip(HeaderPill).background(colors.strong), enabled, onClick)
-}
-
-@Composable
-private fun HeaderLabel(label: String, color: Color, modifier: Modifier, enabled: Boolean, onClick: () -> Unit) {
-    Box(
-        modifier.height(52.dp).alpha(if (enabled) 1f else .4f)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, color = color, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-    }
-}
-
 @Composable
 fun MmTopBar(
     title: String,
@@ -184,110 +156,40 @@ fun MmTopBar(
     below: @Composable ColumnScope.() -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    val colors = LocalMemaoColors.current
     val filterLabel = if (filterUntagged) "无标签" else filterTag?.let { "#$it" }
     Column(Modifier.fillMaxWidth().padding(top = 10.dp).testTag("pageTopBar")) {
-        if (onBack == null) {
-            AnchoredTitleBar(
-                capsule = { TitleCapsule(title, showMark = true, filterLabel = filterLabel, onClearTag = onClearTag, expand = false) },
-                actions = actions,
-            )
-        } else {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (onBack != null) MmGlassIcon(MmIcon.BACK, "返回", onClick = onBack)
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                Modifier.weight(1f).heightIn(min = 52.dp).memaoGlass(RoundedCornerShape(26.dp)).padding(start = 14.dp, end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                MmGlassIcon(MmIcon.BACK, "返回", onClick = onBack)
-                TitleCapsule(title, showMark = false, filterLabel = filterLabel, onClearTag = onClearTag, expand = true, Modifier.weight(1f))
-                actions()
+                if (onBack == null) {
+                    MemaoAppIcon(22.dp)
+                    Spacer(Modifier.width(8.dp))
+                }
+                Text(
+                    title,
+                    Modifier.weight(1f).testTag("pageTitle"),
+                    color = colors.ink,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (filterLabel != null) {
+                    Spacer(Modifier.width(8.dp))
+                    MmFilterChip(filterLabel, onClearTag, Modifier.weight(1f, fill = false).testTag("clearTagFilter"))
+                }
             }
+            actions()
         }
         below()
-    }
-}
-
-@Composable
-private fun AnchoredTitleBar(
-    capsule: @Composable () -> Unit,
-    actions: @Composable RowScope.() -> Unit,
-) {
-    Layout(
-        content = {
-            capsule()
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), content = actions)
-        },
-        modifier = Modifier.fillMaxWidth(),
-    ) { measurables, constraints ->
-        val inset = 16.dp.roundToPx()
-        val gap = 10.dp.roundToPx()
-        val loose = Constraints(maxWidth = (constraints.maxWidth - inset * 2).coerceAtLeast(0), maxHeight = constraints.maxHeight)
-        val action = measurables[1].measure(loose)
-        val between = if (action.width > 0) gap else 0
-        val title = measurables[0].measure(loose.copy(maxWidth = (loose.maxWidth - action.width - between).coerceAtLeast(0)))
-        val height = maxOf(title.height, action.height)
-        layout(constraints.maxWidth, height) {
-            title.placeRelative(inset, (height - title.height) / 2)
-            action.placeRelative(constraints.maxWidth - inset - action.width, (height - action.height) / 2)
-        }
-    }
-}
-
-@Composable
-private fun TitleCapsule(
-    title: String,
-    showMark: Boolean,
-    filterLabel: String?,
-    onClearTag: () -> Unit,
-    expand: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val colors = LocalMemaoColors.current
-    Layout(
-        modifier = modifier.heightIn(min = 52.dp).memaoGlass(HeaderPill),
-        content = {
-            if (showMark) MemaoAppIcon(22.dp)
-            Text(
-                title,
-                Modifier.testTag("pageTitle"),
-                color = colors.ink,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (filterLabel != null) MmFilterChip(filterLabel, onClearTag, Modifier.testTag("clearTagFilter"))
-        },
-    ) { measurables, constraints ->
-        val padStart = 14.dp.roundToPx()
-        val padEnd = 12.dp.roundToPx()
-        val gap = 8.dp.roundToPx()
-        val loose = Constraints(maxHeight = constraints.maxHeight)
-        var index = 0
-        val mark = if (showMark) measurables[index++].measure(loose.copy(maxWidth = constraints.maxWidth)) else null
-        val textMeasurable = measurables[index++]
-        val markSpace = (mark?.width ?: 0) + (if (mark != null) gap else 0)
-        val chipBudget = (constraints.maxWidth - padStart - padEnd - markSpace - gap).coerceAtLeast(0)
-        val chip = if (filterLabel != null) {
-            measurables[index].measure(loose.copy(maxWidth = 180.dp.roundToPx().coerceAtMost(chipBudget)))
-        } else null
-        val fixed = padStart + padEnd + markSpace + (chip?.width ?: 0) + (if (chip != null) gap else 0)
-        val text = textMeasurable.measure(loose.copy(maxWidth = (constraints.maxWidth - fixed).coerceAtLeast(0)))
-        val contentWidth = (fixed + text.width).coerceIn(0, constraints.maxWidth)
-        val width = if (expand) constraints.maxWidth else contentWidth.coerceAtLeast(constraints.minWidth)
-        val height = maxOf(constraints.minHeight, mark?.height ?: 0, text.height, chip?.height ?: 0)
-        layout(width, height) {
-            var x = padStart
-            fun center(itemHeight: Int) = (height - itemHeight) / 2
-            mark?.let {
-                it.placeRelative(x, center(it.height))
-                x += it.width + gap
-            }
-            text.placeRelative(x, center(text.height))
-            x += text.width
-            chip?.let {
-                it.placeRelative(x + gap, center(it.height))
-            }
-        }
     }
 }
 
@@ -303,7 +205,7 @@ internal fun MmFilterChip(
         .clickable(role=Role.Button,onClickLabel=clearDescription,onClick=onClear)
         .semantics {contentDescription="$label，$clearDescription"},contentAlignment=Alignment.CenterStart) {
         Row(Modifier.border(1.dp,c.divider,RoundedCornerShape(50)).padding(horizontal=10.dp,vertical=3.dp),verticalAlignment=Alignment.CenterVertically) {
-            Text(label,Modifier.widthIn(max=160.dp),color=c.ink,style=MaterialTheme.typography.bodyMedium,maxLines=1,overflow=TextOverflow.Ellipsis)
+            Text(label,Modifier.weight(1f,fill=false),color=c.ink,style=MaterialTheme.typography.bodyMedium,maxLines=1,overflow=TextOverflow.Ellipsis)
             Spacer(Modifier.width(6.dp))
             LineIcon(MmIcon.CLOSE,Modifier.size(14.dp),c.secondary)
         }

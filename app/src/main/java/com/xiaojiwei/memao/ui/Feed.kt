@@ -21,9 +21,6 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -91,13 +88,14 @@ fun DraftsPage(vm:MemaoViewModel,page:DraftsViewModel,compact:Boolean) {
         TrackPageScroll(page)
         Column(Modifier.fillMaxSize().testTag("feedPage")) {
             MmTopBar("草稿")
+            val bottom=LocalBottomChrome.current
             if(!page.state.cacheReady)Box(Modifier.weight(1f).fillMaxWidth())
-            else LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(bottom=LocalBottomChrome.current).testTag("feedList"),state=page.listState,
-                contentPadding=PaddingValues(start=16.dp,top=12.dp,end=16.dp,bottom=16.dp),
+            else LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("feedList"),state=page.listState,
+                contentPadding=PaddingValues(start=16.dp,top=12.dp,end=16.dp,bottom=16.dp+bottom),
                 verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 item(key="header") {
                     Column {
-                        Text("草稿保存在这台设备",color=c.onField,style=MaterialTheme.typography.labelSmall)
+                        Text("草稿保存在这台设备",color=c.secondary,style=MaterialTheme.typography.labelSmall)
                         Spacer(Modifier.height(16.dp));MmRule()
                     }
                 }
@@ -137,7 +135,8 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
             }) {
                 if(notes)MmGlassIcon(MmIcon.SEARCH,"搜索",Modifier.testTag("openSearch"),onClick=vm::openSearch)
             }
-            Box(Modifier.weight(1f).fillMaxWidth().padding(bottom=LocalBottomChrome.current).clipToBounds().pullToRefresh(
+            val listPadding=PaddingValues(start=12.dp,top=12.dp,end=12.dp,bottom=16.dp+LocalBottomChrome.current)
+            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().pullToRefresh(
                 state=refreshState,isRefreshing=s.refreshing,enabled=!s.loading,onRefresh=page::pullRefresh,
             )) {
                 if(!s.cacheReady)Column(
@@ -148,11 +147,11 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                 }
                 else LazyColumn(Modifier.fillMaxSize().testTag("feedList").semantics {
                     if(!s.loading)customActions=listOf(CustomAccessibilityAction(if(notes)"刷新笔记" else "刷新归档") {page.pullRefresh();true})
-                },state=page.listState,contentPadding=MemoListContentPadding,
+                },state=page.listState,contentPadding=listPadding,
                     verticalArrangement = Arrangement.spacedBy(MemoCardSpacing)) {
                     if(!notes)item(key="header") {
                         Column {
-                            Text("已归档的记录",color=c.onField,style=MaterialTheme.typography.labelSmall)
+                            Text("已归档的记录",color=c.secondary,style=MaterialTheme.typography.labelSmall)
                             Spacer(Modifier.height(16.dp))
                             MmRule()
                         }
@@ -180,7 +179,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                             onToggle={if(page.expandedMemos[memo.name]==true)page.expandedMemos.remove(memo.name)else page.expandedMemos[memo.name]=true})
                     }
                     if(s.hasMore)item {Box(Modifier.fillMaxWidth().padding(top=12.dp),contentAlignment=Alignment.Center){MmButton(if(s.loading&&!s.refreshing)"正在加载…" else "加载更多",page::loadMore,enabled=!s.loading)}}
-                    else if(s.memos.isNotEmpty())item {Text(if(shared.offline)"以上为已缓存内容" else "已显示全部记录",Modifier.fillMaxWidth().padding(vertical=28.dp),color=c.onField,style=MaterialTheme.typography.labelSmall)}
+                    else if(s.memos.isNotEmpty())item {Text(if(shared.offline)"以上为已缓存内容" else "已显示全部记录",Modifier.fillMaxWidth().padding(vertical=28.dp),color=c.secondary,style=MaterialTheme.typography.labelSmall)}
                 }
                 PullToRefreshDefaults.Indicator(
                     state=refreshState,isRefreshing=s.refreshing,
@@ -188,7 +187,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                     containerColor=c.background,color=c.ink,
                 )
                 if (notes) shared.message?.let { message ->
-                    MessageNotice(message, vm::dismissMessage, Modifier.align(Alignment.BottomCenter))
+                    MessageNotice(message, vm::dismissMessage, Modifier.align(Alignment.BottomCenter).padding(bottom=LocalBottomChrome.current))
                 }
             }
         }
@@ -295,66 +294,14 @@ private fun DraftRow(draft:Draft,selected:Boolean,onClick:()->Unit) {
 @Composable
 private fun NoteTagStrip(s:MemoListState,vm:MemaoViewModel) {
     val tags=(s.tags.map {it.tag}+s.memos.flatMap {it.tags}+listOfNotNull(s.tag)).distinct()
-    val scroll=rememberScrollState()
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(top=10.dp)) {
-        val viewport=maxWidth
-        Box(Modifier.fillMaxWidth().horizontalScroll(scroll)) {
-            TagChipRow(viewport) {
-                NoteFilterChip("全部",s.tag==null&&!s.untagged,"tag:all") {vm.setTag(null)}
-                NoteFilterChip("无标签",s.untagged,"filter:untagged") {vm.setUntagged(!s.untagged)}
-                tags.forEach {tag->
-                    NoteFilterChip("#$tag",s.tag==tag&&!s.untagged,"tag:$tag") {vm.setTag(if(s.tag==tag&&!s.untagged)null else tag)}
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun TagChipRow(viewport:Dp,content:@Composable ()->Unit) {
-    Layout(content) { measurables, constraints ->
-        val loose=Constraints(maxWidth=Constraints.Infinity, maxHeight=constraints.maxHeight)
-        val placeables=measurables.map { it.measure(loose) }
-        val height=placeables.maxOfOrNull { it.height } ?: 0
-        val viewportPx=viewport.roundToPx()
-        val start=16.dp.roundToPx()
-        val end=16.dp.roundToPx()
-        val peek=32.dp.roundToPx()
-        var gap=8.dp.roundToPx()
-        val minGap=0
-        fun origins(): List<Int> {
-            val xs=ArrayList<Int>(placeables.size)
-            var x=start
-            for(chip in placeables) {
-                xs+=x
-                x+=chip.width+gap
-            }
-            return xs
-        }
-        fun hiddenTail(xs: List<Int>): Boolean {
-            for(index in xs.indices) {
-                val x=xs[index]
-                if(x>=viewportPx) return viewportPx-x<peek
-                if(x+placeables[index].width>viewportPx) return viewportPx-x<peek
-            }
-            return false
-        }
-        var xs=origins()
-        while(hiddenTail(xs) && gap>minGap) {
-            gap-=1
-            xs=origins()
-        }
-        var contentWidth=start+end
-        placeables.forEachIndexed { index, chip ->
-            contentWidth+=chip.width
-            if(index<placeables.lastIndex) contentWidth+=gap
-        }
-        layout(contentWidth.coerceAtLeast(viewportPx), height) {
-            var x=start
-            placeables.forEach { chip ->
-                chip.placeRelative(x, (height-chip.height)/2)
-                x+=chip.width+gap
-            }
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start=16.dp,end=16.dp,top=10.dp),
+        horizontalArrangement=Arrangement.spacedBy(8.dp),
+    ) {
+        NoteFilterChip("全部",s.tag==null&&!s.untagged,"tag:all") {vm.setTag(null)}
+        NoteFilterChip("无标签",s.untagged,"filter:untagged") {vm.setUntagged(!s.untagged)}
+        tags.forEach {tag->
+            NoteFilterChip("#$tag",s.tag==tag&&!s.untagged,"tag:$tag") {vm.setTag(if(s.tag==tag&&!s.untagged)null else tag)}
         }
     }
 }
@@ -377,8 +324,8 @@ private fun NoteFilterChip(label:String,selected:Boolean,tag:String,onClick:()->
 internal fun EmptyFeed(title:String,message:String,icon:MmIcon=MmIcon.NOTES,action:(@Composable ()->Unit)?=null) {
     val c=LocalMemaoColors.current
     Column(Modifier.fillMaxWidth().padding(vertical=64.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-        LineIcon(icon,Modifier.size(MmIconSize.Empty),tint=c.onField);Spacer(Modifier.height(20.dp))
-        Text(title,color=c.ink,style=MaterialTheme.typography.titleMedium);Spacer(Modifier.height(10.dp));Text(message,color=c.onField,style=MaterialTheme.typography.bodySmall)
+        LineIcon(icon,Modifier.size(MmIconSize.Empty),tint=c.secondary);Spacer(Modifier.height(20.dp))
+        Text(title,color=c.ink,style=MaterialTheme.typography.titleMedium);Spacer(Modifier.height(10.dp));Text(message,color=c.secondary,style=MaterialTheme.typography.bodySmall)
         action?.let {Spacer(Modifier.height(16.dp));it()}
     }
 }

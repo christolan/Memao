@@ -1,5 +1,7 @@
 package com.xiaojiwei.memao.ui
 
+import android.graphics.RenderEffect
+import android.graphics.RuntimeShader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -10,15 +12,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -58,21 +57,39 @@ private val markdownParser = Parser.builder()
     .includeSourceSpans(IncludeSourceSpans.BLOCKS_AND_INLINES)
     .build()
 
-private fun foldedTextFade(): Modifier = Modifier.testTag("memoFoldFade").drawWithContent {
-    drawContent()
-    val fade = 24.dp.toPx()
-    if (fade <= 0f || size.height <= fade) return@drawWithContent
-    val top = size.height - fade
-    drawRect(
-        brush = Brush.verticalGradient(
-            colors = listOf(Color.Black, Color.Transparent),
-            startY = top,
-            endY = size.height,
-        ),
-        topLeft = Offset(0f, top),
-        size = Size(size.width, fade),
-        blendMode = BlendMode.DstIn,
-    )
+private const val FoldedTextShader = """
+    uniform shader content;
+    uniform float fadeStart;
+    uniform float fadeHeight;
+    uniform float blurRadius;
+
+    half4 main(float2 position) {
+        float fade = smoothstep(fadeStart, fadeStart + fadeHeight, position.y);
+        half4 original = content.eval(position);
+        if (fade <= 0.0) return original;
+        float offset = blurRadius * fade;
+        float2 horizontal = float2(offset, 0.0);
+        float2 vertical = float2(0.0, offset);
+        half4 blurred = (original * 4.0
+            + content.eval(position + horizontal) + content.eval(position - horizontal)
+            + content.eval(position + vertical) + content.eval(position - vertical)) * 0.125;
+        return mix(original, blurred, half(fade)) * half(1.0 - fade);
+    }
+"""
+
+@Composable
+private fun foldedTextFade(): Modifier {
+    val shader = remember { RuntimeShader(FoldedTextShader) }
+    return Modifier.testTag("memoFoldFade").graphicsLayer {
+        val height = 24.dp.toPx().coerceAtMost(size.height)
+        if (height > 0f) {
+            shader.setFloatUniform("fadeStart", size.height - height)
+            shader.setFloatUniform("fadeHeight", height)
+            shader.setFloatUniform("blurRadius", 1.dp.toPx())
+            renderEffect = RenderEffect.createRuntimeShaderEffect(shader, "content").asComposeRenderEffect()
+        }
+        clip = true
+    }
 }
 
 /** CommonMark is only parsed to native text. HTML is shown literally and is never executed. */
@@ -186,8 +203,7 @@ private fun visibleTagBounds(
             // visibleEnd excludes elided characters, so hidden tags cannot intercept taps.
             val end = minOf(tag.end, layout.getLineEnd(line, visibleEnd = true))
             if (start < end) {
-                val boxes = (start until end).map { layout.getBoundingBox(it) }.filter { it.width > 0.5f }
-                if (boxes.isEmpty()) continue
+                val boxes = (start until end).map { layout.getBoundingBox(it) }
                 val left = boxes.minOf { it.left }.coerceAtLeast(0f)
                 val right = boxes.maxOf { it.right }.coerceAtMost(layout.size.width.toFloat())
                 val top = layout.getLineTop(line) + inset
@@ -398,8 +414,7 @@ private fun inlineText(node: Node, color: Color, nativeLinks: Boolean = true, ta
             builder.pushStringAnnotation("tag",match.groupValues[1])
             builder.pushStyle(SpanStyle(fontSize=0.9.em))
             // Match the title capsule's roomy sides while scaling with text, without changing line height.
-            builder.append("\u200b")
-            builder.append("\u00a0\u00a0\u00a0"+match.value.toList().joinToString("\u2060")+"\u00a0\u00a0\u00a0")
+            builder.append("\u00a0\u00a0\u00a0"+match.value+"\u00a0\u00a0\u00a0")
             builder.pop();builder.pop()
             cursor=match.range.last+1
         }

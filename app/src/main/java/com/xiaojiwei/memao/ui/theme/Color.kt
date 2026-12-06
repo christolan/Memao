@@ -11,7 +11,6 @@ data class MemaoColors(
     val memoMetadata: Color,
     val field: Color, val glass: Color, val glassContent: Color, val glassBorder: Color,
     val orbWarm: Color, val orbCool: Color, val orbMist: Color,
-    val onField: Color,
 )
 val LightColors = MemaoColors(
     Color(0xFFFFFFFF), Color(0xFF242629), Color(0xFF6B7076), Color(0xFFE9EBED),
@@ -24,7 +23,6 @@ val LightColors = MemaoColors(
     orbWarm = Color(0xFFF0C9A8),
     orbCool = Color(0xFFB7D4C4),
     orbMist = Color(0xFFC9D4EA),
-    onField = Color(0xFF2E3338),
 )
 val DarkColors = MemaoColors(
     Color(0xFF171819), Color(0xFFECEEEF), Color(0xFFA9AFB5), Color(0xFF34373B),
@@ -37,6 +35,5 @@ val DarkColors = MemaoColors(
     orbWarm = Color(0xFF3A2E28),
     orbCool = Color(0xFF1E3330),
     orbMist = Color(0xFF243044),
-    onField = Color(0xFFE4E8EC),
 )
 val LocalMemaoColors = staticCompositionLocalOf { LightColors }

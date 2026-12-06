@@ -75,7 +75,7 @@ fun EditorPage(
 
     Column(Modifier.fillMaxSize()) {
         MmTopBar(if(draft.isNew)"新的记录" else "编辑记录",vm::back) {
-            MmGlassLabel(
+            MmButton(
                 if (s.preview) "编辑" else "预览",
                 onClick = {
                     if (!s.preview) keyboard?.hide()
@@ -83,7 +83,7 @@ fun EditorPage(
                 },
                 enabled = editable,
             )
-            MmSolidLabel(if(s.sending)"保存中…" else "保存",{keyboard?.hide();vm.saveNote()},Modifier.testTag("sendMemo"),enabled=editable&&!draft.empty)
+            MmButton(if(s.sending)"保存中…" else "保存",{keyboard?.hide();vm.saveNote()},Modifier.testTag("sendMemo"),primary=true,enabled=editable&&!draft.empty)
         }
         s.error?.let {StateBanner(it,error=true,action={MmIconButton(MmIcon.CLOSE,"关闭错误提示",onClick=vm::dismissError)})}
         key(input,s.preview) {
