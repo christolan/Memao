@@ -14,5 +14,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+/.ai/memos-acceptance.local.env
 *.jks
 *.keystore
