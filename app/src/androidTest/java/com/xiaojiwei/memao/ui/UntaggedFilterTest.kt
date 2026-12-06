@@ -65,20 +65,16 @@ class UntaggedFilterTest {
         val gateway = FilterGateway()
         val vm = start(gateway)
         awaitCount(vm, 5)
-        openDrawer()
         compose.onNodeWithTag("filter:untagged").assertTextEquals("无标签").assertIsNotSelected()
         compose.onNodeWithTag("tag:无标签").assertTextEquals("#无标签")
         compose.onNodeWithTag("filter:untagged").performScrollTo().performClick()
         awaitCount(vm, 3)
         assertNoteScope("无标签")
-        compose.onNodeWithTag("navigationDrawer").assertIsNotDisplayed()
         saveScreenshot("untagged-compact-feed.png")
-        openDrawer()
         compose.onNodeWithTag("filter:untagged").assertIsSelected()
         compose.onNodeWithTag("tag:all").assertIsNotSelected()
         compose.onNodeWithTag("tag:无标签").assertIsNotSelected()
-        saveScreenshot("untagged-compact-drawer.png")
-        compose.onNodeWithTag("drawerClose").performClick()
+        saveScreenshot("untagged-selected.png")
         val beforeSearch = gateway.callCount()
         openSearch()
         compose.onNodeWithText("暂无搜索记录").assertIsDisplayed()
@@ -316,7 +312,7 @@ class UntaggedFilterTest {
     }
 
     private fun closeSearch() {
-        compose.onNodeWithText("取消").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("cancelSearch").assertIsDisplayed().performClick()
         compose.onNodeWithTag("search").assertDoesNotExist()
     }
 
@@ -326,12 +322,7 @@ class UntaggedFilterTest {
         search.performImeAction()
     }
 
-    private fun openDrawer() {
-        if (width.value < 600.dp) compose.onNodeWithTag("drawerToggle").performClick()
-    }
-
     private fun selectFilter(tag: String) {
-        openDrawer()
         compose.onNodeWithTag(tag).performScrollTo().performClick()
     }
 

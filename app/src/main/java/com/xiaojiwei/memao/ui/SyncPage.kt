@@ -54,7 +54,7 @@ internal fun SyncSettingsEntry(vm: MemaoViewModel) {
     Spacer(Modifier.height(12.dp))
     Row(
         Modifier.fillMaxWidth().heightIn(min = 78.dp).testTag("settingsSync")
-            .clip(RoundedCornerShape(8.dp)).background(colors.soft).border(1.dp, colors.divider, RoundedCornerShape(8.dp))
+            .memaoGlass(RoundedCornerShape(20.dp))
             .clickable(role = Role.Button) { vm.navigate(UiPage.SYNC) }.padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

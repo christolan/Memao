@@ -99,7 +99,7 @@ fun SettingsContent(
     Column(modifier.fillMaxWidth()) {
         MmTopBar("设置")
         Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),contentAlignment=Alignment.TopCenter) {
-            Column(Modifier.widthIn(max=640.dp).fillMaxWidth().testTag("settingsBody").padding(24.dp)) {
+            Column(Modifier.widthIn(max=640.dp).fillMaxWidth().testTag("settingsBody").padding(24.dp).padding(bottom=LocalBottomChrome.current)) {
                 SettingsHeading("外观")
                 Spacer(Modifier.height(14.dp))
                 SettingsThemeOptions(s.settings.theme,onTheme)
@@ -109,8 +109,7 @@ fun SettingsContent(
                 Spacer(Modifier.height(14.dp))
                 Row(
                     Modifier.fillMaxWidth().heightIn(min=78.dp).testTag("settingsAccounts")
-                        .clip(RoundedCornerShape(8.dp)).background(c.soft)
-                        .border(1.dp,c.divider,RoundedCornerShape(8.dp))
+                        .memaoGlass(RoundedCornerShape(20.dp))
                         .clickable(role=Role.Button,onClick=onAccounts).padding(16.dp),
                     verticalAlignment=Alignment.CenterVertically,
                 ) {
@@ -291,8 +290,7 @@ private fun SettingsThemeOptions(selected:ThemeMode,onTheme:(ThemeMode)->Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val horizontal=maxWidth>=minimumOptionWidth*3+16.dp
         val container=Modifier.fillMaxWidth().testTag(if(horizontal)"settingsThemeHorizontal" else "settingsThemeVertical")
-            .selectableGroup().clip(RoundedCornerShape(10.dp)).background(c.soft)
-            .border(1.dp,c.secondary,RoundedCornerShape(10.dp)).padding(4.dp)
+            .selectableGroup().memaoGlass(RoundedCornerShape(24.dp)).padding(4.dp)
         if(horizontal) {
             Row(container,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                 options.forEach { (mode,label,tag) ->
@@ -314,7 +312,7 @@ private fun SettingsThemeOption(label:String,tag:String,selected:Boolean,horizon
     val c=LocalMemaoColors.current
     val foreground=if(selected)c.onStrong else c.ink
     Row(
-        modifier.heightIn(min=48.dp).testTag(tag).clip(RoundedCornerShape(6.dp))
+        modifier.heightIn(min=48.dp).testTag(tag).clip(RoundedCornerShape(20.dp))
             .background(if(selected)c.strong else Color.Transparent)
             .selectable(selected=selected,role=Role.RadioButton,onClick=onClick).padding(horizontal=8.dp,vertical=10.dp),
         horizontalArrangement=if(horizontal)Arrangement.Center else Arrangement.Start,

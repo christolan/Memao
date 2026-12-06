@@ -382,8 +382,6 @@ class EditorDraftPersistenceTest {
         gateway.listUnavailable = true
         compose.runOnIdle { vm.setUntagged(true) }
         compose.waitUntil(10_000) { vm.state.offline && !vm.state.loading && vm.state.untagged }
-        compose.onNodeWithTag("drawerToggle").performClick()
-        compose.onNodeWithTag("navigationDrawer").assertIsDisplayed()
         compose.onNodeWithTag("newMemo").performClick()
         compose.onNodeWithContentDescription("更多工具").performClick()
         compose.onNodeWithText("标签").performScrollTo().performClick()

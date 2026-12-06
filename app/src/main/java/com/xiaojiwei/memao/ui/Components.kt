@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -29,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -131,35 +133,63 @@ private fun MemaoAppIcon(size: Dp) {
     }
 }
 
-// The active pane owns its fixed page bar; compact navigation joins that same row.
-val LocalOpenNavigationDrawer=compositionLocalOf<(() -> Unit)?> {null}
+@Composable
+fun MmGlassIcon(icon: MmIcon, label: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    val colors = LocalMemaoColors.current
+    Box(
+        modifier.size(52.dp).alpha(if (enabled) 1f else .35f).memaoGlass(CircleShape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        LineIcon(icon, tint = colors.ink)
+    }
+}
 
 @Composable
-fun MmTopBar(title: String, onBack: (() -> Unit)? = null, filterTag: String? = null, filterUntagged: Boolean = false, onClearTag: () -> Unit = {}, actions: @Composable RowScope.() -> Unit = {}) {
-    val c=LocalMemaoColors.current
-    val openDrawer=LocalOpenNavigationDrawer.current
-    val filterLabel=if(filterUntagged)"无标签" else filterTag?.let {"#$it"}
-    Column(Modifier.testTag("pageTopBar")) {
-        Row(Modifier.fillMaxWidth().heightIn(min=64.dp).padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
-            if(openDrawer!=null) {
-                Box(Modifier.size(48.dp).testTag("drawerToggle").clip(RoundedCornerShape(8.dp))
-                    .clickable(role=Role.Button,onClick=openDrawer).semantics {contentDescription="打开导航菜单"},
-                    contentAlignment=Alignment.Center) {
-                    MemaoAppIcon(32.dp)
-                }
-            }
-            if(onBack!=null)MmIconButton(MmIcon.BACK,"返回",onClick=onBack)
-            else Spacer(Modifier.width(if(openDrawer==null)12.dp else 8.dp))
-            Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) {
-                Text(title,(if(filterLabel==null)Modifier.weight(1f)else Modifier).testTag("pageTitle"),color=c.ink,style=MaterialTheme.typography.titleMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
-                if(filterLabel!=null) {
+fun MmTopBar(
+    title: String,
+    onBack: (() -> Unit)? = null,
+    filterTag: String? = null,
+    filterUntagged: Boolean = false,
+    onClearTag: () -> Unit = {},
+    below: @Composable ColumnScope.() -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    val colors = LocalMemaoColors.current
+    val filterLabel = if (filterUntagged) "无标签" else filterTag?.let { "#$it" }
+    Column(Modifier.fillMaxWidth().padding(top = 10.dp).testTag("pageTopBar")) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (onBack != null) MmGlassIcon(MmIcon.BACK, "返回", onClick = onBack)
+            Row(
+                Modifier.weight(1f).heightIn(min = 52.dp).memaoGlass(RoundedCornerShape(26.dp)).padding(start = 14.dp, end = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (onBack == null) {
+                    MemaoAppIcon(22.dp)
                     Spacer(Modifier.width(8.dp))
-                    MmFilterChip(filterLabel,onClearTag,Modifier.weight(1f,fill=false).testTag("clearTagFilter"))
+                }
+                Text(
+                    title,
+                    Modifier.weight(1f).testTag("pageTitle"),
+                    color = colors.ink,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (filterLabel != null) {
+                    Spacer(Modifier.width(8.dp))
+                    MmFilterChip(filterLabel, onClearTag, Modifier.weight(1f, fill = false).testTag("clearTagFilter"))
                 }
             }
             actions()
         }
-        MmRule()
+        below()
     }
 }
 

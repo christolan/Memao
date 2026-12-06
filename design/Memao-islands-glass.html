@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e5e3de">
+<title>Memao</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #242629;
+    --secondary: #6b7076;
+    --meta: #5d6268;
+    --danger: #a12d34;
+    --solid: #202327;
+    --field: #e5e3de;
+    --inset: 16px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    color: var(--ink);
+    background: var(--field);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "MiSans", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { border: 0; background: none; padding: 0; cursor: pointer; }
+  .atmosphere {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(820px 520px at -6% -8%, #f4ead8 0%, transparent 56%),
+      radial-gradient(680px 520px at 108% 0%, #c9dfd2 0%, transparent 52%),
+      radial-gradient(620px 460px at 84% 108%, #efd7c4 0%, transparent 50%),
+      radial-gradient(480px 420px at 0% 72%, #d4e0ec 0%, transparent 48%),
+      var(--field);
+  }
+  .orb { position: absolute; border-radius: 50%; filter: blur(28px); }
+  .o1 { width: 240px; height: 240px; background: #b7d4c4; top: 72px; right: -70px; }
+  .o2 { width: 280px; height: 220px; background: #f0c9a8; bottom: 120px; left: -90px; }
+  .o3 { width: 180px; height: 180px; background: #c9d4ea; top: 46%; left: 18%; opacity: 0.9; }
+  .app {
+    position: relative;
+    width: min(100%, 480px);
+    height: 100dvh;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  .glass {
+    background: linear-gradient(180deg, rgba(255,255,255,0.52), rgba(255,255,255,0.28));
+    border: 1px solid rgba(255,255,255,0.74);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.82), 0 12px 32px rgba(48, 44, 38, 0.1);
+    backdrop-filter: blur(26px) saturate(1.7);
+    -webkit-backdrop-filter: blur(26px) saturate(1.7);
+  }
+  .solid {
+    background: var(--solid);
+    color: #fff;
+    box-shadow: 0 12px 28px rgba(32, 35, 39, 0.28);
+  }
+  .top, .dock, .toolbar { position: absolute; left: var(--inset); right: var(--inset); z-index: 3; pointer-events: none; }
+  .top { top: calc(env(safe-area-inset-top) + 10px); }
+  .dock { bottom: calc(env(safe-area-inset-bottom) + 10px); display: flex; gap: 10px; }
+  .toolbar { bottom: calc(env(safe-area-inset-bottom) + 10px); display: none; }
+  .bar, .dock > *, .toolbar > * { pointer-events: auto; }
+  .bar { display: none; align-items: center; gap: 10px; }
+  body[data-screen="notes"] [data-bar="tabs"],
+  body[data-screen="drafts"] [data-bar="tabs"],
+  body[data-screen="archive"] [data-bar="tabs"],
+  body[data-screen="settings"] [data-bar="tabs"],
+  body[data-screen="search"] [data-bar="search"],
+  body[data-screen="editor"] [data-bar="editor"] { display: flex; }
+  body[data-screen="search"] .dock,
+  body[data-screen="editor"] .dock { display: none; }
+  body[data-screen="editor"] .toolbar { display: block; }
+  .title {
+    flex: 1;
+    min-width: 0;
+    height: 52px;
+    border-radius: 26px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px 0 14px;
+  }
+  [data-bar="tabs"] .title { flex: none; }
+  [data-bar="tabs"] .search-btn { margin-left: auto; }
+  .title b { font-size: 17px; font-weight: 600; letter-spacing: 0.01em; }
+  .mark { width: 22px; height: 22px; flex: none; }
+  .icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 26px;
+    display: none;
+    place-items: center;
+    flex: none;
+    color: var(--ink);
+  }
+  body[data-screen="notes"] .search-btn { display: grid; }
+  .save {
+    height: 52px;
+    padding: 0 18px;
+    border-radius: 26px;
+    flex: none;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .field {
+    flex: 1;
+    height: 52px;
+    border-radius: 26px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px 0 16px;
+    min-width: 0;
+  }
+  .field input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: 16px;
+  }
+  .field input::placeholder { color: #8b9096; }
+  .field input[type="search"]::-webkit-search-cancel-button,
+  .field input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+  .clear {
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    background: rgba(36, 38, 41, 0.08);
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  main {
+    height: 100%;
+    overflow: auto;
+    padding: calc(env(safe-area-inset-top) + 76px) var(--inset) calc(env(safe-area-inset-bottom) + 100px);
+  }
+  body[data-screen="search"] main { padding-bottom: calc(env(safe-area-inset-bottom) + 28px); }
+  body[data-screen="editor"] main { padding-bottom: calc(env(safe-area-inset-bottom) + 92px); }
+  .page { display: none; flex-direction: column; gap: 12px; }
+  body[data-screen="notes"] [data-page="notes"],
+  body[data-screen="drafts"] [data-page="drafts"],
+  body[data-screen="archive"] [data-page="archive"],
+  body[data-screen="settings"] [data-page="settings"],
+  body[data-screen="search"] [data-page="search"],
+  body[data-screen="editor"] [data-page="editor"] { display: flex; }
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -2px;
+    padding: 2px;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 18px;
+    color: var(--secondary);
+    font-size: 14px;
+  }
+  .chip.on, .segment button.on {
+    background: var(--solid);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .card {
+    border-radius: 28px;
+    padding: 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.5));
+  }
+  .meta {
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--meta);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .meta .grow { flex: 1; min-width: 0; }
+  .meta button {
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    color: var(--meta);
+    display: grid;
+    place-items: center;
+  }
+  .card p { margin: 10px 0 0; font-size: 16px; line-height: 1.6; }
+  .clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .clamp.open { display: block; -webkit-line-clamp: unset; overflow: visible; }
+  .expand {
+    display: block;
+    margin: 6px 0 0 auto;
+    color: var(--meta);
+    font-size: 13px;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tags span, .count {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 13px;
+    background: rgba(36, 38, 41, 0.06);
+    color: var(--meta);
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+  .photos.single { grid-template-columns: 1.4fr 1fr 1fr; }
+  .photos.wide { grid-template-columns: 1fr; }
+  .ph {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35);
+  }
+  .photos.wide .ph { aspect-ratio: 16 / 10; }
+  .ph::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(70% 55% at 28% 18%, rgba(255,255,255,0.48), transparent 58%);
+  }
+  .ph.river { background: linear-gradient(155deg, #d5e0e2, #7f9898 48%, #c9b59a); }
+  .ph.cup { background: linear-gradient(160deg, #f4e4cc, #e2b07a 46%, #d5ddd6); }
+  .ph.leaf { background: linear-gradient(180deg, #dce6d8, #87a388 58%, #5f705c); }
+  .ph.shade { background: linear-gradient(200deg, #f3eee6, #cbbba6 52%, #8f9aa3); }
+  .audio {
+    margin-top: 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.42);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+  }
+  .play {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .track { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .track .line { display: flex; justify-content: space-between; gap: 8px; color: var(--meta); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .track .name { color: var(--ink); font-size: 14px; }
+  .bar { height: 3px; border-radius: 2px; background: rgba(36, 38, 41, 0.12); }
+  .bar span { display: block; height: 100%; width: 22%; border-radius: inherit; background: var(--ink); }
+  .end, .kicker { color: var(--secondary); font-size: 13px; }
+  .end { text-align: center; padding: 16px 0 4px; }
+  .kicker { margin: 6px 8px 0; }
+  .page > .kicker:first-child { margin-top: 0; }
+  .nav {
+    flex: 1;
+    height: 64px;
+    border-radius: 32px;
+    padding: 6px;
+    display: flex;
+  }
+  .nav button {
+    flex: 1;
+    border-radius: 26px;
+    color: var(--secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 10px;
+  }
+  .nav button.on {
+    background: rgba(255,255,255,0.82);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(36, 38, 41, 0.06);
+  }
+  .compose {
+    width: 64px;
+    height: 64px;
+    border-radius: 32px;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .sheet {
+    border-radius: 28px;
+    padding: 18px 16px;
+    min-height: 58dvh;
+    background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.5));
+    display: flex;
+    flex-direction: column;
+  }
+  .writing { margin: 0; font-size: 17px; line-height: 1.65; }
+  .tools {
+    height: 56px;
+    border-radius: 28px;
+    padding: 0 8px 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .tools button {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    color: var(--ink);
+    font-size: 16px;
+    display: grid;
+    place-items: center;
+  }
+  .status { margin-left: auto; padding-right: 8px; color: var(--secondary); font-size: 12px; }
+  .segment { height: 48px; border-radius: 24px; padding: 4px; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .segment button { border-radius: 20px; font-size: 14px; color: var(--secondary); }
+  .rows { border-radius: 28px; padding: 8px; display: flex; flex-direction: column; }
+  .row {
+    min-height: 52px;
+    border-radius: 20px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    font-size: 16px;
+  }
+  .row .side { display: flex; align-items: center; gap: 4px; color: var(--secondary); font-size: 14px; flex: none; }
+  .about {
+    border-radius: 28px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.5));
+  }
+  .about strong { font-size: 17px; font-weight: 600; }
+  .about span { color: var(--secondary); font-size: 13px; }
+  .i { width: 22px; height: 22px; display: block; }
+  .i.sm { width: 16px; height: 16px; }
+  body[data-search="recent"] .results { display: none; }
+  body[data-search="results"] .recent { display: none; }
+  .recent { flex-direction: column; gap: 12px; }
+  body[data-search="recent"] .recent { display: flex; }
+  .results { flex-direction: column; gap: 12px; }
+  body[data-search="results"] .results { display: flex; }
+</style>
+</head>
+<body data-screen="notes" data-search="recent">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="i-search" viewBox="0 0 24 24">
+    <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.75"/>
+    <path d="M16.2 16.2 21 21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-back" viewBox="0 0 24 24">
+    <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24">
+    <path d="M14 3.5H7.5A1.5 1.5 0 0 0 6 5v14a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V8z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+    <path d="M14 3.5V8h4.2M8.5 12.5h7M8.5 16h4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-draft" viewBox="0 0 24 24">
+    <path d="M4 20h4l10.2-10.2a2 2 0 0 0-2.8-2.8L5.2 17.2z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+    <path d="M13 6.5 16.5 10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24">
+    <path d="M4 7.5h16v10.2a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.7z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+    <path d="M3.5 4.8h17v2.8h-17zM10 12.2h4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24">
+    <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+    <circle cx="8" cy="7" r="2.1" fill="none" stroke="currentColor" stroke-width="1.75"/>
+    <circle cx="16" cy="12" r="2.1" fill="none" stroke="currentColor" stroke-width="1.75"/>
+    <circle cx="9" cy="17" r="2.1" fill="none" stroke="currentColor" stroke-width="1.75"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24">
+    <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-more" viewBox="0 0 24 24">
+    <circle cx="6" cy="12" r="1.15" fill="currentColor"/>
+    <circle cx="12" cy="12" r="1.15" fill="currentColor"/>
+    <circle cx="18" cy="12" r="1.15" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-image" viewBox="0 0 24 24">
+    <rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/>
+    <circle cx="8.5" cy="10" r="1.3" fill="currentColor"/>
+    <path d="m20.2 15.5-4.4-3.6L7 19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-play" viewBox="0 0 24 24">
+    <path d="M9 7.2v9.6l8-4.8z" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-next" viewBox="0 0 24 24">
+    <path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+  </symbol>
+</svg>
+<div class="atmosphere" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<div class="app">
+  <header class="top">
+    <div class="bar" data-bar="tabs">
+      <div class="title glass">
+        <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
+          <path fill="#242629" d="M1.9,23 C1.9,19.4 4.8,16.6 8.7,16.6 H25 C27.6,16.6 29.8,17.4 31.3,19.8 L50,47.5 L68.9,19.7 C70.4,17.5 72.4,16.6 75,16.6 H91.1 C95,16.6 97.9,19.4 97.9,23 V71.3 L86.3,83.4 H76.4 Q74.5,83.4 74.5,81.4 V43.4 L50.7,83 Q49.8,84.5 48.9,83 L24.1,44.9 V81.4 Q24.1,83.4 22.1,83.4 H6.2 C3.7,83.4 1.9,81.5 1.9,78.8 Z"/>
+          <path fill="#454749" d="M50,47.5 L68.9,19.7 C70.4,17.5 72.4,16.6 75,16.6 H91.1 L75.3,41.5 Q74.5,42.7 74.5,43.4 L61.5,65.0 Z"/>
+        </svg>
+        <b data-for="notes">笔记</b>
+        <b data-for="drafts" hidden>草稿</b>
+        <b data-for="archive" hidden>归档</b>
+        <b data-for="settings" hidden>设置</b>
+      </div>
+      <button class="icon glass search-btn" type="button" data-go="search" aria-label="搜索">
+        <svg class="i"><use href="#i-search"/></svg>
+      </button>
+    </div>
+    <div class="bar" data-bar="search">
+      <button class="icon glass" type="button" data-go="back" aria-label="返回" style="display:grid">
+        <svg class="i"><use href="#i-back"/></svg>
+      </button>
+      <label class="field glass">
+        <svg class="i sm" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" placeholder="搜索记录" enterkeyhint="search" autocomplete="off">
+        <button class="clear" type="button" aria-label="清除关键词" hidden>
+          <svg class="i sm"><use href="#i-close"/></svg>
+        </button>
+      </label>
+    </div>
+    <div class="bar" data-bar="editor">
+      <button class="icon glass" type="button" data-go="back" aria-label="返回" style="display:grid">
+        <svg class="i"><use href="#i-back"/></svg>
+      </button>
+      <div class="title glass"><b>新的记录</b></div>
+      <button class="save solid" type="button">保存</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page" data-page="notes">
+      <div class="chips" role="tablist" aria-label="标签">
+        <button class="chip glass on" type="button">全部</button>
+        <button class="chip glass" type="button">无标签</button>
+        <button class="chip glass" type="button">#散步</button>
+        <button class="chip glass" type="button">#周末</button>
+        <button class="chip glass" type="button">#阅读</button>
+        <button class="chip glass" type="button">#窗台</button>
+      </div>
+      <article class="card glass">
+        <div class="meta">
+          <time class="grow">2026.12.05  09:14</time>
+          <button type="button" aria-label="笔记操作"><svg class="i sm"><use href="#i-more"/></svg></button>
+        </div>
+        <p class="clamp">早上沿着河边走了一段。雾还没散，水面是灰的，只有对岸的树先亮起来。想把这种还没开始的早晨留下来，不急着把它写成完整的一天。路过的人很少，面包店刚拉开门。空气里有一点黄油的味道。</p>
+        <button class="expand" type="button">全文</button>
+        <div class="tags"><span>#散步</span><span>#周末</span></div>
+      </article>
+      <article class="card glass">
+        <div class="meta">
+          <time class="grow">2026.12.04  16:40</time>
+          <span>公开</span>
+          <button type="button" aria-label="笔记操作"><svg class="i sm"><use href="#i-more"/></svg></button>
+        </div>
+        <p>把厨房窗台上的光记下来。杯子、一枝绿，和下午四点的影子。</p>
+        <div class="photos" aria-hidden="true">
+          <div class="ph cup"></div>
+          <div class="ph leaf"></div>
+          <div class="ph shade"></div>
+        </div>
+      </article>
+      <article class="card glass">
+        <div class="meta">
+          <time class="grow">2026.12.03  21:06</time>
+          <button type="button" aria-label="笔记操作"><svg class="i sm"><use href="#i-more"/></svg></button>
+        </div>
+        <p>今天只读完了两页，但那两页刚好够。</p>
+        <div class="tags"><span>#阅读</span></div>
+      </article>
+      <article class="card glass">
+        <div class="meta">
+          <time class="grow">2026.12.02  07:52</time>
+          <button type="button" aria-label="笔记操作"><svg class="i sm"><use href="#i-more"/></svg></button>
+        </div>
+        <p>出门前随手录了一小段雨声。</p>
+        <div class="audio">
+          <button class="play solid" type="button" aria-label="播放音频"><svg class="i sm"><use href="#i-play"/></svg></button>
+          <div class="track">
+            <div class="line"><span class="name">雨声.m4a</span><span>0:18 / 1:24</span></div>
+            <div class="bar" aria-hidden="true"><span></span></div>
+          </div>
+        </div>
+      </article>
+      <p class="end">已显示全部记录</p>
+    </section>
+
+    <section class="page" data-page="drafts">
+      <p class="kicker">草稿保存在这台设备</p>
+      <article class="card glass">
+        <div class="meta"><span class="grow">新建草稿</span><time>2026.12.05  10:02</time></div>
+        <p>把今天的光留下来。</p>
+      </article>
+      <article class="card glass">
+        <div class="meta"><span class="grow">修改草稿</span><time>2026.12.04  18:16</time></div>
+        <p>窗台上的杯子又挪了一点。</p>
+        <p class="count" style="margin-top:12px">2 张图片</p>
+      </article>
+    </section>
+
+    <section class="page" data-page="archive">
+      <p class="kicker">已归档的记录</p>
+      <article class="card glass">
+        <div class="meta">
+          <time class="grow">2026.11.18  20:11</time>
+          <button type="button" aria-label="笔记操作"><svg class="i sm"><use href="#i-more"/></svg></button>
+        </div>
+        <p>这条先收起来。等下次整理书架时再看。</p>
+      </article>
+      <article class="card glass">
+        <div class="meta">
+          <time class="grow">2026.11.02  08:05</time>
+          <button type="button" aria-label="笔记操作"><svg class="i sm"><use href="#i-more"/></svg></button>
+        </div>
+        <p>那天的河面比现在更亮。</p>
+        <div class="photos wide" aria-hidden="true"><div class="ph river"></div></div>
+      </article>
+    </section>
+
+    <section class="page" data-page="settings">
+      <p class="kicker">外观</p>
+      <div class="segment glass" role="radiogroup" aria-label="外观">
+        <button type="button">跟随系统</button>
+        <button class="on" type="button">浅色</button>
+        <button type="button">深色</button>
+      </div>
+      <p class="kicker">服务器</p>
+      <div class="rows glass">
+        <button class="row" type="button"><span>管理账号</span><span class="side">家里 <svg class="i sm"><use href="#i-next"/></svg></span></button>
+        <button class="row" type="button"><span>同步管理</span><span class="side">已同步 <svg class="i sm"><use href="#i-next"/></svg></span></button>
+      </div>
+      <p class="kicker">本机存储</p>
+      <div class="rows glass">
+        <div class="row"><span>普通缓存</span><span class="side">128 MB</span></div>
+        <div class="row"><span>草稿及附件</span><span class="side">46 MB</span></div>
+        <button class="row" type="button">清理普通缓存</button>
+      </div>
+      <div class="about glass">
+        <strong>Memao</strong>
+        <span>记录生活里的小事</span>
+        <span>0.6.0 · 简体中文</span>
+      </div>
+    </section>
+
+    <section class="page" data-page="search">
+      <div class="recent">
+        <p class="kicker">最近搜索</p>
+        <div class="chips">
+          <button class="chip glass" type="button" data-query="河边">河边</button>
+          <button class="chip glass" type="button" data-query="窗台">窗台</button>
+          <button class="chip glass" type="button" data-query="周末">周末</button>
+        </div>
+      </div>
+      <div class="results">
+        <p class="kicker">2 条记录</p>
+        <article class="card glass">
+          <div class="meta"><time class="grow">2026.12.04  16:40</time><span>公开</span></div>
+          <p>把厨房窗台上的光记下来。杯子、一枝绿，和下午四点的影子。</p>
+        </article>
+        <article class="card glass">
+          <div class="meta"><time class="grow">2026.12.05  10:02</time></div>
+          <p>把今天的光留下来。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="page" data-page="editor">
+      <article class="sheet glass">
+        <p class="writing">把今天的光留下来。<br><br>杯子在窗台左边，影子比上午短了一点。</p>
+        <div class="photos wide" aria-hidden="true"><div class="ph cup"></div></div>
+        <div class="tags"><span>#窗台</span></div>
+      </article>
+    </section>
+  </main>
+
+  <div class="toolbar">
+    <div class="tools glass">
+      <button type="button" aria-label="标题">#</button>
+      <button type="button" aria-label="无序列表">−</button>
+      <button type="button" aria-label="添加图片"><svg class="i"><use href="#i-image"/></svg></button>
+      <button type="button" aria-label="更多工具"><svg class="i"><use href="#i-more"/></svg></button>
+      <span class="status">草稿已保存到本机</span>
+    </div>
+  </div>
+
+  <nav class="dock" aria-label="主导航">
+    <div class="nav glass">
+      <button class="on" type="button" data-go="notes" aria-current="page">
+        <svg class="i"><use href="#i-notes"/></svg>笔记
+      </button>
+      <button type="button" data-go="drafts">
+        <svg class="i"><use href="#i-draft"/></svg>草稿
+      </button>
+      <button type="button" data-go="archive">
+        <svg class="i"><use href="#i-archive"/></svg>归档
+      </button>
+      <button type="button" data-go="settings">
+        <svg class="i"><use href="#i-settings"/></svg>设置
+      </button>
+    </div>
+    <button class="compose solid" type="button" data-go="editor" aria-label="记录">
+      <svg class="i"><use href="#i-plus"/></svg>
+    </button>
+  </nav>
+</div>
+<script>
+  const tabs = ["notes", "drafts", "archive", "settings"];
+  let tab = "notes";
+  const main = document.querySelector("main");
+  const titles = document.querySelectorAll(".title [data-for]");
+  function show(name) {
+    if (name === "back") name = tab;
+    if (tabs.includes(name)) tab = name;
+    document.body.dataset.screen = name;
+    main.scrollTop = 0;
+    titles.forEach((node) => { node.hidden = node.dataset.for !== tab; });
+    if (!tabs.includes(name)) return;
+    document.querySelectorAll(".nav button").forEach((button) => {
+      const on = button.dataset.go === name;
+      button.classList.toggle("on", on);
+      if (on) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+  }
+  document.addEventListener("click", (event) => {
+    const go = event.target.closest("[data-go]");
+    if (go) show(go.dataset.go);
+  });
+  document.querySelectorAll(".chips .chip").forEach((chip) => {
+    if (chip.dataset.query) return;
+    chip.addEventListener("click", () => {
+      chip.parentElement.querySelectorAll(".chip").forEach((item) => item.classList.remove("on"));
+      chip.classList.add("on");
+    });
+  });
+  document.querySelectorAll(".expand").forEach((button) => {
+    button.addEventListener("click", () => {
+      const text = button.previousElementSibling;
+      const open = text.classList.toggle("open");
+      button.textContent = open ? "收起" : "全文";
+    });
+  });
+  document.querySelectorAll(".segment button").forEach((button) => {
+    button.addEventListener("click", () => {
+      button.parentElement.querySelectorAll("button").forEach((item) => item.classList.remove("on"));
+      button.classList.add("on");
+    });
+  });
+  const input = document.querySelector(".field input");
+  const clear = document.querySelector(".clear");
+  function syncSearch() {
+    const has = input.value.trim().length > 0;
+    document.body.dataset.search = has ? "results" : "recent";
+    clear.hidden = !has;
+  }
+  input.addEventListener("input", syncSearch);
+  clear.addEventListener("click", () => { input.value = ""; syncSearch(); input.focus(); });
+  document.querySelectorAll("[data-query]").forEach((chip) => {
+    chip.addEventListener("click", () => { input.value = chip.dataset.query; syncSearch(); });
+  });
+</script>
+</body>
+</html>

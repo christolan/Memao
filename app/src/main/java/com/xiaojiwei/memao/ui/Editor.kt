@@ -90,7 +90,7 @@ fun EditorPage(
             val scrollKey="editor:${draft.id}:${s.preview}"
             val scroll=rememberScrollState(vm.scroll(scrollKey).second)
             LaunchedEffect(scroll){snapshotFlow {scroll.value}.distinctUntilChanged().collect {vm.saveScroll(scrollKey,0,it)}}
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal=24.dp,vertical=20.dp),verticalArrangement=Arrangement.spacedBy(20.dp)) {
+            Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal=16.dp).memaoGlass(RoundedCornerShape(28.dp),content=true).verticalScroll(scroll).padding(horizontal=16.dp,vertical=18.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
                 if(s.preview) {
                     if(draft.content.isNotBlank())Markdown(draft.content)
                     else if(draft.attachments.isEmpty())Text("预览会显示在这里",color=c.secondary,style=MaterialTheme.typography.bodyMedium)
@@ -151,9 +151,9 @@ fun EditorPage(
                 }, Modifier.weight(1f), enabled = editable, icon = MmIcon.TAG)
             }
         }
-        MmRule()
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 51.dp).padding(start = 12.dp, end = 24.dp)
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
+                .memaoGlass(RoundedCornerShape(28.dp)).heightIn(min = 56.dp).padding(start = 6.dp, end = 10.dp)
                 .testTag("editorToolbar"),
             verticalAlignment = Alignment.CenterVertically,
         ) {

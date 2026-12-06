@@ -285,7 +285,7 @@ class LiveAppAcceptanceTest {
     }
 
     private fun closeSearch() {
-        compose.onNodeWithText("取消").performClick()
+        compose.onNodeWithTag("cancelSearch").performClick()
         waitAbsent("search")
     }
 

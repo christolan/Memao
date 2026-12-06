@@ -324,12 +324,7 @@ class StartupNavigationTest {
             compose.runOnIdle { vm.setTheme(theme) }
             compose.waitUntil(10_000) { vm.state.settings.theme == theme }
             val metadataColor = if (compact) Color(0xFFB3B8BE) else Color(0xFF5D6268)
-            if (compact) {
-                compose.runOnIdle { width.value = 1000.dp }
-                compose.onNodeWithTag("memo:${memo.name}").performTouchInput { longClick(Offset(centerX, 12f)) }
-                compose.waitUntil(10_000) { vm.state.editor?.memoName == memo.name }
-                compose.onNodeWithTag("editorBody").assertIsDisplayed()
-            }
+            if (compact) compose.runOnIdle { width.value = 1000.dp }
             actions.assertTouchHeightIsEqualTo(48.dp)
             for (expanded in listOf(false, true)) {
                 if (expanded) fade.assertDoesNotExist() else fade.assertExists()
@@ -436,7 +431,7 @@ class StartupNavigationTest {
         compose.onNodeWithText("删除笔记").performClick()
         compose.onNodeWithText("删除这条笔记？").assertIsDisplayed()
         assertEquals(0, gateway.deletes)
-        compose.onNodeWithText("取消").performClick()
+        compose.onNodeWithTag("cancelSearch").performClick()
         compose.onNodeWithTag("memo:${gateway.memo.name}").assertExists()
         assertEquals(0, gateway.deletes)
         compose.onNodeWithTag("memoActions:${gateway.memo.name}").performClick()

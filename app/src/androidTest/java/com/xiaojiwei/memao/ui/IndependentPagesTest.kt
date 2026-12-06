@@ -211,7 +211,7 @@ class IndependentPagesTest {
             !search.loading && search.memos.size == 16 && search.keyword == "偶数" && search.tag == "日常"
         }
         val filteredCalls = gateway.callCount()
-        compose.onNodeWithText("取消").performClick()
+        compose.onNodeWithTag("cancelSearch").performClick()
         compose.runOnIdle {
             assertEquals(filteredNames, vm.notes.state.memos.map { it.name })
             assertEquals(filteredPosition, position(vm.notes.listState))
@@ -239,7 +239,7 @@ class IndependentPagesTest {
         compose.onNodeWithTag("openSearch").performClick()
         submitKeyword("偶数")
         compose.waitUntil(10_000) { response.started.isCompleted }
-        compose.onNodeWithText("取消").performClick()
+        compose.onNodeWithTag("cancelSearch").performClick()
         awaitNotes(vm, 32)
 
         compose.onNodeWithTag("openSearch").performClick()
@@ -307,7 +307,6 @@ class IndependentPagesTest {
         scrollTo(10)
         compose.onNodeWithTag("clearTagFilter").assertIsDisplayed()
 
-        compose.onNodeWithTag("drawerToggle").performClick()
         compose.onNodeWithTag("newMemo").performClick()
         val content = "第一账号 一条未加标签的新笔记"
         compose.onNodeWithTag("editorBody").performTextReplacement(content)
@@ -389,7 +388,6 @@ class IndependentPagesTest {
     }
 
     private fun navigate(vm: MemaoViewModel, page: UiPage) {
-        if (width.value < 600.dp) compose.onNodeWithTag("drawerToggle").performClick()
         val tag = when (page) { UiPage.NOTES -> "navNotes"; UiPage.DRAFTS -> "navDrafts"; UiPage.ARCHIVE -> "navArchive"; else -> error("Not a list page") }
         compose.onNodeWithTag(tag).performScrollTo().performClick()
         compose.waitUntil(10_000) { vm.state.page == page }

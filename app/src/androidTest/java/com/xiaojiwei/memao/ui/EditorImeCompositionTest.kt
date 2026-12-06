@@ -64,7 +64,6 @@ class EditorImeCompositionTest {
 
     @Test fun sameFramePinyinRollbackKeepsCompositionAndCanCommitCandidate() {
         val account = start()
-        compose.onNodeWithTag("drawerToggle").performClick()
         compose.onNodeWithTag("newMemo").performClick()
         compose.waitUntil(10_000) { connection != null }
         val editor = compose.onNodeWithTag("editorBody").assertIsFocused()

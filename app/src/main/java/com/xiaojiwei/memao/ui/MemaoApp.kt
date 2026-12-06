@@ -7,35 +7,25 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.paneTitle
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -63,7 +53,6 @@ fun MemaoApp(vm:MemaoViewModel,onConnect:(String,String)->Unit) {
         }
     }
     MemaoTheme(dark) {
-        val c=LocalMemaoColors.current
         val owner=LocalLifecycleOwner.current
         DisposableEffect(owner,vm) {
             owner.lifecycle.addObserver(vm.audio)
@@ -73,155 +62,112 @@ fun MemaoApp(vm:MemaoViewModel,onConnect:(String,String)->Unit) {
         }
         val keyboard=LocalSoftwareKeyboardController.current
         val imeVisible=WindowInsets.isImeVisible
-        BoxWithConstraints(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
-            val scale=LocalDensity.current.fontScale.coerceAtLeast(1f)
-            val navigationVisible=s.accountId!=null&&s.page!=UiPage.LOGIN&&s.page!=UiPage.SEARCH
-            val permanentDrawer=navigationVisible&&maxWidth>=600.dp
-            val drawerWidth=240.dp
-            // Keep navigation available on medium windows without squeezing two content panes.
-            val contentWidth=maxWidth-if(permanentDrawer)drawerWidth else 0.dp
-            val wide=contentWidth/3>=240.dp*scale
-            val modalAvailable=navigationVisible&&!permanentDrawer
-            val modalWidth=minOf(280.dp,(maxWidth-48.dp).coerceAtLeast(0.dp))
-            // A mode/account change replaces only transient drawer state, never the content tree.
-            // A wide window therefore cannot retain an opening animation or a modal scrim.
-            val drawerState=key(modalAvailable,s.accountId) {rememberDrawerState(DrawerValue.Closed)}
-            val currentDrawerState by rememberUpdatedState(drawerState)
-            val scope=rememberCoroutineScope()
-            val modalWidthPx=with(LocalDensity.current){modalWidth.toPx()}
-            val drawerVisible=modalAvailable&&(drawerState.isOpen||drawerState.targetValue==DrawerValue.Open||
-                (!drawerState.currentOffset.isNaN()&&drawerState.currentOffset> -modalWidthPx+.5f))
-            LaunchedEffect(drawerVisible) {if(drawerVisible)keyboard?.hide()}
-            var navigating by remember {mutableStateOf(false)}
-            val closeDrawer:()->Unit={scope.launch {drawerState.close()}}
-            val openDrawer:(()->Unit)?=if(modalAvailable)({keyboard?.hide();scope.launch {drawerState.open()}})else null
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             val showDetail=s.editor!=null||s.paneOpen
-            val navigateAfterClose:(()->Unit)->Unit={action->
-                if(permanentDrawer)action()
-                else if(!navigating) {
-                    navigating=true
-                    val accountId=s.accountId
-                    scope.launch {
-                        try {
-                            drawerState.close()
-                            // Ignore delayed clicks after account changes or a layout-mode switch.
-                            if(vm.state.accountId==accountId&&currentDrawerState===drawerState)action()
-                        } finally {navigating=false}
-                    }
-                }
-            }
-            BackHandler(!drawerVisible&&(s.editor!=null||s.paneOpen||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||(s.page==UiPage.LOGIN&&s.accountId!=null))) {
+            val gallery=s.gallery
+            val showDock=s.accountId!=null&&!showDetail&&gallery==null&&s.page in setOf(UiPage.NOTES,UiPage.DRAFTS,UiPage.ARCHIVE,UiPage.SETTINGS)
+            BackHandler(s.editor!=null||s.paneOpen||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||(s.page==UiPage.LOGIN&&s.accountId!=null)) {
                 if(imeVisible)keyboard?.hide() else vm.back()
             }
-            // The sheet handles open/predictive back; intercept back during the opening animation too.
-            BackHandler(drawerVisible&&!drawerState.isOpen) {closeDrawer()}
             val audio by vm.audio.state.collectAsStateWithLifecycle()
-            val gallery=s.gallery
             val showGallery:(List<MediaDisplay>,Int)->Unit=vm::showGallery
-            ModalNavigationDrawer(
-                modifier=Modifier.fillMaxSize().clipToBounds().testTag("navigationShell"),
-                drawerState=drawerState,
-                gesturesEnabled=modalAvailable&&gallery==null&&!navigating,
-                scrimColor=if(modalAvailable)Color.Black.copy(alpha=.32f)else Color.Transparent,
-                drawerContent={
-                    // Keep the sheet composed while closed and throughout closing animations.
-                    Box(Modifier.testTag(if(modalAvailable)"navigationDrawer" else "inactiveNavigationDrawer")) {
-                        ModalDrawerSheet(
-                            drawerState=drawerState,
-                            modifier=Modifier.width(modalWidth).then(if(!drawerVisible)Modifier.clearAndSetSemantics {}else Modifier),
-                            drawerShape=RectangleShape,
-                            drawerContainerColor=c.background,
-                            drawerContentColor=c.ink,
-                            drawerTonalElevation=0.dp,
-                            windowInsets=WindowInsets(0,0,0,0),
-                        ) {
-                            NavigationDrawer(s,vm,onNavigate=navigateAfterClose,onClose=closeDrawer)
-                        }
-                    }
-                },
-            ) {
-                Row(Modifier.fillMaxSize().then(if(drawerVisible)Modifier.clearAndSetSemantics {}else Modifier)) {
-                    if(permanentDrawer)NavigationDrawer(s,vm,Modifier.width(drawerWidth).testTag("navigationDrawer"),onNavigate=navigateAfterClose)
-                    // This content stays at the same composition site across all window sizes.
-                    CompositionLocalProvider(LocalOpenNavigationDrawer provides openDrawer) {
-                        Column(Modifier.weight(1f).fillMaxHeight()) {
-                            if(s.page==UiPage.LOGIN) {
-                                LoginPage(s,onConnect,if(s.accountId!=null)({vm.back()})else null,Modifier.weight(1f))
-                            } else if(s.page==UiPage.ACCOUNTS&&s.editor==null) {
-                                AccountsPage(vm,Modifier.weight(1f))
-                            } else if(s.page==UiPage.SETTINGS&&s.editor==null) {
-                                SettingsPage(vm,Modifier.weight(1f))
-                            } else if(s.page==UiPage.SYNC&&s.editor==null) {
-                                SyncPage(vm,Modifier.weight(1f))
-                            } else {
-                                AdaptivePanes(
-                                    wide=wide,showDetail=showDetail,
-                                    modifier=Modifier.weight(1f).fillMaxWidth(),
-                                    feed={
-                                        CompositionLocalProvider(LocalOpenNavigationDrawer provides if(showDetail)null else openDrawer) {
-                                            when(s.page) {
-                                                UiPage.DRAFTS->DraftsPage(vm,vm.drafts,wide&&showDetail)
-                                                UiPage.ARCHIVE->ArchivePage(vm,vm.archive,audio,showGallery,wide&&showDetail)
-                                                UiPage.SEARCH->SearchPage(vm,vm.search,audio,showGallery,wide&&showDetail)
-                                                else->NotesPage(vm,vm.notes,audio,showGallery,wide&&showDetail)
-                                            }
-                                        }
-                                    },
-                                    detail={
-                                        CompositionLocalProvider(LocalOpenNavigationDrawer provides if(showDetail)openDrawer else null) {
-                                            DetailPane(vm,audio,showGallery,!wide)
-                                        }
-                                    },
-                                )
-                            }
+            Box(Modifier.fillMaxSize().testTag("navigationShell")) {
+                Atmosphere()
+                CompositionLocalProvider(LocalBottomChrome provides if(showDock)104.dp else 0.dp) {
+                    Column(Modifier.fillMaxSize()) {
+                        if(s.page==UiPage.LOGIN) {
+                            LoginPage(s,onConnect,if(s.accountId!=null)({vm.back()})else null,Modifier.weight(1f))
+                        } else if(s.page==UiPage.ACCOUNTS&&s.editor==null) {
+                            AccountsPage(vm,Modifier.weight(1f))
+                        } else if(s.page==UiPage.SETTINGS&&s.editor==null) {
+                            SettingsPage(vm,Modifier.weight(1f))
+                        } else if(s.page==UiPage.SYNC&&s.editor==null) {
+                            SyncPage(vm,Modifier.weight(1f))
+                        } else {
+                            AdaptivePanes(
+                                showDetail=showDetail,
+                                modifier=Modifier.weight(1f).fillMaxWidth(),
+                                feed={
+                                    when(s.page) {
+                                        UiPage.DRAFTS->DraftsPage(vm,vm.drafts,false)
+                                        UiPage.ARCHIVE->ArchivePage(vm,vm.archive,audio,showGallery,false)
+                                        UiPage.SEARCH->SearchPage(vm,vm.search,audio,showGallery,false)
+                                        else->NotesPage(vm,vm.notes,audio,showGallery,false)
+                                    }
+                                },
+                                detail={DetailPane(vm,audio,showGallery,true)},
+                            )
                         }
                     }
                 }
-            }
-            s.message?.let {message ->
-                if (s.page != UiPage.NOTES || (showDetail && !wide)) {
-                    MessageNotice(message, vm::dismissMessage, Modifier.align(Alignment.BottomCenter))
+                if(showDock) PhoneDock(s,vm,Modifier.align(Alignment.BottomCenter).padding(start=16.dp,end=16.dp,bottom=10.dp))
+                s.message?.let {message ->
+                    if (s.page != UiPage.NOTES || showDetail) {
+                        MessageNotice(message, vm::dismissMessage, Modifier.align(Alignment.BottomCenter).padding(bottom = if(showDock) 96.dp else 12.dp))
+                    }
+                    LaunchedEffect(message){kotlinx.coroutines.delay(4500);vm.dismissMessage()}
                 }
-                LaunchedEffect(message){kotlinx.coroutines.delay(4500);vm.dismissMessage()}
-            }
-            if(gallery!=null) {
-                val current=gallery!!
-                val items=current.first.map {it.copy(file=s.files[it.key]?:it.file,loading=it.key in s.loadingFiles)}
-                ImageGallery(items,current.second,{vm.loadMedia(it)},vm::closeGallery)
+                if(gallery!=null) {
+                    val current=gallery
+                    val items=current.first.map {it.copy(file=s.files[it.key]?:it.file,loading=it.key in s.loadingFiles)}
+                    ImageGallery(items,current.second,{vm.loadMedia(it)},vm::closeGallery)
+                }
             }
         }
     }
 }
 
-/** Stable layout nodes keep text-input focus/selection alive; adapting only changes measurement. */
 @Composable
-private fun AdaptivePanes(wide:Boolean,showDetail:Boolean,modifier:Modifier=Modifier,feed:@Composable ()->Unit,detail:@Composable ()->Unit) {
-    val c=LocalMemaoColors.current
+private fun AdaptivePanes(showDetail:Boolean,modifier:Modifier=Modifier,feed:@Composable ()->Unit,detail:@Composable ()->Unit) {
     Layout(
         content={
             Box(Modifier.fillMaxSize()){feed()}
-            Box(Modifier.background(c.divider))
             Box(Modifier.fillMaxSize()){detail()}
         },
         modifier=modifier,
     ) {children,constraints->
         val width=constraints.maxWidth
         val height=constraints.maxHeight
-        if(wide&&showDetail) {
-            val divider=1.dp.roundToPx()
-            val listWidth=(width-divider)/3
-            val left=children[0].measure(Constraints.fixed(listWidth,height))
-            val line=children[1].measure(Constraints.fixed(divider,height))
-            val right=children[2].measure(Constraints.fixed(width-listWidth-divider,height))
-            layout(width,height) {
-                left.placeRelative(0,0)
-                line.placeRelative(listWidth,0)
-                right.placeRelative(listWidth+divider,0)
+        val active=children[if(showDetail)1 else 0].measure(Constraints.fixed(width,height))
+        layout(width,height) {active.placeRelative(0,0)}
+    }
+}
+
+@Composable
+private fun PhoneDock(s:MemaoUiState,vm:MemaoViewModel,modifier:Modifier=Modifier) {
+    val colors=LocalMemaoColors.current
+    val enabled=s.accountId!=null&&!s.sending&&!s.importing
+    Row(modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.weight(1f).heightIn(min=64.dp).memaoGlass(RoundedCornerShape(32.dp)).padding(6.dp)) {
+            listOf(UiPage.NOTES,UiPage.DRAFTS,UiPage.ARCHIVE,UiPage.SETTINGS).forEach {page->
+                val selected=if(page==UiPage.SETTINGS) s.page==UiPage.SETTINGS||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC else s.page==page
+                DockDestination(page,selected) {vm.navigate(page)}
             }
-        } else {
-            val active=children[if(showDetail)2 else 0].measure(Constraints.fixed(width,height))
-            layout(width,height) {active.placeRelative(0,0)}
         }
+        Box(
+            Modifier.size(64.dp).clip(CircleShape).background(colors.strong).alpha(if(enabled)1f else .4f)
+                .clickable(enabled=enabled,role=Role.Button,onClick=vm::newDraft)
+                .testTag("newMemo").semantics {contentDescription="记录"},
+            contentAlignment=Alignment.Center,
+        ) {
+            LineIcon(MmIcon.PLUS,tint=colors.onStrong)
+        }
+    }
+}
+
+@Composable
+private fun RowScope.DockDestination(page:UiPage,selected:Boolean,onClick:()->Unit) {
+    val colors=LocalMemaoColors.current
+    val icon=when(page){UiPage.DRAFTS->MmIcon.DRAFT;UiPage.ARCHIVE->MmIcon.ARCHIVE;UiPage.SETTINGS->MmIcon.SETTINGS;else->MmIcon.NOTES}
+    val tag=when(page){UiPage.NOTES->"navNotes";UiPage.DRAFTS->"navDrafts";UiPage.ARCHIVE->"navArchive";else->"navSettings"}
+    Column(
+        Modifier.weight(1f).heightIn(min=52.dp).clip(RoundedCornerShape(26.dp))
+            .then(if(selected)Modifier.background(colors.background.copy(alpha=.82f)) else Modifier)
+            .clickable(role=Role.Tab,onClick=onClick).semantics {this.selected=selected}.testTag(tag),
+        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center,
+    ) {
+        LineIcon(icon,Modifier.size(22.dp),tint=if(selected)colors.ink else colors.secondary)
+        Text(page.title,color=if(selected)colors.ink else colors.secondary,fontSize=10.sp,maxLines=1)
     }
 }
 
@@ -229,90 +175,6 @@ private tailrec fun activityOf(context:Context):Activity?=when(context) {
     is Activity->context
     is ContextWrapper->activityOf(context.baseContext)
     else->null
-}
-
-@Composable
-private fun NavigationDrawer(
-    s:MemaoUiState,
-    vm:MemaoViewModel,
-    modifier:Modifier=Modifier,
-    onNavigate:(()->Unit)->Unit,
-    onClose:(()->Unit)?=null,
-) {
-    val c=LocalMemaoColors.current
-    val dividerGap = 16.dp
-    Row(modifier.fillMaxHeight().background(c.background).semantics {paneTitle="导航菜单"}) {
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            Row(
-                Modifier.fillMaxWidth().testTag("drawerHeader").padding(start=16.dp,top=8.dp,end=16.dp),
-                verticalAlignment=Alignment.CenterVertically,
-            ) {
-                MemaoBrandTitle(
-                    Modifier.weight(1f).padding(start=12.dp,top=dividerGap,bottom=dividerGap),
-                    style = LocalTextStyle.current.copy(fontSize = 24.sp),
-                    iconSize = 28.dp,
-                )
-                onClose?.let {close->MmIconButton(MmIcon.CLOSE,"关闭导航菜单",modifier=Modifier.testTag("drawerClose"),onClick=close)}
-            }
-            MmRule()
-            Column(Modifier.weight(1f).fillMaxWidth().testTag("drawerNavigation")
-                .verticalScroll(rememberScrollState()).padding(start=16.dp,end=16.dp,top=dividerGap,bottom=12.dp)) {
-                listOf(UiPage.NOTES,UiPage.DRAFTS,UiPage.ARCHIVE).forEach {page->
-                    DrawerItem(page,s.page==page){onNavigate {vm.navigate(page)}}
-                }
-                if(s.page==UiPage.NOTES&&s.editor==null) {
-                    Spacer(Modifier.height(12.dp));MmRule();Spacer(Modifier.height(12.dp))
-                    Column(Modifier.fillMaxWidth().testTag("drawerTagFilters")) {
-                        Text("标签",Modifier.padding(horizontal=12.dp,vertical=8.dp),color=c.secondary,style=MaterialTheme.typography.labelSmall)
-                        DrawerTagFilter(null,s.tag==null&&!s.untagged){onNavigate {vm.setTag(null)}}
-                        DrawerTagFilter(null,s.untagged,untagged=true){onNavigate {vm.setUntagged(!s.untagged)}}
-                        val tags=(s.tags.map {it.tag}+s.memos.flatMap {it.tags}+listOfNotNull(s.tag)).distinct()
-                        tags.forEach {tag->
-                            DrawerTagFilter(tag,s.tag==tag&&!s.untagged){onNavigate {vm.setTag(if(s.tag==tag)null else tag)}}
-                        }
-                    }
-                }
-                Spacer(Modifier.height(12.dp));MmRule();Spacer(Modifier.height(12.dp))
-                DrawerItem(UiPage.SETTINGS,s.page==UiPage.SETTINGS||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC){onNavigate {vm.navigate(UiPage.SETTINGS)}}
-            }
-            Column(Modifier.fillMaxWidth().testTag("drawerFooter")) {
-                MmRule()
-                MmButton(
-                    "记录", {onNavigate {vm.newDraft()}},
-                    Modifier.padding(start=16.dp,end=16.dp,top=dividerGap,bottom=12.dp).fillMaxWidth().testTag("newMemo"),
-                    primary=true,
-                    enabled=s.accountId!=null&&!s.sending&&!s.importing,
-                    icon=MmIcon.PLUS,
-                )
-            }
-        }
-        Box(Modifier.width(1.dp).fillMaxHeight().background(c.divider))
-    }
-}
-
-@Composable
-private fun DrawerTagFilter(tag:String?,selected:Boolean,untagged:Boolean=false,onClick:()->Unit) {
-    val c=LocalMemaoColors.current
-    Row(Modifier.fillMaxWidth().heightIn(min=48.dp).testTag(if(untagged)"filter:untagged" else if(tag==null)"tag:all" else "tag:$tag")
-        .clip(RoundedCornerShape(8.dp)).then(if(selected)Modifier.background(c.soft)else Modifier)
-        .clickable(role=Role.Tab,onClick=onClick).semantics {this.selected=selected}
-        .padding(horizontal=12.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
-        Text(if(untagged)"无标签" else if(tag==null)"全部" else "#$tag",Modifier.weight(1f),color=if(selected)c.ink else c.secondary,style=MaterialTheme.typography.bodyMedium)
-    }
-}
-
-@Composable
-private fun DrawerItem(page:UiPage,selected:Boolean,onClick:()->Unit) {
-    val c=LocalMemaoColors.current
-    val icon=when(page){UiPage.DRAFTS->MmIcon.DRAFT;UiPage.ARCHIVE->MmIcon.ARCHIVE;UiPage.SETTINGS->MmIcon.SETTINGS;else->MmIcon.NOTES}
-    val tag=when(page){UiPage.NOTES->"navNotes";UiPage.DRAFTS->"navDrafts";UiPage.ARCHIVE->"navArchive";else->"navSettings"}
-    Row(Modifier.fillMaxWidth().heightIn(min=56.dp).testTag(tag).clip(RoundedCornerShape(8.dp))
-        .then(if(selected)Modifier.background(c.soft)else Modifier)
-        .clickable(role=Role.Tab,onClick=onClick).semantics {this.selected=selected}.padding(horizontal=12.dp,vertical=14.dp),verticalAlignment=Alignment.CenterVertically) {
-        LineIcon(icon,Modifier.size(MmIconSize.Navigation),tint=if(selected)c.ink else c.secondary)
-        Spacer(Modifier.width(16.dp))
-        Text(page.title,color=if(selected)c.ink else c.secondary,style=MaterialTheme.typography.bodyMedium)
-    }
 }
 
 @Composable

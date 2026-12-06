@@ -1,8 +1,9 @@
 package com.xiaojiwei.memao.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
@@ -44,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.media.AudioState
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 
@@ -84,38 +89,45 @@ fun SearchPage(
 
     Column(Modifier.fillMaxSize().imePadding().testTag("searchPage")) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp, end = 8.dp, bottom = 8.dp),
+            Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, end = 16.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            MmField(
-                value = page.input,
-                onValueChange = vm::searchInputChanged,
-                label = "",
-                modifier = Modifier.weight(1f),
-                placeholder = "搜索笔记",
-                inputTag = "search",
-                inputModifier = Modifier.focusRequester(focusRequester).semantics { contentDescription = "搜索关键词" },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { submit(page.input) }),
-                leading = {
-                    MmIconButton(MmIcon.SEARCH, "执行搜索", enabled = page.input.isNotBlank()) { submit(page.input) }
-                },
-                trailing = {
-                    if (page.input.isNotEmpty()) {
-                        MmIconButton(MmIcon.CLOSE, "清除关键词") {
-                            vm.searchInputChanged("")
-                            focusRequester.requestFocus()
-                            keyboard?.show()
-                        }
-                    }
-                },
-            )
-            MmButton("取消", {
+            MmGlassIcon(MmIcon.BACK, "取消", Modifier.testTag("cancelSearch")) {
                 keyboard?.hide()
                 focusManager.clearFocus()
                 vm.closeSearch()
-            }, Modifier.testTag("cancelSearch"))
+            }
+            Row(
+                Modifier.weight(1f).height(52.dp).memaoGlass(RoundedCornerShape(26.dp)).padding(start = 8.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MmIconButton(MmIcon.SEARCH, "执行搜索", enabled = page.input.isNotBlank()) { submit(page.input) }
+                BasicTextField(
+                    value = page.input,
+                    onValueChange = vm::searchInputChanged,
+                    modifier = Modifier.weight(1f).focusRequester(focusRequester).testTag("search")
+                        .semantics { contentDescription = "搜索关键词" },
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.ink),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { submit(page.input) }),
+                    cursorBrush = SolidColor(colors.ink),
+                    decorationBox = { inner ->
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            if (page.input.isEmpty()) Text("搜索笔记", color = colors.secondary, fontSize = 16.sp)
+                            inner()
+                        }
+                    },
+                )
+                if (page.input.isNotEmpty()) {
+                    MmIconButton(MmIcon.CLOSE, "清除关键词") {
+                        vm.searchInputChanged("")
+                        focusRequester.requestFocus()
+                        keyboard?.show()
+                    }
+                }
+            }
         }
         Row(
             Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 20.dp),
@@ -147,26 +159,23 @@ fun SearchPage(
 @Composable
 private fun RecentSearches(recent: List<String>, onSearch: (String) -> Unit) {
     val colors = LocalMemaoColors.current
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
-        item {
-            Text("最近搜索", Modifier.padding(bottom = 8.dp), color = colors.secondary, style = MaterialTheme.typography.labelMedium)
-        }
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text("最近搜索", color = colors.secondary, fontSize = 13.sp)
+        Spacer(Modifier.height(12.dp))
         if (recent.isEmpty()) {
-            item {
-                Text("暂无搜索记录", Modifier.padding(vertical = 8.dp), color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+            Text("暂无搜索记录", color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+        } else {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                recent.forEach { keyword ->
+                    Box(
+                        Modifier.heightIn(min = 36.dp).memaoGlass(RoundedCornerShape(18.dp))
+                            .clickable(role = Role.Button) { onSearch(keyword) }.padding(horizontal = 14.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(keyword, color = colors.ink, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
             }
-        }
-        items(recent, key = { it }) { keyword ->
-            Row(
-                Modifier.fillMaxWidth().clickable(role = Role.Button) { onSearch(keyword) }
-                    .heightIn(min = 48.dp).padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                LineIcon(MmIcon.SEARCH, tint = colors.secondary)
-                Text(keyword, color = colors.ink, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-            MmRule()
         }
     }
 }
@@ -186,7 +195,7 @@ private fun SearchResults(
     val offline = state.offline || shared.offline
     val error = state.error ?: shared.error
     val refreshState = rememberPullToRefreshState()
-    Box(Modifier.fillMaxSize().background(colors.soft).clipToBounds().pullToRefresh(
+    Box(Modifier.fillMaxSize().clipToBounds().pullToRefresh(
         state = refreshState,
         isRefreshing = state.refreshing,
         enabled = !state.loading,
