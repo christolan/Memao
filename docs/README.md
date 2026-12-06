@@ -10,7 +10,7 @@
 
 ## 版本与验收状态
 
-- 当前构建配置为 `0.7.0`（versionCode 43）。手机界面改为浮岛毛玻璃：底部导航承载笔记、草稿、归档和设置，「记录」单独成按钮，标签筛选在笔记页。本版不做平板和折叠屏双栏。沿用[应用内更新](development-and-acceptance.md#应用内更新)与[按版本发布](development-and-acceptance.md#侧载发布条件)。
+- 当前构建配置为 `0.7.2`（versionCode 45）。本版恢复 0.7.0 的界面和功能，可从 0.7.1 覆盖升级。沿用[应用内更新](development-and-acceptance.md#应用内更新)与[按版本发布](development-and-acceptance.md#侧载发布条件)。
 - `0.1.32` 修复了[新建笔记时拼音组字中断](development-issues.md#i52-新建笔记时只操作软键盘也会中断输入)。
 - 用户反馈 `0.1.16` 可在 Find N6／Android 16／ColorOS 上启动。[`0.1.17` 的登录输入框居中修正](development-issues.md#i31-登录输入框光标偏上) 已通过 Android 16 模拟器验证，目标设备上的居中效果仍待确认。启动问题的修复记录见 [I30](development-issues.md#i30-官方优化包启动即退出)。
 - 各版本的安装、模拟器、隔离服务端和实机证据见 [开发准备与验收](development-and-acceptance.md)。历史交付记录中的 APK 名称与构建路径用于追溯当时的产物。
