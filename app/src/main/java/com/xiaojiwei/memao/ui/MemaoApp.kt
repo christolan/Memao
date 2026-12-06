@@ -73,7 +73,7 @@ fun MemaoApp(vm:MemaoViewModel,onConnect:(String,String)->Unit) {
             val showGallery:(List<MediaDisplay>,Int)->Unit=vm::showGallery
             Box(Modifier.fillMaxSize().testTag("navigationShell")) {
                 Atmosphere()
-                CompositionLocalProvider(LocalBottomChrome provides if(showDock)104.dp else 0.dp) {
+                CompositionLocalProvider(LocalBottomChrome provides if(showDock) BottomChromeClearance else 0.dp) {
                     Column(Modifier.fillMaxSize()) {
                         if(s.page==UiPage.LOGIN) {
                             LoginPage(s,onConnect,if(s.accountId!=null)({vm.back()})else null,Modifier.weight(1f))
@@ -103,7 +103,7 @@ fun MemaoApp(vm:MemaoViewModel,onConnect:(String,String)->Unit) {
                 if(showDock) PhoneDock(s,vm,Modifier.align(Alignment.BottomCenter).padding(start=16.dp,end=16.dp,bottom=10.dp))
                 s.message?.let {message ->
                     if (s.page != UiPage.NOTES || showDetail) {
-                        MessageNotice(message, vm::dismissMessage, Modifier.align(Alignment.BottomCenter).padding(bottom = if(showDock) 96.dp else 12.dp))
+                        MessageNotice(message, vm::dismissMessage, Modifier.align(Alignment.BottomCenter).padding(bottom = if(showDock) BottomChromeClearance else 12.dp))
                     }
                     LaunchedEffect(message){kotlinx.coroutines.delay(4500);vm.dismissMessage()}
                 }

@@ -3,6 +3,11 @@ package com.xiaojiwei.memao.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -88,14 +93,13 @@ fun DraftsPage(vm:MemaoViewModel,page:DraftsViewModel,compact:Boolean) {
         TrackPageScroll(page)
         Column(Modifier.fillMaxSize().testTag("feedPage")) {
             MmTopBar("草稿")
-            val bottom=LocalBottomChrome.current
             if(!page.state.cacheReady)Box(Modifier.weight(1f).fillMaxWidth())
-            else LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("feedList"),state=page.listState,
-                contentPadding=PaddingValues(start=16.dp,top=12.dp,end=16.dp,bottom=16.dp+bottom),
+            else LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(bottom=LocalBottomChrome.current).testTag("feedList"),state=page.listState,
+                contentPadding=PaddingValues(start=16.dp,top=12.dp,end=16.dp,bottom=16.dp),
                 verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 item(key="header") {
                     Column {
-                        Text("草稿保存在这台设备",color=c.secondary,style=MaterialTheme.typography.labelSmall)
+                        Text("草稿保存在这台设备",color=c.onField,style=MaterialTheme.typography.labelSmall)
                         Spacer(Modifier.height(16.dp));MmRule()
                     }
                 }
@@ -135,8 +139,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
             }) {
                 if(notes)MmGlassIcon(MmIcon.SEARCH,"搜索",Modifier.testTag("openSearch"),onClick=vm::openSearch)
             }
-            val listPadding=PaddingValues(start=12.dp,top=12.dp,end=12.dp,bottom=16.dp+LocalBottomChrome.current)
-            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().pullToRefresh(
+            Box(Modifier.weight(1f).fillMaxWidth().padding(bottom=LocalBottomChrome.current).clipToBounds().pullToRefresh(
                 state=refreshState,isRefreshing=s.refreshing,enabled=!s.loading,onRefresh=page::pullRefresh,
             )) {
                 if(!s.cacheReady)Column(
@@ -147,11 +150,11 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                 }
                 else LazyColumn(Modifier.fillMaxSize().testTag("feedList").semantics {
                     if(!s.loading)customActions=listOf(CustomAccessibilityAction(if(notes)"刷新笔记" else "刷新归档") {page.pullRefresh();true})
-                },state=page.listState,contentPadding=listPadding,
+                },state=page.listState,contentPadding=MemoListContentPadding,
                     verticalArrangement = Arrangement.spacedBy(MemoCardSpacing)) {
                     if(!notes)item(key="header") {
                         Column {
-                            Text("已归档的记录",color=c.secondary,style=MaterialTheme.typography.labelSmall)
+                            Text("已归档的记录",color=c.onField,style=MaterialTheme.typography.labelSmall)
                             Spacer(Modifier.height(16.dp))
                             MmRule()
                         }
@@ -179,7 +182,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                             onToggle={if(page.expandedMemos[memo.name]==true)page.expandedMemos.remove(memo.name)else page.expandedMemos[memo.name]=true})
                     }
                     if(s.hasMore)item {Box(Modifier.fillMaxWidth().padding(top=12.dp),contentAlignment=Alignment.Center){MmButton(if(s.loading&&!s.refreshing)"正在加载…" else "加载更多",page::loadMore,enabled=!s.loading)}}
-                    else if(s.memos.isNotEmpty())item {Text(if(shared.offline)"以上为已缓存内容" else "已显示全部记录",Modifier.fillMaxWidth().padding(vertical=28.dp),color=c.secondary,style=MaterialTheme.typography.labelSmall)}
+                    else if(s.memos.isNotEmpty())item {Text(if(shared.offline)"以上为已缓存内容" else "已显示全部记录",Modifier.fillMaxWidth().padding(vertical=28.dp),color=c.onField,style=MaterialTheme.typography.labelSmall)}
                 }
                 PullToRefreshDefaults.Indicator(
                     state=refreshState,isRefreshing=s.refreshing,
@@ -187,7 +190,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                     containerColor=c.background,color=c.ink,
                 )
                 if (notes) shared.message?.let { message ->
-                    MessageNotice(message, vm::dismissMessage, Modifier.align(Alignment.BottomCenter).padding(bottom=LocalBottomChrome.current))
+                    MessageNotice(message, vm::dismissMessage, Modifier.align(Alignment.BottomCenter))
                 }
             }
         }
@@ -293,15 +296,36 @@ private fun DraftRow(draft:Draft,selected:Boolean,onClick:()->Unit) {
 
 @Composable
 private fun NoteTagStrip(s:MemoListState,vm:MemaoViewModel) {
+    val colors=LocalMemaoColors.current
     val tags=(s.tags.map {it.tag}+s.memos.flatMap {it.tags}+listOfNotNull(s.tag)).distinct()
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start=16.dp,end=16.dp,top=10.dp),
-        horizontalArrangement=Arrangement.spacedBy(8.dp),
-    ) {
-        NoteFilterChip("全部",s.tag==null&&!s.untagged,"tag:all") {vm.setTag(null)}
-        NoteFilterChip("无标签",s.untagged,"filter:untagged") {vm.setUntagged(!s.untagged)}
-        tags.forEach {tag->
-            NoteFilterChip("#$tag",s.tag==tag&&!s.untagged,"tag:$tag") {vm.setTag(if(s.tag==tag&&!s.untagged)null else tag)}
+    val scroll=rememberScrollState()
+    Box(Modifier.fillMaxWidth().padding(top=10.dp).drawWithContent {
+        drawContent()
+        val edge=28.dp.toPx()
+        if(scroll.canScrollBackward) {
+            drawRect(
+                brush=Brush.horizontalGradient(listOf(colors.field, Color.Transparent), startX=0f, endX=edge),
+                size=Size(edge, size.height),
+            )
+        }
+        if(scroll.canScrollForward) {
+            val start=size.width-edge
+            drawRect(
+                brush=Brush.horizontalGradient(listOf(Color.Transparent, colors.field), startX=start, endX=size.width),
+                topLeft=Offset(start, 0f),
+                size=Size(edge, size.height),
+            )
+        }
+    }) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal=16.dp).horizontalScroll(scroll).padding(end=12.dp),
+            horizontalArrangement=Arrangement.spacedBy(8.dp),
+        ) {
+            NoteFilterChip("全部",s.tag==null&&!s.untagged,"tag:all") {vm.setTag(null)}
+            NoteFilterChip("无标签",s.untagged,"filter:untagged") {vm.setUntagged(!s.untagged)}
+            tags.forEach {tag->
+                NoteFilterChip("#$tag",s.tag==tag&&!s.untagged,"tag:$tag") {vm.setTag(if(s.tag==tag&&!s.untagged)null else tag)}
+            }
         }
     }
 }
@@ -324,8 +348,8 @@ private fun NoteFilterChip(label:String,selected:Boolean,tag:String,onClick:()->
 internal fun EmptyFeed(title:String,message:String,icon:MmIcon=MmIcon.NOTES,action:(@Composable ()->Unit)?=null) {
     val c=LocalMemaoColors.current
     Column(Modifier.fillMaxWidth().padding(vertical=64.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-        LineIcon(icon,Modifier.size(MmIconSize.Empty),tint=c.secondary);Spacer(Modifier.height(20.dp))
-        Text(title,color=c.ink,style=MaterialTheme.typography.titleMedium);Spacer(Modifier.height(10.dp));Text(message,color=c.secondary,style=MaterialTheme.typography.bodySmall)
+        LineIcon(icon,Modifier.size(MmIconSize.Empty),tint=c.onField);Spacer(Modifier.height(20.dp))
+        Text(title,color=c.ink,style=MaterialTheme.typography.titleMedium);Spacer(Modifier.height(10.dp));Text(message,color=c.onField,style=MaterialTheme.typography.bodySmall)
         action?.let {Spacer(Modifier.height(16.dp));it()}
     }
 }
