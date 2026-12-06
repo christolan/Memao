@@ -128,16 +128,20 @@ class AdaptiveDrawerTest {
         compose.onNodeWithTag("navSettings").assertIsSelected()
         compose.onNodeWithTag("navNotes").performClick()
         compose.waitUntil(10_000) { vm.state.page == UiPage.NOTES }
-        compose.onNodeWithTag("tag:$longTag").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithTag("openTagFilter").performClick()
+        compose.onNodeWithTag("tagFilterOptions").performScrollToNode(hasTestTag("tag:$longTag"))
+        compose.onNodeWithTag("tag:$longTag").assertTextEquals("#$longTag", "1").performClick()
         compose.waitUntil(10_000) { vm.state.tag == longTag }
-        compose.onNodeWithTag("tag:$longTag").assertIsSelected()
         compose.onNodeWithTag("pageTitle").assertTextEquals("笔记")
-        compose.onNodeWithTag("clearTagFilter").assertTextEquals("#$longTag").assertHasClickAction()
+        compose.onNodeWithTag("openTagFilter").assertTextEquals("#$longTag").assertHasClickAction()
+        compose.onNodeWithTag("clearTagFilter").assertHasClickAction()
         val tagLayout = mutableListOf<TextLayoutResult>()
-        compose.onNode(hasText("#$longTag") and hasAnyAncestor(hasTestTag("tag:$longTag")), useUnmergedTree = true)
+        compose.onNode(hasText("#$longTag") and hasAnyAncestor(hasTestTag("openTagFilter")), useUnmergedTree = true)
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(tagLayout) }
         assertEquals(1, tagLayout.single().lineCount)
-        assertTrue(!tagLayout.single().hasVisualOverflow)
+        val searchBounds = compose.onNodeWithTag("openSearch").fetchSemanticsNode().boundsInRoot
+        val clearBounds = compose.onNodeWithTag("clearTagFilter").fetchSemanticsNode().boundsInRoot
+        assertTrue(clearBounds.right <= searchBounds.left)
         compose.onNodeWithTag("newMemo").performClick()
         compose.waitUntil(10_000) { vm.state.editor != null }
         compose.onNodeWithTag("newMemo").assertDoesNotExist()
@@ -156,17 +160,21 @@ class AdaptiveDrawerTest {
         compose.onNode(feedTitle).assertTextEquals("笔记")
         compose.onNodeWithTag("openSearch").assertIsDisplayed()
         compose.onNodeWithTag("search").assertDoesNotExist()
-        compose.onNodeWithTag("tag:日常").assertIsDisplayed()
+        val searchBounds = compose.onNodeWithTag("openSearch").fetchSemanticsNode().boundsInRoot
+        compose.onNodeWithTag("openTagFilter").performClick()
+        compose.onNodeWithTag("tag:日常").assertIsDisplayed().assertTextEquals("#日常", "31")
         compose.onNodeWithTag("tag:all").assertIsSelected()
         compose.onNodeWithTag("tag:日常").performScrollTo().performClick()
         compose.waitUntil(10_000) { vm.state.tag == "日常" && vm.state.memos.map { it.name }.toSet() == (matching + otherKeyword).map { it.name }.toSet() }
-        compose.onNodeWithTag("tag:日常").assertIsSelected()
+        compose.onNodeWithTag("tagFilterSheet").assertDoesNotExist()
+        assertEquals(searchBounds, compose.onNodeWithTag("openSearch").fetchSemanticsNode().boundsInRoot)
         compose.onNode(feedTitle).assertTextEquals("笔记").assertIsDisplayed().assertHasNoClickAction()
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("memo:memos/drawer0"))
         compose.onNode(hasTestTag("memoLineText") and hasAnyAncestor(hasTestTag("memo:memos/drawer0")), useUnmergedTree = true)
             .assertTextContains("记录 0", substring = true)
             .assertTextContains("#日常", substring = true)
-        compose.onNodeWithTag("clearTagFilter").assertTextEquals("#日常").assertHasClickAction()
+        compose.onNodeWithTag("openTagFilter").assertTextEquals("#日常").assertHasClickAction()
+        compose.onNodeWithTag("clearTagFilter").assertHasClickAction()
         val newMemo = compose.onNodeWithTag("newMemo").assertIsDisplayed()
         val dockBounds = newMemo.fetchSemanticsNode().boundsInRoot
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("memo:memos/drawer18"))
@@ -195,15 +203,17 @@ class AdaptiveDrawerTest {
         compose.waitForIdle()
         compose.runOnIdle { assertEquals(initialIndex, vm.scroll(key).first) }
         compose.runOnIdle { width.value = 1000.dp }
-        compose.onNodeWithTag("tag:日常").performScrollTo().assertIsSelected()
+        compose.onNodeWithTag("openTagFilter").performClick()
+        compose.onNodeWithTag("tag:日常").assertIsSelected()
         compose.onNodeWithTag("tag:all").performScrollTo().performClick()
         compose.waitUntil(10_000) { vm.state.tag == null && vm.state.memos.map { it.name }.toSet() == (matching + otherTag + otherKeyword).map { it.name }.toSet() }
         compose.onNodeWithTag("navNotes").assertIsDisplayed()
-        compose.onNodeWithTag("tag:all").assertIsSelected()
-        compose.onNodeWithTag("activeTagFilter").assertDoesNotExist()
+        compose.onNodeWithTag("openTagFilter").assertTextEquals("标签")
+        compose.onNodeWithTag("clearTagFilter").assertDoesNotExist()
         compose.onNode(feedTitle).assertTextEquals("笔记")
         compose.onNodeWithTag("search").assertDoesNotExist()
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("memo:${otherTag.name}"))
+        val otherTagIndex = compose.runOnIdle { vm.notes.state.memos.indexOfFirst { it.name == otherTag.name } }
+        compose.onNodeWithTag("feedList").performScrollToIndex(otherTagIndex)
         compose.onNode(hasTestTag("memoLineText") and hasAnyAncestor(hasTestTag("memo:${otherTag.name}")), useUnmergedTree = true)
             .assertIsDisplayed()
             .assertTextContains("记录旅途", substring = true)

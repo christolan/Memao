@@ -119,7 +119,7 @@ class LiveAppAcceptanceTest {
             waitTag("memo:${first.name}")
             waitTag("memo:${second.name}")
             closeSearch()
-            go("tag:$tag")
+            selectTag("tag:$tag", "#$tag")
             openSearch()
             waitText("最近搜索")
             compose.onNodeWithText(marker).performClick()
@@ -216,7 +216,7 @@ class LiveAppAcceptanceTest {
             if (keepQaAccount) {
                 stage = "保留本机验收账号与样本供手动复核"
                 go("navNotes")
-                go("tag:all")
+                selectTag("tag:all", "全部笔记")
                 waitTag("memo:${first.name}")
                 captureEvidence("home-dark", hideKeyboard = true)
                 val directory = evidenceDirectory()
@@ -299,6 +299,13 @@ class LiveAppAcceptanceTest {
         compose.onNodeWithTag("newMemo", useUnmergedTree = true).performClick()
     }
 
+    private fun selectTag(tag: String, label: String) {
+        go("openTagFilter")
+        compose.onNodeWithTag("tagFilterSearch").performTextReplacement(label)
+        waitTag(tag)
+        compose.onNodeWithTag(tag).performClick()
+    }
+
     private fun go(tag: String) {
         compose.waitUntil(30_000) { exists(tag) || exists("drawerToggle") }
         val compact = exists("drawerToggle") || exists("drawerClose")
@@ -307,7 +314,7 @@ class LiveAppAcceptanceTest {
         }
         waitTag(tag)
         val item = compose.onNodeWithTag(tag, useUnmergedTree = true)
-        if (compact || tag.startsWith("tag:")) item.performScrollTo()
+        if (compact) item.performScrollTo()
         item.performClick()
         if (compact) compose.waitUntil(30_000) { !compose.onNodeWithTag("navigationDrawer", useUnmergedTree = true).isDisplayed() }
     }

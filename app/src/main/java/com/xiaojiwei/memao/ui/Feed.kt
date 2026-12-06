@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,7 +26,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -130,8 +127,8 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
         }
         val refreshState=rememberPullToRefreshState()
         Column(Modifier.fillMaxSize().testTag("feedPage")) {
-            MmTopBar(page.page.title,onBack=if(notes)null else vm::back,filterTag=if(notes)s.tag else null,filterUntagged=notes&&s.untagged,onClearTag={vm.setTag(null)},below={
-                if(notes)NoteTagStrip(s,vm)
+            MmTopBar(page.page.title, onBack = if (notes) null else vm::back, floatingAction = {
+                if (notes) NoteTagFilter(s, vm::setTag, { vm.setUntagged(true) })
             }) {
                 if(notes)MmGlassIcon(MmIcon.SEARCH,"搜索",Modifier.testTag("openSearch"),onClick=vm::openSearch)
             }
@@ -309,35 +306,6 @@ private fun DraftRow(draft:Draft,selected:Boolean,onClick:()->Unit) {
 @Composable
 private fun FeedCaption(text: String) {
     Text(text, Modifier.padding(horizontal = 8.dp), color = LocalMemaoColors.current.secondary, fontSize = 13.sp)
-}
-
-@Composable
-private fun NoteTagStrip(s:MemoListState,vm:MemaoViewModel) {
-    val tags=(s.tags.map {it.tag}+s.memos.flatMap {it.tags}+listOfNotNull(s.tag)).distinct()
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start=16.dp,end=16.dp,top=16.dp),
-        horizontalArrangement=Arrangement.spacedBy(8.dp),
-    ) {
-        NoteFilterChip("全部",s.tag==null&&!s.untagged,"tag:all") {vm.setTag(null)}
-        NoteFilterChip("无标签",s.untagged,"filter:untagged") {vm.setUntagged(!s.untagged)}
-        tags.forEach {tag->
-            NoteFilterChip("#$tag",s.tag==tag&&!s.untagged,"tag:$tag") {vm.setTag(if(s.tag==tag&&!s.untagged)null else tag)}
-        }
-    }
-}
-
-@Composable
-private fun NoteFilterChip(label:String,selected:Boolean,tag:String,onClick:()->Unit) {
-    val colors=LocalMemaoColors.current
-    val shape=RoundedCornerShape(18.dp)
-    Box(
-        Modifier.height(36.dp).then(if(selected)Modifier.clip(shape).background(colors.strong) else Modifier.memaoGlass(shape))
-            .clickable(role=Role.Tab,onClick=onClick).semantics {this.selected=selected}.testTag(tag)
-            .padding(horizontal=14.dp),
-        contentAlignment=Alignment.Center,
-    ) {
-        Text(label,color=if(selected)colors.onStrong else colors.secondary,fontSize=14.sp,maxLines=1)
-    }
 }
 
 @Composable

@@ -151,16 +151,12 @@ fun MmGlassIcon(icon: MmIcon, label: String, modifier: Modifier = Modifier, enab
 fun MmTopBar(
     title: String,
     onBack: (() -> Unit)? = null,
-    filterTag: String? = null,
-    filterUntagged: Boolean = false,
-    onClearTag: () -> Unit = {},
     titleAction: @Composable RowScope.() -> Unit = {},
-    below: @Composable ColumnScope.() -> Unit = {},
+    floatingAction: @Composable BoxScope.() -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = LocalMemaoColors.current
-    val filterLabel = if (filterUntagged) "无标签" else filterTag?.let { "#$it" }
-    val floatingTitle = onBack == null && filterLabel == null
+    val floatingTitle = onBack == null
     Column(Modifier.fillMaxWidth().padding(top = 10.dp).testTag("pageTopBar")) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -191,16 +187,11 @@ fun MmTopBar(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (filterLabel != null) {
-                    Spacer(Modifier.width(8.dp))
-                    MmFilterChip(filterLabel, onClearTag, Modifier.weight(1f, fill = false).testTag("clearTagFilter"))
-                }
                 titleAction()
             }
-            if (floatingTitle) Spacer(Modifier.weight(1f))
+            if (floatingTitle) Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd, content = floatingAction)
             actions()
         }
-        below()
     }
 }
 

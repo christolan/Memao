@@ -72,6 +72,8 @@ data class MemoListState(
     val tag: String? = null,
     val untagged: Boolean = false,
     val tags: List<TagCount> = emptyList(),
+    val noteCount: Int = 0,
+    val untaggedCount: Int = 0,
     val memoToReveal: String? = null,
 )
 
@@ -104,8 +106,10 @@ abstract class MemoListViewModel(
         observeQuery()
         if (page == UiPage.NOTES && id != null) {
             tagObservation = viewModelScope.launch {
-                repository.observeTags(id).collect { tags ->
-                    if (accountId == id) state = state.copy(tags = tags)
+                repository.observeNoteTagCounts(id).collect { counts ->
+                    if (accountId == id) {
+                        state = state.copy(tags = counts.tags, noteCount = counts.total, untaggedCount = counts.untagged)
+                    }
                 }
             }
         }

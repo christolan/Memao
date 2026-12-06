@@ -49,6 +49,8 @@ import org.json.JSONException
 private const val RECENT_SEARCH_LIMIT = 20
 private const val ATTACHMENT_RECHECK_MS = 60_000L
 
+internal data class NoteTagCounts(val total: Int, val untagged: Int, val tags: List<TagCount>)
+
 class MemaoRepository(
     context: Context,
     private val gateway: MemosGateway,
@@ -334,11 +336,17 @@ class MemaoRepository(
     suspend fun refresh(accountId: String, query: MemoQuery = MemoQuery()): PageResult = fetchPage(accountId, query, false)
     suspend fun loadMore(accountId: String, query: MemoQuery = MemoQuery()): PageResult = fetchPage(accountId, query, true)
 
-    internal fun observeTags(accountId: String): Flow<List<TagCount>> =
-        dao.observeMemos(accountId).map(::tagCounts)
+    internal fun observeNoteTagCounts(accountId: String): Flow<NoteTagCounts> =
+        dao.observeMemos(accountId).map { records ->
+            val notes = activeNotes(records)
+            NoteTagCounts(notes.size, notes.count { it.tags.isEmpty() }, tagCounts(notes))
+        }
 
-    private fun tagCounts(memos: List<MemoRecord>): List<TagCount> =
-        memos.map { ModelCodec.memo(it.payload) }.filter { !it.archived }.flatMap { it.tags }
+    private fun activeNotes(records: List<MemoRecord>): List<Memo> =
+        records.map { ModelCodec.memo(it.payload) }.filterNot { it.archived }
+
+    private fun tagCounts(notes: List<Memo>): List<TagCount> =
+        notes.flatMap { it.tags.distinct() }
             .groupingBy { it }.eachCount().map { TagCount(it.key, it.value) }.sortedBy { it.tag }
 
     suspend fun tags(accountId: String, cachedOnly: Boolean = false): List<TagCount> = withContext(Dispatchers.IO) {
@@ -349,7 +357,7 @@ class MemaoRepository(
             catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) { markAuthentication(owner, error) }
         }
-        tagCounts(dao.memos(accountId))
+        tagCounts(activeNotes(dao.memos(accountId)))
     }
 
     suspend fun openMemo(accountId: String, name: String): Memo = withContext(Dispatchers.IO) {

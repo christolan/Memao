@@ -65,15 +65,23 @@ class UntaggedFilterTest {
         val gateway = FilterGateway()
         val vm = start(gateway)
         awaitCount(vm, 5)
-        compose.onNodeWithTag("filter:untagged").assertTextEquals("无标签").assertIsNotSelected()
-        compose.onNodeWithTag("tag:无标签").assertTextEquals("#无标签")
+        compose.waitUntil(10_000) { vm.notes.state.noteCount == 5 }
+        compose.onNodeWithTag("openTagFilter").performClick()
+        compose.onNodeWithTag("tag:all").assertTextEquals("全部笔记", "5")
+        compose.onNodeWithTag("filter:untagged").assertTextEquals("无标签", "3").assertIsNotSelected()
+        compose.onNodeWithTag("tag:无标签").assertTextEquals("#无标签", "1")
         compose.onNodeWithTag("filter:untagged").performScrollTo().performClick()
         awaitCount(vm, 3)
         assertNoteScope("无标签")
         saveScreenshot("untagged-compact-feed.png")
+        compose.onNodeWithTag("openTagFilter").performClick()
         compose.onNodeWithTag("filter:untagged").assertIsSelected()
         compose.onNodeWithTag("tag:all").assertIsNotSelected()
         compose.onNodeWithTag("tag:无标签").assertIsNotSelected()
+        compose.onNodeWithTag("tagFilterSearch").performTextReplacement("#无标签")
+        compose.onNodeWithTag("tag:无标签").assertIsDisplayed().assertTextEquals("#无标签", "1")
+        compose.onNodeWithTag("filter:untagged").assertDoesNotExist()
+        compose.onNodeWithContentDescription("关闭标签面板").performClick()
         saveScreenshot("untagged-selected.png")
         val beforeSearch = gateway.callCount()
         openSearch()
@@ -108,7 +116,7 @@ class UntaggedFilterTest {
         compose.onNodeWithText("hello").assertIsDisplayed()
         compose.onNodeWithText("未提交").assertDoesNotExist()
         closeSearch()
-        selectFilter("tag:无标签")
+        compose.onNodeWithTag("clearTagFilter").performClick()
         awaitCount(vm, 5)
     }
 
@@ -214,7 +222,7 @@ class UntaggedFilterTest {
         val gateway = FilterGateway(values = listOf(Memo("memos/plain", "一条记录", "users/1")))
         val vm = start(gateway)
         awaitCount(vm, 1)
-        compose.onNodeWithTag("filter:untagged").performScrollTo().assertIsDisplayed().performClick()
+        selectFilter("filter:untagged")
         compose.waitUntil(10_000) { vm.state.untagged && !vm.state.loading && vm.state.memos.size == 1 }
         compose.runOnIdle { vm.setTheme(ThemeMode.DARK) }
         compose.waitUntil(10_000) { vm.state.settings.theme == ThemeMode.DARK }
@@ -225,7 +233,9 @@ class UntaggedFilterTest {
         compose.onNodeWithText("写下此刻的想法").assertDoesNotExist()
         saveScreenshot("search-wide-dark-empty.png")
         closeSearch()
+        compose.onNodeWithTag("openTagFilter").performClick()
         compose.onNodeWithTag("filter:untagged").assertIsSelected()
+        compose.onNodeWithContentDescription("关闭标签面板").performClick()
         assertNoteScope("无标签")
     }
 
@@ -302,7 +312,8 @@ class UntaggedFilterTest {
 
     private fun assertNoteScope(label: String) {
         compose.onNodeWithTag("pageTitle").assertTextEquals("笔记")
-        compose.onNodeWithTag("clearTagFilter").assertTextEquals(label).assertHasClickAction()
+        compose.onNodeWithTag("openTagFilter").assertTextEquals(label).assertHasClickAction()
+        compose.onNodeWithTag("clearTagFilter").assertHasClickAction()
     }
 
     private fun openSearch() {
@@ -323,7 +334,9 @@ class UntaggedFilterTest {
     }
 
     private fun selectFilter(tag: String) {
-        compose.onNodeWithTag(tag).performScrollTo().performClick()
+        compose.onNodeWithTag("openTagFilter").performClick()
+        compose.onNodeWithTag("tagFilterOptions").performScrollToNode(hasTestTag(tag))
+        compose.onNodeWithTag(tag).performClick()
     }
 
     private fun awaitCount(vm: MemaoViewModel, count: Int) = compose.waitUntil(10_000) {

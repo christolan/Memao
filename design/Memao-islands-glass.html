@@ -90,7 +90,62 @@
     padding: 0 16px 0 14px;
   }
   [data-bar="tabs"] .title { flex: none; }
-  [data-bar="tabs"] .search-btn { margin-left: auto; }
+  .tag-filter {
+    display: none;
+    align-items: center;
+    min-width: 0;
+    height: 52px;
+    margin-left: auto;
+    border-radius: 26px;
+  }
+  body[data-screen="notes"] .tag-filter { display: flex; }
+  .tag-filter button { height: 100%; }
+  .tag-filter [data-tag-open] {
+    min-width: 0;
+    padding: 0 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tag-filter [data-tag-clear] {
+    width: 44px;
+    flex: none;
+    display: grid;
+    place-items: center;
+  }
+  .tag-sheet {
+    position: absolute;
+    inset: auto 0 0;
+    width: min(100%, 480px);
+    max-width: none;
+    max-height: 85dvh;
+    margin: 0 auto;
+    padding: 12px var(--inset) calc(env(safe-area-inset-bottom) + 16px);
+    border-radius: 28px 28px 0 0;
+    background: rgba(248, 247, 243, 0.96);
+    color: var(--ink);
+  }
+  .tag-sheet::backdrop { background: rgba(36, 38, 41, 0.32); }
+  .tag-sheet header { display: flex; align-items: center; justify-content: space-between; }
+  .tag-sheet .icon { display: grid; width: 44px; height: 44px; border-radius: 22px; }
+  .tag-sheet h2 { margin: 0; font-size: 17px; }
+  .tag-sheet .field { margin: 8px 0; }
+  .tag-option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 16px;
+    text-align: left;
+  }
+  .tag-option[aria-pressed="true"] { background: rgba(36, 38, 41, 0.08); }
+  .tag-check { width: 16px; }
+  .tag-option[aria-pressed="true"] .tag-check::before { content: "✓"; }
+  .tag-count { color: var(--meta); font-size: 13px; font-variant-numeric: tabular-nums; }
+
   .title b { font-size: 17px; font-weight: 600; letter-spacing: 0.01em; }
   .mark { width: 22px; height: 22px; flex: none; }
   .icon {
@@ -174,7 +229,7 @@
     color: var(--secondary);
     font-size: 14px;
   }
-  .chip.on, .segment button.on {
+  .segment button.on {
     background: var(--solid);
     color: #fff;
     border-color: transparent;
@@ -220,7 +275,7 @@
     font-size: 13px;
   }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  .tags span, .count {
+  .tags span, .tags button, .count {
     height: 26px;
     padding: 0 10px;
     border-radius: 13px;
@@ -435,6 +490,12 @@
         <b data-for="drafts" hidden>草稿</b>
         <b data-for="settings" hidden>设置</b>
       </div>
+      <div class="tag-filter glass">
+        <button type="button" data-tag-open aria-haspopup="dialog">标签</button>
+        <button type="button" data-tag-clear aria-label="清除标签筛选" hidden>
+          <svg class="i sm"><use href="#i-close"/></svg>
+        </button>
+      </div>
       <button class="icon glass search-btn" type="button" data-go="search" aria-label="搜索">
         <svg class="i"><use href="#i-search"/></svg>
       </button>
@@ -468,14 +529,6 @@
 
   <main>
     <section class="page" data-page="notes">
-      <div class="chips" role="tablist" aria-label="标签">
-        <button class="chip glass on" type="button">全部</button>
-        <button class="chip glass" type="button">无标签</button>
-        <button class="chip glass" type="button">#散步</button>
-        <button class="chip glass" type="button">#周末</button>
-        <button class="chip glass" type="button">#阅读</button>
-        <button class="chip glass" type="button">#窗台</button>
-      </div>
       <article class="card glass">
         <div class="meta">
           <time class="grow">2026.12.05  09:14</time>
@@ -483,7 +536,7 @@
         </div>
         <p class="clamp">早上沿着河边走了一段。雾还没散，水面是灰的，只有对岸的树先亮起来。想把这种还没开始的早晨留下来，不急着把它写成完整的一天。路过的人很少，面包店刚拉开门。空气里有一点黄油的味道。</p>
         <button class="expand" type="button">全文</button>
-        <div class="tags"><span>#散步</span><span>#周末</span></div>
+        <div class="tags"><button type="button" data-note-tag="散步">#散步</button><button type="button" data-note-tag="周末">#周末</button></div>
       </article>
       <article class="card glass">
         <div class="meta">
@@ -497,6 +550,7 @@
           <div class="ph leaf"></div>
           <div class="ph shade"></div>
         </div>
+        <div class="tags"><button type="button" data-note-tag="窗台">#窗台</button></div>
       </article>
       <article class="card glass">
         <div class="meta">
@@ -504,7 +558,7 @@
           <button type="button" aria-label="笔记操作"><svg class="i sm"><use href="#i-more"/></svg></button>
         </div>
         <p>今天只读完了两页，但那两页刚好够。</p>
-        <div class="tags"><span>#阅读</span></div>
+        <div class="tags"><button type="button" data-note-tag="阅读">#阅读</button></div>
       </article>
       <article class="card glass">
         <div class="meta">
@@ -640,6 +694,20 @@
       <svg class="i"><use href="#i-plus"/></svg>
     </button>
   </nav>
+  <dialog class="tag-sheet glass" aria-labelledby="tag-sheet-title">
+    <header>
+      <h2 id="tag-sheet-title">标签</h2>
+      <form method="dialog">
+        <button class="icon" aria-label="关闭标签面板"><svg class="i sm"><use href="#i-close"/></svg></button>
+      </form>
+    </header>
+    <label class="field glass">
+      <svg class="i sm" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" aria-label="查找标签" placeholder="查找标签" autocomplete="off">
+    </label>
+    <div data-tag-options></div>
+    <p class="end" data-tag-empty hidden>找不到匹配的标签</p>
+  </dialog>
 </div>
 <script>
   const tabs = ["notes", "drafts", "settings"];
@@ -664,11 +732,69 @@
     const go = event.target.closest("[data-go]");
     if (go) show(go.dataset.go);
   });
-  document.querySelectorAll(".chips .chip").forEach((chip) => {
-    if (chip.dataset.query) return;
-    chip.addEventListener("click", () => {
-      chip.parentElement.querySelectorAll(".chip").forEach((item) => item.classList.remove("on"));
-      chip.classList.add("on");
+  const tagSheet = document.querySelector(".tag-sheet");
+  const tagOpen = document.querySelector("[data-tag-open]");
+  const tagClear = document.querySelector("[data-tag-clear]");
+  const tagSearch = tagSheet.querySelector("input");
+  const tagOptions = tagSheet.querySelector("[data-tag-options]");
+  const tagEmpty = tagSheet.querySelector("[data-tag-empty]");
+  const notes = [...document.querySelectorAll('[data-page="notes"] article')];
+  const tagsOf = (note) => [...note.querySelectorAll("[data-note-tag]")].map((tag) => tag.dataset.noteTag);
+  const tags = [...new Set(notes.flatMap(tagsOf))].sort((a, b) => a.localeCompare(b, "zh-CN"));
+  const untagged = Symbol();
+  const matchesTag = (note, tag) => tag === null || (tag === untagged ? tagsOf(note).length === 0 : tagsOf(note).includes(tag));
+  let activeTag = null;
+
+  function selectTag(tag) {
+    activeTag = tag;
+    tagOpen.textContent = tag === null ? "标签" : tag === untagged ? "无标签" : "#" + tag;
+    tagClear.hidden = tag === null;
+    notes.forEach((note) => { note.hidden = !matchesTag(note, tag); });
+    main.scrollTop = 0;
+    if (tagSheet.open) tagSheet.close();
+  }
+
+  function renderTagOptions() {
+    const query = tagSearch.value.trim();
+    const options = [
+      [null, "全部笔记"],
+      [untagged, "无标签"],
+      ...tags.map((tag) => [tag, "#" + tag])
+    ].filter(([, label]) => label.includes(query));
+    tagOptions.replaceChildren(...options.map(([tag, label]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "tag-option";
+      button.setAttribute("aria-pressed", String(tag === activeTag));
+      const check = document.createElement("span");
+      check.className = "tag-check";
+      check.setAttribute("aria-hidden", "true");
+      const name = document.createElement("span");
+      name.textContent = label;
+      const count = document.createElement("span");
+      count.className = "tag-count";
+      count.textContent = notes.filter((note) => matchesTag(note, tag)).length;
+      button.append(check, name, count);
+      button.addEventListener("click", () => selectTag(tag));
+      return button;
+    }));
+    tagEmpty.hidden = options.length > 0;
+  }
+
+  tagOpen.addEventListener("click", () => {
+    tagSearch.value = "";
+    renderTagOptions();
+    tagSheet.showModal();
+  });
+  tagClear.addEventListener("click", () => selectTag(null));
+  tagSearch.addEventListener("input", renderTagOptions);
+  tagSheet.addEventListener("click", (event) => {
+    if (event.target === tagSheet && event.clientY < tagSheet.getBoundingClientRect().top) tagSheet.close();
+  });
+  document.querySelectorAll("[data-note-tag]").forEach((tag) => {
+    tag.addEventListener("click", () => {
+      const name = tag.dataset.noteTag;
+      selectTag(activeTag === name ? null : name);
     });
   });
   document.querySelectorAll(".expand").forEach((button) => {
@@ -684,7 +810,7 @@
       button.classList.add("on");
     });
   });
-  const input = document.querySelector(".field input");
+  const input = document.querySelector('[data-bar="search"] input');
   const clear = document.querySelector(".clear");
   function syncSearch() {
     const has = input.value.trim().length > 0;
