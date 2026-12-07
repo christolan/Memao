@@ -105,10 +105,12 @@ internal fun SyncPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
             })
     }
 
-    Column(modifier.fillMaxWidth()) {
+    FloatingTopLayout(modifier.fillMaxSize(), topBar = {
         MmTopBar("同步管理", vm::back)
+    }) { topInset ->
         Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, top = topInset + 20.dp, end = 24.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (account.needsAuthentication) {
@@ -188,34 +190,41 @@ private fun SyncConflictPage(operation: SyncOperation, acting: Boolean, error: S
     }
 
     Column(modifier.fillMaxWidth()) {
-        MmTopBar(if (deleting) "删除冲突" else "版本冲突", { if (!acting) back() }) {
-            MmButton("稍后处理", back, enabled = !acting)
-        }
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(if (deleting) "服务器上的笔记已更新" else "这条笔记有新版本", color = colors.ink, style = MaterialTheme.typography.headlineSmall)
-            VersionComparison("服务器版本", server?.updateTime, server?.content ?: "服务器上的笔记已删除。", server?.attachments?.size ?: 0)
-            VersionComparison(if (deleting) "本机删除前的版本" else "本机版本", local.updateTime, local.content, local.attachments.size)
-            for ((option, label, description) in options) {
-                MmRule()
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
-                        .selectable(selected = choice == option, enabled = !acting, role = Role.RadioButton) { choice = option }
-                        .padding(vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.size(24.dp).background(if (choice == option) colors.strong else colors.soft, RoundedCornerShape(12.dp)),
-                        contentAlignment = Alignment.Center) {
-                        if (choice == option) LineIcon(MmIcon.CHECK, Modifier.size(16.dp), colors.onStrong)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(label, color = colors.ink, style = MaterialTheme.typography.titleMedium)
-                        Text(description, color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+        FloatingTopLayout(Modifier.weight(1f), topBar = {
+            MmTopBar(if (deleting) "删除冲突" else "版本冲突", { if (!acting) back() }) {
+                MmButton(
+                    "稍后处理", back, Modifier.memaoFloatingGlass(RoundedCornerShape(26.dp)), enabled = !acting,
+                )
+            }
+        }) { topInset ->
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                    .padding(start = 24.dp, top = topInset + 24.dp, end = 24.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(if (deleting) "服务器上的笔记已更新" else "这条笔记有新版本", color = colors.ink, style = MaterialTheme.typography.headlineSmall)
+                VersionComparison("服务器版本", server?.updateTime, server?.content ?: "服务器上的笔记已删除。", server?.attachments?.size ?: 0)
+                VersionComparison(if (deleting) "本机删除前的版本" else "本机版本", local.updateTime, local.content, local.attachments.size)
+                for ((option, label, description) in options) {
+                    MmRule()
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                            .selectable(selected = choice == option, enabled = !acting, role = Role.RadioButton) { choice = option }
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.size(24.dp).background(if (choice == option) colors.strong else colors.soft, RoundedCornerShape(12.dp)),
+                            contentAlignment = Alignment.Center) {
+                            if (choice == option) LineIcon(MmIcon.CHECK, Modifier.size(16.dp), colors.onStrong)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(label, color = colors.ink, style = MaterialTheme.typography.titleMedium)
+                            Text(description, color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
+                error?.let { Text(it, color = colors.danger, style = MaterialTheme.typography.bodySmall) }
             }
-            error?.let { Text(it, color = colors.danger, style = MaterialTheme.typography.bodySmall) }
         }
         MmRule()
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.End) {

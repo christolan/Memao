@@ -42,7 +42,7 @@ internal fun NoteTagFilter(state: MemoListState, onTag: (String?) -> Unit, onUnt
     val label = if (state.untagged) "无标签" else state.tag?.let { "#$it" }
     val colors = LocalMemaoColors.current
     Row(
-        Modifier.height(52.dp).memaoGlass(RoundedCornerShape(26.dp)),
+        Modifier.height(52.dp).memaoFloatingGlass(RoundedCornerShape(26.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

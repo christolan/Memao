@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.media.AudioState
@@ -92,86 +93,93 @@ fun SearchPage(
         }
     }
 
-    Column(Modifier.fillMaxSize().imePadding().testTag("searchPage")) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, end = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            MmGlassIcon(MmIcon.BACK, "取消", Modifier.testTag("cancelSearch")) {
-                keyboard?.hide()
-                focusManager.clearFocus()
-                vm.closeSearch()
-            }
+    FloatingTopLayout(Modifier.fillMaxSize().imePadding().testTag("searchPage"), topBar = {
+        Column(Modifier.fillMaxWidth()) {
             Row(
-                Modifier.weight(1f).height(52.dp).memaoGlass(RoundedCornerShape(26.dp)).padding(start = 4.dp, end = 4.dp),
+                Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Box(
-                    Modifier.size(38.dp, 48.dp).clickable(
-                        enabled = page.input.isNotBlank(), role = Role.Button, onClick = { submit(page.input) },
-                    ).semantics { contentDescription = "执行搜索" },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    LineIcon(MmIcon.SEARCH, Modifier.size(16.dp), colors.ink)
+                MmGlassIcon(MmIcon.BACK, "取消", Modifier.testTag("cancelSearch")) {
+                    keyboard?.hide()
+                    focusManager.clearFocus()
+                    vm.closeSearch()
                 }
-                BasicTextField(
-                    value = page.input,
-                    onValueChange = vm::searchInputChanged,
-                    modifier = Modifier.weight(1f).focusRequester(focusRequester).testTag("search")
-                        .semantics { contentDescription = "搜索关键词" },
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.ink, lineHeight = 24.sp),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { submit(page.input) }),
-                    cursorBrush = SolidColor(colors.ink),
-                    decorationBox = { inner ->
-                        Box(contentAlignment = Alignment.CenterStart) {
-                            if (page.input.isEmpty()) Text("搜索记录", color = colors.secondary, fontSize = 16.sp)
-                            inner()
-                        }
-                    },
-                )
-                if (page.input.isNotEmpty()) {
+                Row(
+                    Modifier.weight(1f).height(52.dp).memaoFloatingGlass(RoundedCornerShape(26.dp)).padding(start = 4.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Box(
-                        Modifier.size(40.dp, 48.dp).clickable(role = Role.Button) {
-                            vm.searchInputChanged("")
-                            focusRequester.requestFocus()
-                            keyboard?.show()
-                        }.semantics { contentDescription = "清除关键词" },
+                        Modifier.size(38.dp, 48.dp).clickable(
+                            enabled = page.input.isNotBlank(), role = Role.Button, onClick = { submit(page.input) },
+                        ).semantics { contentDescription = "执行搜索" },
                         contentAlignment = Alignment.Center,
                     ) {
+                        LineIcon(MmIcon.SEARCH, Modifier.size(16.dp), colors.ink)
+                    }
+                    BasicTextField(
+                        value = page.input,
+                        onValueChange = vm::searchInputChanged,
+                        modifier = Modifier.weight(1f).focusRequester(focusRequester).testTag("search")
+                            .semantics { contentDescription = "搜索关键词" },
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.ink, lineHeight = 24.sp),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { submit(page.input) }),
+                        cursorBrush = SolidColor(colors.ink),
+                        decorationBox = { inner ->
+                            Box(contentAlignment = Alignment.CenterStart) {
+                                if (page.input.isEmpty()) Text("搜索记录", color = colors.secondary, fontSize = 16.sp)
+                                inner()
+                            }
+                        },
+                    )
+                    if (page.input.isNotEmpty()) {
                         Box(
-                            Modifier.size(28.dp).clip(CircleShape).background(colors.ink.copy(alpha = .08f)),
+                            Modifier.size(40.dp, 48.dp).clickable(role = Role.Button) {
+                                vm.searchInputChanged("")
+                                focusRequester.requestFocus()
+                                keyboard?.show()
+                            }.semantics { contentDescription = "清除关键词" },
                             contentAlignment = Alignment.Center,
                         ) {
-                            LineIcon(MmIcon.CLOSE, Modifier.size(16.dp), colors.ink)
+                            Box(
+                                Modifier.size(28.dp).clip(CircleShape).background(colors.ink.copy(alpha = .08f)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                LineIcon(MmIcon.CLOSE, Modifier.size(16.dp), colors.ink)
+                            }
                         }
                     }
                 }
             }
-        }
-        if (scopeLabel != null) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("搜索范围", color = colors.secondary, fontSize = 13.sp)
-                Spacer(Modifier.width(8.dp))
-                MmFilterChip(
-                    scopeLabel, ::clearScope, Modifier.weight(1f, fill = false).testTag("clearSearchScope"),
-                    clearDescription = "清除筛选，搜索全部笔记",
-                )
+            if (scopeLabel != null) {
+                Row(
+                    Modifier.padding(start = 16.dp, top = 6.dp, end = 16.dp)
+                        .memaoFloatingGlass(RoundedCornerShape(24.dp)).padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("搜索范围", color = colors.secondary, fontSize = 13.sp)
+                    Spacer(Modifier.width(8.dp))
+                    MmFilterChip(
+                        scopeLabel, ::clearScope, Modifier.weight(1f, fill = false).testTag("clearSearchScope"),
+                        clearDescription = "清除筛选，搜索全部笔记",
+                    )
+                }
             }
         }
+    }) { topInset ->
         when {
-            page.input.isBlank() -> RecentSearches(page.recent, showExpandedScope, ::submit)
-            state.keyword == page.input -> SearchResults(vm, page, audio, onGallery, compact, showExpandedScope, ::clearScope)
+            page.input.isBlank() -> RecentSearches(page.recent, showExpandedScope, ::submit, topInset)
+            state.keyword == page.input -> SearchResults(vm, page, audio, onGallery, compact, showExpandedScope, ::clearScope, topInset)
         }
     }
 }
 
 @Composable
-private fun RecentSearches(recent: List<String>, showExpandedScope: Boolean, onSearch: (String) -> Unit) {
+private fun RecentSearches(recent: List<String>, showExpandedScope: Boolean, onSearch: (String) -> Unit, topInset: Dp) {
     val colors = LocalMemaoColors.current
-    Column(Modifier.fillMaxSize().padding(top = 14.dp, bottom = 16.dp)) {
+    Column(Modifier.fillMaxSize().padding(top = topInset + 14.dp, bottom = 16.dp)) {
         SearchCaption("最近搜索", showExpandedScope, Modifier.padding(horizontal = 16.dp))
         Spacer(Modifier.height(12.dp))
         if (recent.isEmpty()) {
@@ -201,6 +209,7 @@ private fun SearchResults(
     compact: Boolean,
     showExpandedScope: Boolean,
     onClearScope: () -> Unit,
+    topInset: Dp,
 ) {
     val colors = LocalMemaoColors.current
     val state = page.state
@@ -222,7 +231,7 @@ private fun SearchResults(
                 })
             },
             state = page.listState,
-            contentPadding = memoListContentPadding(),
+            contentPadding = memoListContentPadding(topInset),
             verticalArrangement = Arrangement.spacedBy(MemoCardSpacing),
         ) {
             if (state.memos.isNotEmpty() || showExpandedScope) {
@@ -294,7 +303,7 @@ private fun SearchResults(
         PullToRefreshDefaults.Indicator(
             state = refreshState,
             isRefreshing = state.refreshing,
-            modifier = Modifier.align(Alignment.TopCenter),
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = topInset),
             containerColor = colors.background,
             color = colors.ink,
         )

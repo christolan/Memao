@@ -53,8 +53,8 @@ fun displayTime(raw:Long):String=displayTime(Instant.ofEpochMilli(raw).toString(
 fun visibilityLabel(value:String):String=when(value){"PUBLIC"->"公开";"PROTECTED"->"受保护";else->"私密"}
 fun visibilityIcon(value:String):MmIcon=when(value){"PUBLIC"->MmIcon.PUBLIC;"PROTECTED"->MmIcon.PROTECTED;else->MmIcon.LOCK}
 internal val MemoCardSpacing = 12.dp
-internal fun memoListContentPadding(bottomInset: Dp = 0.dp) =
-    PaddingValues(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 16.dp + bottomInset)
+internal fun memoListContentPadding(topInset: Dp, bottomInset: Dp = 0.dp) =
+    PaddingValues(start = 16.dp, top = 14.dp + topInset, end = 16.dp, bottom = 16.dp + bottomInset)
 
 private val MemoCardShape = RoundedCornerShape(28.dp)
 private val MemoCardPadding = PaddingValues(14.dp)
@@ -87,11 +87,10 @@ fun DraftsPage(vm:MemaoViewModel,page:DraftsViewModel,compact:Boolean) {
     val c=LocalMemaoColors.current
     key(page.accountId) {
         TrackPageScroll(page)
-        Column(Modifier.fillMaxSize().testTag("feedPage")) {
-            MmTopBar("草稿")
-            if(!page.state.cacheReady)Box(Modifier.weight(1f).fillMaxWidth())
-            else LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("feedList"),state=page.listState,
-                contentPadding=memoListContentPadding(LocalDockClearance.current),
+        FloatingTopLayout(Modifier.fillMaxSize().testTag("feedPage"), topBar = { MmTopBar("草稿") }) { topInset ->
+            if(!page.state.cacheReady)Box(Modifier.fillMaxSize())
+            else LazyColumn(Modifier.fillMaxSize().testTag("feedList"),state=page.listState,
+                contentPadding=memoListContentPadding(topInset, LocalDockClearance.current),
                 verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 item(key="header") {
                     FeedCaption("草稿保存在这台设备")
@@ -126,24 +125,25 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
             }
         }
         val refreshState=rememberPullToRefreshState()
-        Column(Modifier.fillMaxSize().testTag("feedPage")) {
+        FloatingTopLayout(Modifier.fillMaxSize().testTag("feedPage"), topBar = {
             MmTopBar(page.page.title, onBack = if (notes) null else vm::back, floatingAction = {
                 if (notes) NoteTagFilter(s, vm::setTag, { vm.setUntagged(true) })
             }) {
                 if(notes)MmGlassIcon(MmIcon.SEARCH,"搜索",Modifier.testTag("openSearch"),onClick=vm::openSearch)
             }
-            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().pullToRefresh(
+        }) { topInset ->
+            Box(Modifier.fillMaxSize().clipToBounds().pullToRefresh(
                 state=refreshState,isRefreshing=s.refreshing,enabled=!s.loading,onRefresh=page::pullRefresh,
             )) {
                 if(!s.cacheReady)Column(
-                    Modifier.fillMaxSize().padding(memoListContentPadding()),
+                    Modifier.fillMaxSize().padding(memoListContentPadding(topInset)),
                     verticalArrangement = Arrangement.spacedBy(MemoCardSpacing),
                 ) {
                     repeat(3) {SkeletonRow()}
                 }
                 else LazyColumn(Modifier.fillMaxSize().testTag("feedList").semantics {
                     if(!s.loading)customActions=listOf(CustomAccessibilityAction(if(notes)"刷新笔记" else "刷新归档") {page.pullRefresh();true})
-                },state=page.listState,contentPadding=memoListContentPadding(LocalDockClearance.current),
+                },state=page.listState,contentPadding=memoListContentPadding(topInset, LocalDockClearance.current),
                     verticalArrangement = Arrangement.spacedBy(MemoCardSpacing)) {
                     if(!notes)item(key="header") {
                         FeedCaption("已归档的记录")
@@ -175,7 +175,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                 }
                 PullToRefreshDefaults.Indicator(
                     state=refreshState,isRefreshing=s.refreshing,
-                    modifier=Modifier.align(Alignment.TopCenter).testTag("feedRefreshIndicator"),
+                    modifier=Modifier.align(Alignment.TopCenter).padding(top = topInset).testTag("feedRefreshIndicator"),
                     containerColor=c.background,color=c.ink,
                 )
             }

@@ -135,15 +135,16 @@ private fun MemaoAppIcon(size: Dp) {
 }
 
 @Composable
-fun MmGlassIcon(icon: MmIcon, label: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+fun MmGlassIcon(icon: MmIcon, label: String, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false, onClick: () -> Unit) {
     val colors = LocalMemaoColors.current
     Box(
-        modifier.size(52.dp).alpha(if (enabled) 1f else .35f).memaoGlass(CircleShape)
+        modifier.size(52.dp).memaoFloatingGlass(CircleShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        LineIcon(icon, tint = colors.ink)
+        val tint = if (danger) colors.danger else colors.ink
+        LineIcon(icon, tint = tint.copy(alpha = if (enabled) 1f else .35f))
     }
 }
 
@@ -166,7 +167,7 @@ fun MmTopBar(
             if (onBack != null) MmGlassIcon(MmIcon.BACK, "返回", onClick = onBack)
             Row(
                 (if (floatingTitle) Modifier else Modifier.weight(1f)).heightIn(min = 52.dp)
-                    .memaoGlass(RoundedCornerShape(26.dp)).padding(start = 14.dp, end = 16.dp),
+                    .memaoFloatingGlass(RoundedCornerShape(26.dp)).padding(start = 14.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (onBack == null) {

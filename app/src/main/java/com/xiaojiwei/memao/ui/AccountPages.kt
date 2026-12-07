@@ -142,9 +142,11 @@ fun AccountsPage(vm:MemaoViewModel,modifier:Modifier=Modifier) {
     var deleting by remember {mutableStateOf<Account?>(null)}
     var deleteDraftCount by remember {mutableStateOf<Int?>(null)}
     LaunchedEffect(deleting?.id) {deleting?.let {deleteDraftCount=vm.repository.observeDrafts(it.id).first().size}}
-    Column(modifier.fillMaxWidth()) {
-        MmTopBar("服务器账号",vm::back) {MmIconButton(MmIcon.PLUS,"添加服务器账号"){vm.showLogin()}}
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp)) {
+    FloatingTopLayout(modifier.fillMaxSize(), topBar = {
+        MmTopBar("服务器账号",vm::back) {MmGlassIcon(MmIcon.PLUS,"添加服务器账号"){vm.showLogin()}}
+    }) { topInset ->
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, top = topInset + 24.dp, end = 24.dp, bottom = 24.dp)) {
             Text("切换账号保留缓存和草稿，各账号数据独立。",color=c.secondary,style=MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(24.dp))
             s.accounts.forEach {account ->

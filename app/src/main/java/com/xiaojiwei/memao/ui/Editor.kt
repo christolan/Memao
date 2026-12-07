@@ -77,68 +77,76 @@ fun EditorPage(
     }
 
     Column(Modifier.fillMaxSize()) {
-        MmTopBar(
-            if (draft.isNew) "新的记录" else "编辑记录",
-            vm::back,
-            titleAction = {
-                Box(
-                    Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                        .clickable(enabled = editable, role = Role.Button) {
-                            if (!s.preview) keyboard?.hide()
-                            moreToolsExpanded = false
-                            vm.togglePreview()
-                        }.padding(horizontal = 4.dp),
-                    contentAlignment = Alignment.Center,
+        FloatingTopLayout(Modifier.weight(1f), topBar = {
+            Column {
+                MmTopBar(
+                    if (draft.isNew) "新的记录" else "编辑记录",
+                    vm::back,
+                    titleAction = {
+                        Box(
+                            Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                                .clickable(enabled = editable, role = Role.Button) {
+                                    if (!s.preview) keyboard?.hide()
+                                    moreToolsExpanded = false
+                                    vm.togglePreview()
+                                }.padding(horizontal = 4.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(if (s.preview) "编辑" else "预览", color = c.secondary, fontSize = 13.sp)
+                        }
+                    },
                 ) {
-                    Text(if (s.preview) "编辑" else "预览", color = c.secondary, fontSize = 13.sp)
-                }
-            },
-        ) {
-            val canSave = editable && !draft.empty
-            Box(
-                Modifier.heightIn(min = 52.dp).alpha(if (canSave) 1f else .4f).memaoSolid(CircleShape)
-                    .clickable(enabled = canSave, role = Role.Button) {
-                        keyboard?.hide()
-                        vm.saveNote()
-                    }
-                    .testTag("sendMemo").padding(horizontal = 18.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("保存", color = c.onStrong, fontSize = 15.sp)
-            }
-        }
-        s.error?.let {StateBanner(it,error=true,action={MmIconButton(MmIcon.CLOSE,"关闭错误提示",onClick=vm::dismissError)})}
-        key(input,s.preview) {
-            val scrollKey="editor:${draft.id}:${s.preview}"
-            val scroll=rememberScrollState(vm.scroll(scrollKey).second)
-            LaunchedEffect(scroll){snapshotFlow {scroll.value}.distinctUntilChanged().collect {vm.saveScroll(scrollKey,0,it)}}
-            Box(Modifier.weight(1f).fillMaxWidth().padding(start = 16.dp, top = 14.dp, end = 16.dp)) {
-                Column(
-                    Modifier.fillMaxWidth().heightIn(min = sheetMinHeight)
-                        .memaoGlass(RoundedCornerShape(28.dp), content = true).verticalScroll(scroll)
-                        .padding(horizontal = 16.dp, vertical = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    if (s.preview) {
-                        if (draft.content.isNotBlank()) Markdown(draft.content)
-                        else if (draft.attachments.isEmpty()) Text("预览会显示在这里", color = c.secondary, style = MaterialTheme.typography.bodyMedium)
-                    } else BasicTextField(
-                        state = input,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = if (draft.attachments.isEmpty()) 180.dp else 44.dp)
-                            .focusRequester(focus).testTag("editorBody"),
-                        enabled = editable,
-                        textStyle = writingStyle.copy(color = c.ink),
-                        cursorBrush = SolidColor(c.ink),
-                        decorator = { inner ->
-                            Box {
-                                if (input.text.isEmpty()) Text("记下此刻的想法…", color = c.secondary, style = writingStyle)
-                                inner()
+                    val canSave = editable && !draft.empty
+                    val saveSurface = if (canSave) Modifier.memaoSolid(CircleShape) else Modifier.memaoFloatingGlass(CircleShape)
+                    Box(
+                        Modifier.heightIn(min = 52.dp).then(saveSurface)
+                            .clickable(enabled = canSave, role = Role.Button) {
+                                keyboard?.hide()
+                                vm.saveNote()
                             }
-                        },
-                    )
-                    if (draft.attachments.isNotEmpty()) {
-                        AttachmentList(draft.attachments.map(vm::media), audio, { vm.loadMedia(it) }, { vm.loadMedia(it, true) }, vm.audio::seekTo, onGallery,
-                            onRemove = if (editable) ({ item -> removing = item }) else null)
+                            .testTag("sendMemo").padding(horizontal = 18.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("保存", color = if (canSave) c.onStrong else c.secondary, fontSize = 15.sp)
+                    }
+                }
+                s.error?.let {
+                    StateBanner(it, error = true, action = { MmIconButton(MmIcon.CLOSE, "关闭错误提示", onClick = vm::dismissError) })
+                }
+            }
+        }) { topInset ->
+            key(input,s.preview) {
+                val scrollKey="editor:${draft.id}:${s.preview}"
+                val scroll=rememberScrollState(vm.scroll(scrollKey).second)
+                LaunchedEffect(scroll){snapshotFlow {scroll.value}.distinctUntilChanged().collect {vm.saveScroll(scrollKey,0,it)}}
+                Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(top = topInset)) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(start = 16.dp, top = 14.dp, end = 16.dp)
+                            .heightIn(min = sheetMinHeight).memaoGlass(RoundedCornerShape(28.dp), content = true)
+                            .padding(horizontal = 16.dp, vertical = 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        if (s.preview) {
+                            if (draft.content.isNotBlank()) Markdown(draft.content)
+                            else if (draft.attachments.isEmpty()) Text("预览会显示在这里", color = c.secondary, style = MaterialTheme.typography.bodyMedium)
+                        } else BasicTextField(
+                            state = input,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = if (draft.attachments.isEmpty()) 180.dp else 44.dp)
+                                .focusRequester(focus).testTag("editorBody"),
+                            enabled = editable,
+                            textStyle = writingStyle.copy(color = c.ink),
+                            cursorBrush = SolidColor(c.ink),
+                            decorator = { inner ->
+                                Box {
+                                    if (input.text.isEmpty()) Text("记下此刻的想法…", color = c.secondary, style = writingStyle)
+                                    inner()
+                                }
+                            },
+                        )
+                        if (draft.attachments.isNotEmpty()) {
+                            AttachmentList(draft.attachments.map(vm::media), audio, { vm.loadMedia(it) }, { vm.loadMedia(it, true) }, vm.audio::seekTo, onGallery,
+                                onRemove = if (editable) ({ item -> removing = item }) else null)
+                        }
                     }
                 }
             }
@@ -190,7 +198,7 @@ fun EditorPage(
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
-                .memaoGlass(RoundedCornerShape(28.dp)).heightIn(min = 56.dp).padding(start = 6.dp, end = 10.dp)
+                .memaoFloatingGlass(RoundedCornerShape(28.dp)).heightIn(min = 56.dp).padding(start = 6.dp, end = 10.dp)
                 .testTag("editorToolbar"),
             verticalAlignment = Alignment.CenterVertically,
         ) {

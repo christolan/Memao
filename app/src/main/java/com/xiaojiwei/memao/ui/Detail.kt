@@ -32,16 +32,23 @@ private fun DraftDetail(vm:MemaoViewModel,draft:Draft,audio:AudioState,onGallery
     val c=LocalMemaoColors.current
     var deleting by remember(draft.id){mutableStateOf(false)}
     Column(Modifier.fillMaxSize()) {
-        MmTopBar(if(draft.isNew)"新建草稿" else "修改草稿",if(single)vm::back else null) {
-            MmIconButton(MmIcon.DELETE,"删除草稿",danger=true){deleting=true}
-        }
         val scrollKey="draftDetail:${draft.id}"
         val scroll=rememberScrollState(vm.scroll(scrollKey).second)
         LaunchedEffect(scroll,draft.id) {snapshotFlow {scroll.value}.distinctUntilChanged().collect {vm.saveScroll(scrollKey,0,it)}}
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(28.dp),verticalArrangement=Arrangement.spacedBy(20.dp)) {
-            Text("已保存在本机 · "+displayTime(draft.updatedAt),color=c.secondary,style=MaterialTheme.typography.bodySmall)
-            if(draft.content.isNotBlank())Markdown(draft.content)
-            AttachmentList(draft.attachments.map(vm::media),audio,{vm.loadMedia(it)},{vm.loadMedia(it,true)},vm.audio::seekTo,onGallery)
+        FloatingTopLayout(Modifier.weight(1f), topBar = {
+            MmTopBar(if(draft.isNew)"新建草稿" else "修改草稿",if(single)vm::back else null) {
+                MmGlassIcon(MmIcon.DELETE,"删除草稿",danger=true){deleting=true}
+            }
+        }) { topInset ->
+            Column(
+                Modifier.fillMaxSize().verticalScroll(scroll)
+                    .padding(start = 28.dp, top = topInset + 28.dp, end = 28.dp, bottom = 28.dp),
+                verticalArrangement=Arrangement.spacedBy(20.dp),
+            ) {
+                Text("已保存在本机 · "+displayTime(draft.updatedAt),color=c.secondary,style=MaterialTheme.typography.bodySmall)
+                if(draft.content.isNotBlank())Markdown(draft.content)
+                AttachmentList(draft.attachments.map(vm::media),audio,{vm.loadMedia(it)},{vm.loadMedia(it,true)},vm.audio::seekTo,onGallery)
+            }
         }
         MmRule()
         Row(Modifier.fillMaxWidth().padding(16.dp),horizontalArrangement=Arrangement.End) {MmButton("继续编辑",{vm.openDraft(draft)},primary=true,icon=MmIcon.EDIT)}

@@ -157,8 +157,7 @@ private fun PhoneDock(s: MemaoUiState, vm: MemaoViewModel, height: Dp, modifier:
     Row(modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
         Row(
             Modifier.weight(1f).height(height)
-                .background(colors.field.copy(alpha = .68f), CircleShape)
-                .memaoGlass(CircleShape).padding(6.dp),
+                .memaoFloatingGlass(CircleShape).padding(6.dp),
         ) {
             DockDestination("笔记", MmIcon.NOTES, "navNotes", s.page == UiPage.NOTES) { vm.navigate(UiPage.NOTES) }
             DockDestination("草稿", MmIcon.DRAFT, "navDrafts", s.page == UiPage.DRAFTS) { vm.navigate(UiPage.DRAFTS) }
