@@ -3,6 +3,17 @@ package com.xiaojiwei.memao.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import com.xiaojiwei.memao.model.ThemeMode
+
+@Immutable
+data class MemaoActionColors(
+    val fill: Color,
+    val selected: Color,
+    val content: Color,
+    val floatingTop: Color = fill,
+    val floatingBottom: Color = fill,
+    val floatingEdge: Color = Color.Transparent,
+)
 
 @Immutable
 data class MemaoColors(
@@ -11,6 +22,7 @@ data class MemaoColors(
     val memoMetadata: Color,
     val field: Color, val fieldLight: Color, val glass: Color, val glassContent: Color, val glassBorder: Color,
     val orbWarm: Color, val orbCool: Color, val orbMist: Color,
+    val action: MemaoActionColors = MemaoActionColors(strong, strong, onStrong),
 )
 val LightColors = MemaoColors(
     Color(0xFFFFFFFF), Color(0xFF242629), Color(0xFF6B7076), Color(0xFFE9EBED),
@@ -39,3 +51,32 @@ val DarkColors = MemaoColors(
     orbMist = Color(0xFF243044),
 )
 val LocalMemaoColors = staticCompositionLocalOf { LightColors }
+
+private val SpringLight = MemaoActionColors(
+    fill = Color(0xFFC9DFD2), selected = Color(0xFFDFEAE3), content = Color(0xFF203A31),
+    floatingTop = Color(0xFFDBE9DF), floatingBottom = Color(0xFFBBD5C7), floatingEdge = Color(0xFFF6FFFA),
+)
+
+private val SpringDark = MemaoActionColors(
+    fill = Color(0xFF345349), selected = Color(0xFF263E36), content = Color(0xFFEDF5EE),
+    floatingTop = Color(0xFF3A584E), floatingBottom = Color(0xFF29453D), floatingEdge = Color(0xFF75998A),
+)
+
+private val AutumnLight = MemaoActionColors(
+    fill = Color(0xFFEDC29A), selected = Color(0xFFF2DDC5), content = Color(0xFF452B20),
+    floatingTop = Color(0xFFF8E0BF), floatingBottom = Color(0xFFE7B58B), floatingEdge = Color(0xFFFFF5E7),
+)
+
+private val AutumnDark = MemaoActionColors(
+    fill = Color(0xFF704833), selected = Color(0xFF492F24), content = Color(0xFFFFF0DF),
+    floatingTop = Color(0xFF85563E), floatingBottom = Color(0xFF603C2C), floatingEdge = Color(0xFFB77F5E),
+)
+
+internal fun memaoColors(dark: Boolean, theme: ThemeMode): MemaoColors {
+    val base = if (dark) DarkColors else LightColors
+    return when (theme) {
+        ThemeMode.SPRING -> base.copy(action = if (dark) SpringDark else SpringLight)
+        ThemeMode.AUTUMN -> base.copy(action = if (dark) AutumnDark else AutumnLight)
+        else -> base
+    }
+}

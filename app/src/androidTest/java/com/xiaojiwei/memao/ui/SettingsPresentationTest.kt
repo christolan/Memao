@@ -54,7 +54,8 @@ class SettingsPresentationTest {
             onAccounts = { accountOpens++ })
 
         val options = listOf("themeSystem" to ThemeMode.SYSTEM, "themeLight" to ThemeMode.LIGHT,
-            "themeDark" to ThemeMode.DARK)
+            "themeDark" to ThemeMode.DARK, "themeSpring" to ThemeMode.SPRING,
+            "themeAutumn" to ThemeMode.AUTUMN)
         compose.onNodeWithTag("themeSystem").assertIsSelected()
         for ((tag, _) in options) {
             compose.onNodeWithTag(tag).assertHasClickAction()
@@ -62,15 +63,14 @@ class SettingsPresentationTest {
             assertTouchTarget(tag)
         }
         val horizontal = options.map { compose.onNodeWithTag(it.first).fetchSemanticsNode().boundsInRoot }
-        assertEquals(horizontal[0].top, horizontal[1].top, 1f)
-        assertEquals(horizontal[1].top, horizontal[2].top, 1f)
+        horizontal.forEach { assertEquals(horizontal.first().top, it.top, 1f) }
         for ((tag, mode) in options.drop(1) + options.take(1)) {
             compose.onNodeWithTag(tag).performClick().assertIsSelected()
             options.filter { it.first != tag }.forEach { compose.onNodeWithTag(it.first).assertIsNotSelected() }
             compose.runOnIdle { assertEquals(mode, selected.last()); assertEquals(mode, ui.value.settings.theme) }
         }
         compose.onNodeWithTag("settingsAccounts").performScrollTo().assertHasClickAction().performClick()
-        compose.runOnIdle { assertEquals(1, accountOpens); assertEquals(3, selected.size) }
+        compose.runOnIdle { assertEquals(1, accountOpens); assertEquals(options.size, selected.size) }
     }
 
     @Test fun storageAndAppInformationStayReadOnlyWhileClearIsAnExplicitAction() {
@@ -150,7 +150,8 @@ class SettingsPresentationTest {
     @Test fun narrowLargeFontReflowsThemeChoicesAndPreservesReadableActions() {
         width.value = 320.dp
         start()
-        for (tag in listOf("themeSystem", "themeLight", "themeDark")) assertTouchTarget(tag)
+        val tags = listOf("themeSystem", "themeLight", "themeDark", "themeSpring", "themeAutumn")
+        for (tag in tags) assertTouchTarget(tag)
         assertNoTextOverflow()
         saveScreenshot("settings-narrow-light.png")
 
@@ -159,11 +160,9 @@ class SettingsPresentationTest {
             val account = ui.value.accounts.single().copy(displayName = "用于检查大字体自动换行的较长账号名称")
             ui.value = ui.value.copy(accounts = listOf(account))
         }
-        val stacked = listOf("themeSystem", "themeLight", "themeDark")
-            .map { compose.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot }
-        assertTrue(stacked[0].bottom <= stacked[1].top)
-        assertTrue(stacked[1].bottom <= stacked[2].top)
-        for (tag in listOf("themeSystem", "themeLight", "themeDark")) assertTouchTarget(tag)
+        val stacked = tags.map { compose.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot }
+        stacked.zipWithNext().forEach { (above, below) -> assertTrue(above.bottom <= below.top) }
+        for (tag in tags) assertTouchTarget(tag)
         assertNoTextOverflow()
         saveScreenshot("settings-narrow-large-font-top.png")
         compose.onNodeWithTag("settingsAccounts").performScrollTo().assertIsDisplayed()
@@ -265,7 +264,8 @@ class SettingsPresentationTest {
     ) {
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale.value)) {
-                MemaoTheme(darkTheme = ui.value.settings.theme == ThemeMode.DARK) {
+                val theme = ui.value.settings.theme
+                MemaoTheme(darkTheme = theme == ThemeMode.DARK, theme = theme) {
                     Box(Modifier.requiredWidth(width.value).requiredHeight(760.dp)
                         .background(LocalMemaoColors.current.background).testTag("settings-fixture")) {
                         SettingsContent(ui.value, onTheme, onAccounts, onLoadCache, onClearCache, appUpdate = appUpdate)

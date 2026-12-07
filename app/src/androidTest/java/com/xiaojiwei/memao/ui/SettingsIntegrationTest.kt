@@ -1,6 +1,7 @@
 package com.xiaojiwei.memao.ui
 
 import android.content.Context
+import android.content.res.Configuration
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
@@ -8,6 +9,8 @@ import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
@@ -93,9 +96,19 @@ class SettingsIntegrationTest {
         assertTrue(before.ordinaryBytes > 0)
         assertTrue(before.protectedBytes > 0)
 
-        compose.onNodeWithTag("themeDark").performScrollTo().performClick()
-        compose.waitUntil(5_000) { vm.state.settings.theme == ThemeMode.DARK }
-        compose.onNodeWithTag("themeDark").assertIsSelected()
+        val nightMode = compose.activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val dark = nightMode == Configuration.UI_MODE_NIGHT_YES
+        val springFill = if (dark) Color(0xFF263E36) else Color(0xFFDFEAE3)
+        val autumnFill = if (dark) Color(0xFF492F24) else Color(0xFFF2DDC5)
+        for ((tag, theme, fill) in listOf(
+            Triple("themeSpring", ThemeMode.SPRING, springFill),
+            Triple("themeAutumn", ThemeMode.AUTUMN, autumnFill),
+        )) {
+            val option = compose.onNodeWithTag(tag).performScrollTo().performClick()
+            compose.waitUntil(5_000) { vm.state.settings.theme == theme }
+            val pixels = option.assertIsSelected().captureToImage().toPixelMap()
+            assertEquals(fill, pixels[pixels.width / 4, pixels.height / 2])
+        }
         compose.onNodeWithTag("settingsAccounts").performScrollTo().performClick()
         compose.waitUntil(5_000) { vm.state.page == UiPage.ACCOUNTS }
         compose.onNodeWithTag("pageTitle").assertTextEquals("服务器账号")
@@ -123,7 +136,7 @@ class SettingsIntegrationTest {
         runBlocking { repo.close() }
         repository = null
         val reopened = openRepository()
-        assertEquals(ThemeMode.DARK, reopened.settings.value.theme)
+        assertEquals(ThemeMode.AUTUMN, reopened.settings.value.theme)
         runBlocking {
             assertEquals(before.protectedBytes, reopened.cacheReport().protectedBytes)
             drafts.forEachIndexed { index, draft ->

@@ -212,9 +212,13 @@ private fun SyncConflictPage(operation: SyncOperation, acting: Boolean, error: S
                             .padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(Modifier.size(24.dp).background(if (choice == option) colors.strong else colors.soft, RoundedCornerShape(12.dp)),
+                        val shape = RoundedCornerShape(12.dp)
+                        val indicator = if (choice == option) {
+                            Modifier.background(colors.action.selected, shape).border(1.dp, colors.action.floatingEdge, shape)
+                        } else Modifier.background(colors.soft, shape)
+                        Box(Modifier.size(24.dp).then(indicator),
                             contentAlignment = Alignment.Center) {
-                            if (choice == option) LineIcon(MmIcon.CHECK, Modifier.size(16.dp), colors.onStrong)
+                            if (choice == option) LineIcon(MmIcon.CHECK, Modifier.size(16.dp), colors.action.content)
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {

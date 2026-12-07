@@ -51,13 +51,19 @@ fun MmIconButton(icon: MmIcon, label: String, enabled: Boolean = true, danger: B
 }
 
 @Composable
-fun MmButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, primary: Boolean = false, enabled: Boolean = true, danger: Boolean = false, icon: MmIcon? = null) {
+fun MmButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, primary: Boolean = false, enabled: Boolean = true, danger: Boolean = false, icon: MmIcon? = null, selected: Boolean = false) {
     val c = LocalMemaoColors.current
-    Row(modifier.heightIn(min=48.dp).alpha(if(enabled)1f else .4f).clip(RoundedCornerShape(8.dp))
-        .then(if(primary)Modifier.background(c.strong) else Modifier)
+    val shape = RoundedCornerShape(8.dp)
+    val surface = when {
+        selected -> Modifier.background(c.action.selected).border(1.dp, c.action.floatingEdge, shape)
+        primary -> Modifier.background(c.action.fill)
+        else -> Modifier
+    }
+    Row(modifier.heightIn(min=48.dp).alpha(if(enabled)1f else .4f).clip(shape)
+        .then(surface)
         .clickable(enabled=enabled,role=Role.Button,onClick=onClick).padding(horizontal=14.dp,vertical=10.dp),
         horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
-        val color=if(primary)c.onStrong else if(danger)c.danger else c.ink
+        val color=if(primary||selected)c.action.content else if(danger)c.danger else c.ink
         if(icon!=null){LineIcon(icon,tint=color);if(label.isNotBlank())Spacer(Modifier.width(8.dp))}
         if(label.isNotBlank())Text(label,color=color,fontSize=13.sp)
     }

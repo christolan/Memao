@@ -72,7 +72,7 @@ fun LoginPage(
                                     }
                                 },Modifier.weight(1f).testTag(if(method)"passwordLogin" else "tokenLogin")
                                     .semantics { selected=passwordLogin==method },
-                                    primary=passwordLogin==method,enabled=!s.busy)
+                                    selected=passwordLogin==method,enabled=!s.busy)
                             }
                         }
                     }

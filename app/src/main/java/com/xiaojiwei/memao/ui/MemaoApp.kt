@@ -46,7 +46,11 @@ internal val LocalDockClearance = compositionLocalOf { 0.dp }
 @OptIn(ExperimentalLayoutApi::class)
 fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?=null,onConnect:(String,String)->Unit) {
     val s=vm.state
-    val dark=when(s.settings.theme){ThemeMode.SYSTEM->androidx.compose.foundation.isSystemInDarkTheme();ThemeMode.DARK->true;ThemeMode.LIGHT->false}
+    val dark=when(s.settings.theme){
+        ThemeMode.DARK->true
+        ThemeMode.LIGHT->false
+        else->androidx.compose.foundation.isSystemInDarkTheme()
+    }
     val view=LocalView.current
     SideEffect {
         activityOf(view.context)?.window?.let {window->
@@ -56,7 +60,7 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
             }
         }
     }
-    MemaoTheme(dark) {
+    MemaoTheme(dark, s.settings.theme) {
         val owner=LocalLifecycleOwner.current
         DisposableEffect(owner,vm) {
             owner.lifecycle.addObserver(vm.audio)
@@ -164,12 +168,12 @@ private fun PhoneDock(s: MemaoUiState, vm: MemaoViewModel, height: Dp, modifier:
             DockDestination("设置", MmIcon.SETTINGS, "navSettings", s.page == UiPage.SETTINGS) { vm.navigate(UiPage.SETTINGS) }
         }
         Box(
-            Modifier.size(64.dp).alpha(if(enabled)1f else .4f).memaoSolid(CircleShape)
+            Modifier.size(64.dp).alpha(if(enabled)1f else .4f).memaoFloatingAction(CircleShape)
                 .clickable(enabled=enabled,role=Role.Button,onClick=vm::newDraft)
                 .testTag("newMemo").semantics {contentDescription="记录"},
             contentAlignment=Alignment.Center,
         ) {
-            LineIcon(MmIcon.PLUS,tint=colors.onStrong)
+            LineIcon(MmIcon.PLUS,tint=colors.action.content)
         }
     }
 }

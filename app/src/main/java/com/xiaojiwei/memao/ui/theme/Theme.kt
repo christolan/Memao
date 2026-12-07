@@ -11,6 +11,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import com.xiaojiwei.memao.model.ThemeMode
 
 @OptIn(ExperimentalMaterial3Api::class)
 private val MemaoRippleConfiguration = RippleDefaults.RippleAlpha.let { defaults ->
@@ -25,8 +26,12 @@ private val MemaoRippleConfiguration = RippleDefaults.RippleAlpha.let { defaults
 /** Material supplies text/selection primitives; visible components use Memao's own styling. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MemaoTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val c = if (darkTheme) DarkColors else LightColors
+fun MemaoTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    theme: ThemeMode = ThemeMode.SYSTEM,
+    content: @Composable () -> Unit,
+) {
+    val c = memaoColors(darkTheme, theme)
     val scheme = if (darkTheme) darkColorScheme(
         primary = c.ink, onPrimary = c.background, secondary = c.secondary,
         background = c.background, onBackground = c.ink, surface = c.background,

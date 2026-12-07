@@ -7,15 +7,47 @@
 <title>Memao</title>
 <style>
   :root {
-    color-scheme: light;
-    --ink: #242629;
-    --secondary: #6b7076;
-    --meta: #5d6268;
-    --danger: #a12d34;
-    --solid: #202327;
-    --field: #e5e3de;
+    color-scheme: light dark;
+    --ink: light-dark(#242629, #eceeef);
+    --secondary: light-dark(#6b7076, #a9afb5);
+    --meta: light-dark(#5d6268, #b3b8be);
+    --danger: light-dark(#a12d34, #f2a5ab);
+    --solid: light-dark(#202327, #e7eaee);
+    --on-solid: light-dark(#fff, #1b1e21);
+    --field: light-dark(#e5e3de, #101214);
+    --glass-top: light-dark(#ffffff85, #ffffff1a);
+    --glass-bottom: light-dark(#ffffff47, #ffffff0e);
+    --glass-edge: light-dark(#ffffffbd, #ffffff24);
+    --glass-content: light-dark(#ffffffb8, #222529e0);
+    --glass-floating: light-dark(#f3f2effe, #282a2cfe);
+    --control-fill: var(--solid);
+    --control-selected: var(--solid);
+    --control-ink: var(--on-solid);
+    --control-top: var(--solid);
+    --control-bottom: var(--solid);
+    --control-edge: transparent;
     --inset: 16px;
   }
+  :root[data-appearance="light"] { color-scheme: light; }
+  :root[data-appearance="dark"] { color-scheme: dark; }
+  :root[data-appearance="spring"] {
+    --control-fill: light-dark(#c9dfd2, #345349);
+    --control-selected: light-dark(#dfeae3, #263e36);
+    --control-ink: light-dark(#203a31, #edf5ee);
+    --control-top: light-dark(#dbe9df, #3a584e);
+    --control-bottom: light-dark(#bbd5c7, #29453d);
+    --control-edge: light-dark(#f6fffa, #75998a);
+  }
+  :root[data-appearance="autumn"] {
+    --control-fill: light-dark(#edc29a, #704833);
+    --control-selected: light-dark(#f2ddc5, #492f24);
+    --control-ink: light-dark(#452b20, #fff0df);
+    --control-top: light-dark(#f8e0bf, #85563e);
+    --control-bottom: light-dark(#e7b58b, #603c2c);
+    --control-edge: light-dark(#fff5e7, #b77f5e);
+  }
+  .mark path:first-child { fill: var(--ink); }
+  .mark path:last-child { fill: light-dark(#454749, #b3b8be); }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { height: 100%; }
@@ -34,16 +66,16 @@
     inset: 0;
     overflow: hidden;
     background:
-      radial-gradient(820px 520px at -6% -8%, #f4ead8 0%, transparent 56%),
-      radial-gradient(680px 520px at 108% 0%, #c9dfd2 0%, transparent 52%),
-      radial-gradient(620px 460px at 84% 108%, #efd7c4 0%, transparent 50%),
-      radial-gradient(480px 420px at 0% 72%, #d4e0ec 0%, transparent 48%),
+      radial-gradient(820px 520px at -6% -8%, light-dark(#f4ead8, #211c19) 0%, transparent 56%),
+      radial-gradient(680px 520px at 108% 0%, light-dark(#c9dfd2, #172522) 0%, transparent 52%),
+      radial-gradient(620px 460px at 84% 108%, light-dark(#efd7c4, #2a211d) 0%, transparent 50%),
+      radial-gradient(480px 420px at 0% 72%, light-dark(#d4e0ec, #1a2331) 0%, transparent 48%),
       var(--field);
   }
   .orb { position: absolute; border-radius: 50%; filter: blur(28px); }
-  .o1 { width: 240px; height: 240px; background: #b7d4c4; top: 72px; right: -70px; }
-  .o2 { width: 280px; height: 220px; background: #f0c9a8; bottom: 120px; left: -90px; }
-  .o3 { width: 180px; height: 180px; background: #c9d4ea; top: 46%; left: 18%; opacity: 0.9; }
+  .o1 { width: 240px; height: 240px; background: light-dark(#b7d4c4, #1e3330); top: 72px; right: -70px; }
+  .o2 { width: 280px; height: 220px; background: light-dark(#f0c9a8, #3a2e28); bottom: 120px; left: -90px; }
+  .o3 { width: 180px; height: 180px; background: light-dark(#c9d4ea, #243044); top: 46%; left: 18%; opacity: 0.9; }
   .app {
     position: relative;
     width: min(100%, 480px);
@@ -52,19 +84,23 @@
     overflow: hidden;
   }
   .glass {
-    background: linear-gradient(180deg, rgba(255,255,255,0.52), rgba(255,255,255,0.28));
-    border: 1px solid rgba(255,255,255,0.74);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.82), 0 12px 32px rgba(48, 44, 38, 0.1);
+    background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+    border: 1px solid var(--glass-edge);
+    box-shadow: inset 0 1px 0 var(--glass-edge), 0 12px 32px rgba(48, 44, 38, 0.1);
     backdrop-filter: blur(26px) saturate(1.7);
     -webkit-backdrop-filter: blur(26px) saturate(1.7);
   }
   :is(.top, .dock, .toolbar) .glass {
-    background: linear-gradient(180deg, rgba(243, 242, 239, 0.995), rgba(243, 242, 239, 0.99));
+    background: var(--glass-floating);
   }
   .solid {
-    background: var(--solid);
-    color: #fff;
+    background: var(--control-fill);
+    color: var(--control-ink);
     box-shadow: 0 12px 28px rgba(32, 35, 39, 0.28);
+  }
+  :is(.save, .compose).solid {
+    background: linear-gradient(180deg, var(--control-top), var(--control-bottom));
+    box-shadow: inset 0 0 0 1px var(--control-edge), 0 8px 20px #20232728;
   }
   .top, .dock, .toolbar { position: absolute; left: var(--inset); right: var(--inset); z-index: 3; pointer-events: none; }
   .top { top: calc(env(safe-area-inset-top) + 10px); }
@@ -125,7 +161,7 @@
     margin: 0 auto;
     padding: 12px var(--inset) calc(env(safe-area-inset-bottom) + 16px);
     border-radius: 28px 28px 0 0;
-    background: rgba(248, 247, 243, 0.96);
+    background: var(--glass-floating);
     color: var(--ink);
   }
   .tag-sheet::backdrop { background: rgba(36, 38, 41, 0.32); }
@@ -233,17 +269,17 @@
     font-size: 14px;
   }
   .segment button.on {
-    background: var(--solid);
-    color: #fff;
+    background: var(--control-selected);
+    color: var(--control-ink);
     border-color: transparent;
-    box-shadow: none;
+    box-shadow: inset 0 0 0 1px var(--control-edge);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
   .card {
     border-radius: 28px;
     padding: 14px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.5));
+    background: var(--glass-content);
   }
   .meta {
     min-height: 28px;
@@ -312,7 +348,7 @@
   .audio {
     margin-top: 12px;
     border-radius: 14px;
-    background: rgba(255,255,255,0.42);
+    background: var(--glass-top);
     display: flex;
     align-items: center;
     gap: 12px;
@@ -356,7 +392,7 @@
   }
   .nav .i { width: 20px; height: 20px; }
   .nav button.on {
-    background: rgba(255,255,255,0.82);
+    background: var(--glass-floating);
     color: var(--ink);
     box-shadow: 0 1px 2px rgba(36, 38, 41, 0.06);
   }
@@ -372,7 +408,7 @@
     border-radius: 28px;
     padding: 18px 16px;
     min-height: 58dvh;
-    background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.5));
+    background: var(--glass-content);
     display: flex;
     flex-direction: column;
   }
@@ -395,8 +431,12 @@
     place-items: center;
   }
   .status { margin-left: auto; padding-right: 8px; color: var(--secondary); font-size: 12px; }
-  .segment { height: 48px; border-radius: 24px; padding: 4px; display: grid; grid-template-columns: repeat(3, 1fr); }
-  .segment button { border-radius: 20px; font-size: 14px; color: var(--secondary); }
+  .segment { border-radius: 24px; padding: 4px; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .segment button { min-height: 44px; border-radius: 20px; font-size: 14px; color: var(--secondary); }
+  @media (max-width: 389px) {
+    .segment { grid-template-columns: 1fr; }
+    .segment button { text-align: start; padding-inline: 8px; }
+  }
   .rows { border-radius: 28px; padding: 8px; display: flex; flex-direction: column; }
   .row {
     min-height: 52px;
@@ -416,7 +456,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.5));
+    background: var(--glass-content);
   }
   .about strong { font-size: 17px; font-weight: 600; }
   .about span { color: var(--secondary); font-size: 13px; }
@@ -614,13 +654,16 @@
 
     <section class="page" data-page="settings">
       <p class="kicker">外观</p>
-      <div class="segment glass" role="radiogroup" aria-label="外观">
-        <button type="button">跟随系统</button>
-        <button class="on" type="button">浅色</button>
-        <button type="button">深色</button>
+      <div class="segment glass" role="group" aria-label="外观">
+        <button class="on" type="button" data-appearance="system" aria-pressed="true">跟随系统</button>
+        <button type="button" data-appearance="light" aria-pressed="false">浅色</button>
+        <button type="button" data-appearance="dark" aria-pressed="false">深色</button>
+        <button type="button" data-appearance="spring" aria-pressed="false">春</button>
+        <button type="button" data-appearance="autumn" aria-pressed="false">秋</button>
       </div>
+      <p class="kicker">归档</p>
       <div class="rows glass">
-        <button class="row" type="button" data-go="archive"><span>归档</span><span class="side"><svg class="i sm"><use href="#i-next"/></svg></span></button>
+        <button class="row" type="button" data-go="archive"><span>已归档的笔记</span><span class="side"><svg class="i sm"><use href="#i-next"/></svg></span></button>
       </div>
       <p class="kicker">服务器</p>
       <div class="rows glass">
@@ -636,7 +679,7 @@
       <div class="about glass">
         <strong>Memao</strong>
         <span>记录生活里的小事</span>
-        <span>0.6.0 · 简体中文</span>
+        <span>0.8.5 · 简体中文</span>
       </div>
     </section>
 
@@ -807,10 +850,14 @@
       button.textContent = open ? "收起" : "全文";
     });
   });
-  document.querySelectorAll(".segment button").forEach((button) => {
+  const appearances = document.querySelectorAll(".segment [data-appearance]");
+  appearances.forEach((button) => {
     button.addEventListener("click", () => {
-      button.parentElement.querySelectorAll("button").forEach((item) => item.classList.remove("on"));
-      button.classList.add("on");
+      document.documentElement.dataset.appearance = button.dataset.appearance;
+      appearances.forEach((item) => {
+        item.classList.toggle("on", item === button);
+        item.setAttribute("aria-pressed", String(item === button));
+      });
     });
   });
   const input = document.querySelector('[data-bar="search"] input');

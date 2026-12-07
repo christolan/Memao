@@ -109,8 +109,9 @@ fun SettingsContent(
                 SettingsThemeOptions(s.settings.theme, onTheme)
 
                 if (onArchive != null) {
+                    SettingsHeading("归档", Modifier.padding(top = 6.dp))
                     SettingsGroup {
-                        SettingsLinkRow("归档", "", "settingsArchive", onArchive)
+                        SettingsLinkRow("已归档的笔记", "", "settingsArchive", onArchive)
                     }
                 }
 
@@ -265,15 +266,20 @@ internal fun SettingsUpdate(
 
 @Composable
 private fun SettingsThemeOptions(selected:ThemeMode,onTheme:(ThemeMode)->Unit) {
-    val c=LocalMemaoColors.current
-    val options=listOf(Triple(ThemeMode.SYSTEM,"跟随系统","themeSystem"),Triple(ThemeMode.LIGHT,"浅色","themeLight"),Triple(ThemeMode.DARK,"深色","themeDark"))
+    val options=listOf(
+        Triple(ThemeMode.SYSTEM,"跟随系统","themeSystem"),
+        Triple(ThemeMode.LIGHT,"浅色","themeLight"),
+        Triple(ThemeMode.DARK,"深色","themeDark"),
+        Triple(ThemeMode.SPRING,"春","themeSpring"),
+        Triple(ThemeMode.AUTUMN,"秋","themeAutumn"),
+    )
     val style=MaterialTheme.typography.bodyMedium.copy(fontSize=14.sp,lineHeight=22.sp,fontWeight=FontWeight.Medium)
     val measurer=rememberTextMeasurer()
     val density=LocalDensity.current
     val longestLabel=options.maxOf {measurer.measure(AnnotatedString(it.second),style=style,softWrap=false,maxLines=1).size.width}
-    val minimumOptionWidth=with(density){longestLabel.toDp()}+16.dp
+    val minimumOptionWidth=maxOf(48.dp,with(density){longestLabel.toDp()}+16.dp)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val horizontal=maxWidth>=minimumOptionWidth*3+16.dp
+        val horizontal=maxWidth>=minimumOptionWidth*options.size+8.dp
         val container=Modifier.fillMaxWidth().testTag(if(horizontal)"settingsThemeHorizontal" else "settingsThemeVertical")
             .selectableGroup().memaoGlass(RoundedCornerShape(24.dp)).padding(horizontal = 4.dp)
         if(horizontal) {
@@ -295,15 +301,16 @@ private fun SettingsThemeOptions(selected:ThemeMode,onTheme:(ThemeMode)->Unit) {
 @Composable
 private fun SettingsThemeOption(label:String,tag:String,selected:Boolean,horizontal:Boolean,style:TextStyle,onClick:()->Unit,modifier:Modifier) {
     val c=LocalMemaoColors.current
-    val foreground = if (selected) c.onStrong else c.secondary
+    val foreground = if (selected) c.action.content else c.secondary
+    val shape = RoundedCornerShape(20.dp)
     Box(
         modifier.heightIn(min = 48.dp).testTag(tag)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(vertical = 4.dp),
     ) {
         Box(
-            Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp))
-                .background(if (selected) c.strong else Color.Transparent)
+            Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(shape)
+                .then(if (selected) Modifier.background(c.action.selected).border(1.dp, c.action.floatingEdge, shape) else Modifier)
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             contentAlignment = if (horizontal) Alignment.Center else Alignment.CenterStart,
         ) {

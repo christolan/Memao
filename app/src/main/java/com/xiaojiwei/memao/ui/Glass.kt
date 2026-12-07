@@ -34,22 +34,26 @@ internal fun Modifier.memaoFloatingGlass(shape: Shape): Modifier {
 }
 
 @Composable
-private fun Modifier.glassSurface(shape: Shape, top: Color, bottom: Color): Modifier {
+private fun Modifier.glassSurface(shape: Shape, top: Color, bottom: Color, border: Color = LocalMemaoColors.current.glassBorder): Modifier {
     val colors = LocalMemaoColors.current
     val edge = colors.ink.copy(alpha = 0.10f)
     return shadow(10.dp, shape, clip = false, ambientColor = edge, spotColor = edge)
         .clip(shape)
         .background(Brush.verticalGradient(listOf(top, bottom)))
-        .border(1.dp, colors.glassBorder, shape)
+        .border(1.dp, border, shape)
 }
 
 @Composable
-fun Modifier.memaoSolid(shape: Shape): Modifier {
+internal fun Modifier.memaoFloatingAction(shape: Shape): Modifier {
     val colors = LocalMemaoColors.current
+    val action = colors.action
+    if (action.floatingEdge != Color.Transparent) {
+        return glassSurface(shape, action.floatingTop, action.floatingBottom, action.floatingEdge)
+    }
     val shadow = colors.ink.copy(alpha = .25f)
     return shadow(12.dp, shape, clip = false, ambientColor = shadow, spotColor = shadow)
         .clip(shape)
-        .background(colors.strong)
+        .background(action.fill)
 }
 
 @Composable

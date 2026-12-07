@@ -97,7 +97,7 @@ fun EditorPage(
                     },
                 ) {
                     val canSave = editable && !draft.empty
-                    val saveSurface = if (canSave) Modifier.memaoSolid(CircleShape) else Modifier.memaoFloatingGlass(CircleShape)
+                    val saveSurface = if (canSave) Modifier.memaoFloatingAction(CircleShape) else Modifier.memaoFloatingGlass(CircleShape)
                     Box(
                         Modifier.heightIn(min = 52.dp).then(saveSurface)
                             .clickable(enabled = canSave, role = Role.Button) {
@@ -107,7 +107,7 @@ fun EditorPage(
                             .testTag("sendMemo").padding(horizontal = 18.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("保存", color = if (canSave) c.onStrong else c.secondary, fontSize = 15.sp)
+                        Text("保存", color = if (canSave) c.action.content else c.secondary, fontSize = 15.sp)
                     }
                 }
                 s.error?.let {
