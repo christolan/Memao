@@ -136,7 +136,7 @@ class UiPresentationTest {
     @Test fun foldedMarkdownFadesOnlyTheEndInBothThemes() {
         val dark = mutableStateOf(false)
         val expanded = mutableStateOf(false)
-        val content = (1..8).joinToString("\n") { "笔记第 $it 行的正文" }
+        val content = "笔记正文".repeat(48)
         compose.setContent {
             MemaoTheme(darkTheme = dark.value) {
                 Box(Modifier.width(320.dp).background(LocalMemaoColors.current.background).testTag("fadeFixture")) {
@@ -146,11 +146,11 @@ class UiPresentationTest {
         }
         val surface = compose.onNodeWithTag("fadeFixture")
         val fade = compose.onNodeWithTag("memoFoldFade", useUnmergedTree = true)
-        fun contrast(pixels: PixelMap, from: Int, to: Int): Double {
+        fun contrast(pixels: PixelMap, left: Int, top: Int, right: Int, bottom: Int): Double {
             val background = pixels[pixels.width - 1, 0].red
             var total = 0.0
-            for (y in from until to) {
-                for (x in 0 until pixels.width) total += abs(pixels[x, y].red - background)
+            for (y in top until bottom) {
+                for (x in left until right) total += abs(pixels[x, y].red - background)
             }
             return total
         }
@@ -158,15 +158,22 @@ class UiPresentationTest {
             compose.runOnIdle { dark.value = darkMode; expanded.value = false }
             fade.assertExists()
             val folded = surface.captureToImage().toPixelMap()
+            val button = compose.onNodeWithText("展开").getUnclippedBoundsInRoot()
+            val buttonLeft = button.left - surface.getUnclippedBoundsInRoot().left
+            val fadeEnd = with(compose.density) { (buttonLeft - 12.dp).roundToPx() }
+            val fadeStart = fadeEnd - with(compose.density) { 42.dp.roundToPx() }
+            val lastLineTop = folded.height - with(compose.density) { 26.dp.roundToPx() }
             compose.runOnIdle { expanded.value = true }
             fade.assertDoesNotExist()
             val full = surface.captureToImage().toPixelMap()
-            val start = folded.height - with(compose.density) { 24.dp.roundToPx() }
-            val sharpContrast = contrast(full, 0, start)
-            val lastLineContrast = contrast(full, start, folded.height)
-            assertTrue(sharpContrast > 0 && lastLineContrast > 0)
-            assertEquals(sharpContrast, contrast(folded, 0, start), sharpContrast * 0.05)
-            assertTrue(contrast(folded, start, folded.height) in 0.01..lastLineContrast * 0.8)
+            val upperContrast = contrast(full, 0, 0, folded.width, lastLineTop)
+            assertEquals(upperContrast, contrast(folded, 0, 0, folded.width, lastLineTop), upperContrast * 0.05)
+            val leftContrast = contrast(full, 0, lastLineTop, fadeStart, folded.height)
+            assertEquals(leftContrast, contrast(folded, 0, lastLineTop, fadeStart, folded.height), leftContrast * 0.05)
+            val fadeContrast = contrast(full, fadeStart, lastLineTop, fadeEnd, folded.height)
+            assertTrue(contrast(folded, fadeStart, lastLineTop, fadeEnd, folded.height) in 0.01..fadeContrast * 0.8)
+            val gapRight = with(compose.density) { buttonLeft.roundToPx() }
+            assertEquals(0.0, contrast(folded, fadeEnd + 1, lastLineTop, gapRight - 1, folded.height), 0.01)
         }
     }
 

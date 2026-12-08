@@ -260,12 +260,14 @@ class StartupNavigationTest {
         saveScreenshot("memo-markdown-six-lines.png")
         val fade = compose.onNodeWithTag("memoFoldFade", useUnmergedTree = true)
         fade.assertExists()
-        compose.onNodeWithText("全文").assertIsDisplayed().performClick()
+        compose.onNodeWithText("展开").assertIsDisplayed().performClick()
         fade.assertDoesNotExist()
         compose.onNodeWithText("第八行正文").assertExists()
         assertTrue(renderedBodyLines(gateway.memo.name) >= 8)
         saveScreenshot("memo-markdown-expanded.png")
-        compose.onNodeWithText("收起").assertIsDisplayed().performClick()
+        compose.onNodeWithText("展开").assertDoesNotExist()
+        compose.onNodeWithText("收起").assertDoesNotExist()
+        compose.onNodeWithTag("memo:${gateway.memo.name}").performTouchInput { click(Offset(centerX, 12f)) }
         fade.assertExists()
         assertEquals(6, renderedBodyLines(gateway.memo.name))
         compose.onNodeWithText("第八行正文").assertDoesNotExist()
@@ -365,11 +367,18 @@ class StartupNavigationTest {
                 assertEquals(14f, (headerBounds.top - cardBounds.top).value, 1f)
                 assertEquals(28f, (headerBounds.bottom - headerBounds.top).value, 1f)
                 assertEquals(10f, (bodyBounds.top - headerBounds.bottom).value, 1f)
-                val disclosure = compose.onNodeWithText(if (expanded) "收起" else "全文").getUnclippedBoundsInRoot()
-                assertEquals(bodyBounds.bottom.value, disclosure.top.value, 1f)
-                assertEquals(12f, (imageBounds.top - disclosure.bottom).value, 1f)
+                val disclosure = compose.onNodeWithText("展开")
+                assertEquals(12f, (imageBounds.top - bodyBounds.bottom).value, 1f)
                 if (!expanded) {
+                    val disclosureBounds = disclosure.getUnclippedBoundsInRoot()
+                    val rightmostText = (0 until bodyLayout.lineCount).maxOf(bodyLayout::getLineRight)
+                    val textRight = bodyBounds.left + with(compose.density) { rightmostText.toDp() }
+                    assertEquals(textRight.value, disclosureBounds.right.value, 1f)
+                    assertEquals(bodyBounds.bottom.value, disclosureBounds.bottom.value, 1f)
+                    assertEquals(bodyLayout.layoutInput.style.fontSize, textLayout(disclosure).layoutInput.style.fontSize)
                     assertEquals(bodyBounds.bottom.value, fade.getUnclippedBoundsInRoot().bottom.value, 1f)
+                } else {
+                    disclosure.assertDoesNotExist()
                 }
                 assertEquals(14f, (cardBounds.bottom - imageBounds.bottom).value, 1f)
                 assertEquals(timeBounds.left.value, bodyBounds.left.value, 1f)

@@ -256,15 +256,6 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
             if(memo.content.isNotBlank())FoldableMarkdown(memo.content,expanded,{overflowing=it},toggle,edit,compact=compact,tags=memo.tags,onTagClick=vm::filterByBodyTag)
             else Text(if(memo.attachments.any {it.isImage})"图片记录" else "音频记录",color=c.secondary,style=noteTextStyle)
         }
-        if (overflowing) {
-            Box(
-                Modifier.align(Alignment.End).heightIn(min = 36.dp)
-                    .clickable(role = Role.Button, onClick = onToggle).padding(horizontal = 6.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(if (expanded) "收起" else "全文", color = c.memoMetadata, fontSize = 13.sp)
-            }
-        }
         if(memo.attachments.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
             AttachmentList(memo.attachments.map(vm::media),audio,{vm.loadMedia(it)},{vm.loadMedia(it,true)},vm.audio::seekTo,onGallery,feedLayout=true)
