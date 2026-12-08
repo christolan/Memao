@@ -101,10 +101,10 @@ fun SettingsContent(
 ) {
     val c=LocalMemaoColors.current
     FloatingTopLayout(modifier.fillMaxSize(), topBar = { MmTopBar("设置") }) { topInset ->
-        Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),contentAlignment=Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize().padding(top = topInset + 8.dp).verticalScroll(rememberScrollState()),contentAlignment=Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 640.dp).fillMaxWidth().testTag("settingsBody")
-                    .padding(start = 16.dp, top = topInset + 14.dp, end = 16.dp, bottom = 16.dp + LocalDockClearance.current),
+                    .padding(start = TabHorizontalInset, end = TabHorizontalInset, bottom = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 SettingsHeading("外观")

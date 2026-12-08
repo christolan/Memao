@@ -40,7 +40,8 @@ import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 import com.xiaojiwei.memao.ui.theme.MemaoTheme
 import kotlinx.coroutines.launch
 
-internal val LocalDockClearance = compositionLocalOf { 0.dp }
+private val DockButtonSize = 52.dp
+private val DockBottomInset = 8.dp
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -76,46 +77,46 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
             val gallery=s.gallery
             val showDock = s.accountId != null && !showDetail && gallery == null &&
                 s.page in setOf(UiPage.NOTES, UiPage.DRAFTS, UiPage.SETTINGS)
-            val dockHeight = maxOf(64.dp, 48.dp + with(LocalDensity.current) { 14.sp.toDp() })
-            val dockClearance = if (showDock) dockHeight + 10.dp else 0.dp
+            val dockHeight = maxOf(DockButtonSize, 32.dp + with(LocalDensity.current) { 14.sp.toDp() })
+            val dockClearance = if (showDock) dockHeight + DockBottomInset + 8.dp else 0.dp
             BackHandler(s.editor!=null||s.paneOpen||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ARCHIVE||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||(s.page==UiPage.LOGIN&&s.accountId!=null)) {
                 if(imeVisible)keyboard?.hide() else vm.back()
             }
             val audio by vm.audio.state.collectAsStateWithLifecycle()
             val showGallery:(List<MediaDisplay>,Int)->Unit=vm::showGallery
             Box(Modifier.fillMaxSize().safeDrawingPadding().testTag("navigationShell")) {
-                CompositionLocalProvider(LocalDockClearance provides dockClearance) {
-                    Column(Modifier.fillMaxSize()) {
-                        if(s.page==UiPage.LOGIN) {
-                            LoginPage(s,onConnect,if(s.accountId!=null)({vm.back()})else null,Modifier.weight(1f),
-                                onPasswordConnect,onMethodChange={vm.loginError(null)})
-                        } else if(s.page==UiPage.ACCOUNTS&&s.editor==null) {
-                            AccountsPage(vm,Modifier.weight(1f))
-                        } else if(s.page==UiPage.SETTINGS&&s.editor==null) {
-                            SettingsPage(vm,Modifier.weight(1f))
-                        } else if(s.page==UiPage.SYNC&&s.editor==null) {
-                            SyncPage(vm,Modifier.weight(1f))
-                        } else {
-                            AdaptivePanes(
-                                showDetail=showDetail,
-                                modifier=Modifier.weight(1f).fillMaxWidth(),
-                                feed={
-                                    when(s.page) {
-                                        UiPage.DRAFTS->DraftsPage(vm,vm.drafts,false)
-                                        UiPage.ARCHIVE->ArchivePage(vm,vm.archive,audio,showGallery,false)
-                                        UiPage.SEARCH->SearchPage(vm,vm.search,audio,showGallery,false)
-                                        else->NotesPage(vm,vm.notes,audio,showGallery,false)
-                                    }
-                                },
-                                detail={DetailPane(vm,audio,showGallery,true)},
-                            )
-                        }
+                Column(Modifier.fillMaxSize().padding(bottom = dockClearance)) {
+                    if(s.page==UiPage.LOGIN) {
+                        LoginPage(s,onConnect,if(s.accountId!=null)({vm.back()})else null,Modifier.weight(1f),
+                            onPasswordConnect,onMethodChange={vm.loginError(null)})
+                    } else if(s.page==UiPage.ACCOUNTS&&s.editor==null) {
+                        AccountsPage(vm,Modifier.weight(1f))
+                    } else if(s.page==UiPage.SETTINGS&&s.editor==null) {
+                        SettingsPage(vm,Modifier.weight(1f))
+                    } else if(s.page==UiPage.SYNC&&s.editor==null) {
+                        SyncPage(vm,Modifier.weight(1f))
+                    } else {
+                        AdaptivePanes(
+                            showDetail=showDetail,
+                            modifier=Modifier.weight(1f).fillMaxWidth(),
+                            feed={
+                                when(s.page) {
+                                    UiPage.DRAFTS->DraftsPage(vm,vm.drafts,false)
+                                    UiPage.ARCHIVE->ArchivePage(vm,vm.archive,audio,showGallery,false)
+                                    UiPage.SEARCH->SearchPage(vm,vm.search,audio,showGallery,false)
+                                    else->NotesPage(vm,vm.notes,audio,showGallery,false)
+                                }
+                            },
+                            detail={DetailPane(vm,audio,showGallery,true)},
+                        )
                     }
                 }
                 if (showDock) {
                     PhoneDock(
                         s, vm, dockHeight,
-                        Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+                        Modifier.align(Alignment.BottomCenter).padding(
+                            start = TabHorizontalInset, end = TabHorizontalInset, bottom = DockBottomInset,
+                        ),
                     )
                 }
                 s.message?.let { message ->
@@ -158,17 +159,17 @@ private fun AdaptivePanes(showDetail:Boolean,modifier:Modifier=Modifier,feed:@Co
 private fun PhoneDock(s: MemaoUiState, vm: MemaoViewModel, height: Dp, modifier: Modifier = Modifier) {
     val colors=LocalMemaoColors.current
     val enabled=s.accountId!=null&&!s.sending&&!s.importing
-    Row(modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+    Row(modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         Row(
             Modifier.weight(1f).height(height)
-                .memaoFloatingGlass(CircleShape).padding(6.dp),
+                .memaoFloatingGlass(CircleShape).padding(3.dp),
         ) {
             DockDestination("笔记", MmIcon.NOTES, "navNotes", s.page == UiPage.NOTES) { vm.navigate(UiPage.NOTES) }
             DockDestination("草稿", MmIcon.DRAFT, "navDrafts", s.page == UiPage.DRAFTS) { vm.navigate(UiPage.DRAFTS) }
             DockDestination("设置", MmIcon.SETTINGS, "navSettings", s.page == UiPage.SETTINGS) { vm.navigate(UiPage.SETTINGS) }
         }
         Box(
-            Modifier.size(64.dp).alpha(if(enabled)1f else .4f).memaoFloatingAction(CircleShape)
+            Modifier.size(DockButtonSize).alpha(if(enabled)1f else .4f).memaoFloatingAction(CircleShape)
                 .clickable(enabled=enabled,role=Role.Button,onClick=vm::newDraft)
                 .testTag("newMemo").semantics {contentDescription="记录"},
             contentAlignment=Alignment.Center,
@@ -186,9 +187,9 @@ private fun RowScope.DockDestination(label: String, icon: MmIcon, tag: String, s
         Modifier.weight(1f).fillMaxHeight().clip(CircleShape)
             .then(if (selected) Modifier.background(colors.background.copy(alpha = .82f)) else Modifier)
             .clickable(role = Role.Tab, onClick = onClick).semantics { this.selected = selected }.testTag(tag)
-            .padding(vertical = 6.dp),
+            .padding(vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     ) {
         LineIcon(icon, Modifier.size(20.dp), tint = tint)
         Text(label, color = tint, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 14.sp), maxLines = 1)

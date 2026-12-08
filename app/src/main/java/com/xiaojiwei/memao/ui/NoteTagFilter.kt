@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
@@ -34,6 +35,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 
 @Composable
@@ -42,19 +44,22 @@ internal fun NoteTagFilter(state: MemoListState, onTag: (String?) -> Unit, onUnt
     val label = if (state.untagged) "无标签" else state.tag?.let { "#$it" }
     val colors = LocalMemaoColors.current
     Row(
-        Modifier.height(52.dp).memaoFloatingGlass(RoundedCornerShape(26.dp)),
+        Modifier.heightIn(min = TabBarControlHeight).memaoFloatingGlass(RoundedCornerShape(22.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.weight(1f, fill = false).height(52.dp).testTag("openTagFilter")
+            Modifier.weight(1f, fill = false).heightIn(min = TabBarControlHeight).widthIn(min = 52.dp).testTag("openTagFilter")
                 .clickable(role = Role.Button, onClickLabel = "选择标签") { open = true }
-                .padding(start = 14.dp, end = if (label == null) 14.dp else 0.dp),
+                .padding(start = 12.dp, end = if (label == null) 12.dp else 0.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(label ?: "标签", color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label ?: "标签", color = colors.ink, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (label != null) {
-            MmIconButton(MmIcon.CLOSE, "清除标签筛选", modifier = Modifier.testTag("clearTagFilter")) { onTag(null) }
+            MmIconButton(
+                MmIcon.CLOSE, "清除标签筛选",
+                modifier = Modifier.size(TabBarControlHeight).testTag("clearTagFilter"),
+            ) { onTag(null) }
         }
     }
     if (open) {

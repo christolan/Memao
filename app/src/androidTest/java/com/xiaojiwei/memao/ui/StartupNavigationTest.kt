@@ -268,6 +268,7 @@ class StartupNavigationTest {
         val card = compose.onNodeWithTag("memoCard:${memo.name}", useUnmergedTree = true)
         val nextCard = compose.onNodeWithTag("memoCard:${followingMemo.name}", useUnmergedTree = true)
         val actions = compose.onNodeWithTag("memoActions:${memo.name}")
+        val composeButton = compose.onNodeWithTag("newMemo")
         val topBar = compose.onNode(hasTestTag("pageTopBar") and hasAnyAncestor(hasTestTag("feedPage")))
         val body = compose.onNode(
             hasTestTag("memoLineText") and hasAnyAncestor(hasTestTag("memo:${memo.name}")),
@@ -277,7 +278,7 @@ class StartupNavigationTest {
         val time = compose.onNodeWithTag("memoTime:${memo.name}", useUnmergedTree = true)
         compose.waitUntil(10_000) { vm.state.files[image.name] != null }
         val picture = compose.onNode(hasContentDescription(image.filename) and hasAnyAncestor(hasTestTag("feedList")))
-        assertEquals(12f, (nextCard.getUnclippedBoundsInRoot().top - card.getUnclippedBoundsInRoot().bottom).value, 1f)
+        assertEquals(8f, (nextCard.getUnclippedBoundsInRoot().top - card.getUnclippedBoundsInRoot().bottom).value, 1f)
         fun textLayout(node: SemanticsNodeInteraction): TextLayoutResult {
             val layouts = mutableListOf<TextLayoutResult>()
             node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
@@ -301,10 +302,10 @@ class StartupNavigationTest {
             val bodyLayout = textLayout(body)
             val timeLayout = textLayout(time)
             assertEquals(16.sp, bodyLayout.layoutInput.style.fontSize)
-            assertEquals(26.sp, bodyLayout.layoutInput.style.lineHeight)
+            assertEquals(22.5.sp, bodyLayout.layoutInput.style.lineHeight)
             val timeStyle = timeLayout.layoutInput.style
-            assertEquals(13.sp, timeStyle.fontSize)
-            assertEquals(26.sp, timeStyle.lineHeight)
+            assertEquals(12.sp, timeStyle.fontSize)
+            assertEquals(20.sp, timeStyle.lineHeight)
             assertEquals(metadataColor, timeStyle.color)
             assertEquals(1, timeLayout.lineCount)
             if (!compact) {
@@ -325,16 +326,17 @@ class StartupNavigationTest {
             val headerBounds = header.getUnclippedBoundsInRoot()
             val cardBounds = card.getUnclippedBoundsInRoot()
             val feedBounds = feed.getUnclippedBoundsInRoot()
-            assertEquals(14f, (cardBounds.top - topBar.getUnclippedBoundsInRoot().bottom).value, 1f)
-            assertEquals(16f, (cardBounds.left - feedBounds.left).value, 1f)
-            assertEquals(16f, (feedBounds.right - cardBounds.right).value, 1f)
-            assertEquals(14f, (headerBounds.left - cardBounds.left).value, 1f)
-            assertEquals(14f, (cardBounds.right - headerBounds.right).value, 1f)
-            assertEquals(14f, (headerBounds.top - cardBounds.top).value, 1f)
-            assertEquals(28f, (headerBounds.bottom - headerBounds.top).value, 1f)
-            assertEquals(10f, (bodyBounds.top - headerBounds.bottom).value, 1f)
-            assertEquals(12f, (imageBounds.top - bodyBounds.bottom).value, 1f)
-            assertEquals(14f, (cardBounds.bottom - imageBounds.bottom).value, 1f)
+            assertEquals(8f, (cardBounds.top - topBar.getUnclippedBoundsInRoot().bottom).value, 1f)
+            assertEquals(8f, (composeButton.getUnclippedBoundsInRoot().top - feedBounds.bottom).value, 1f)
+            assertEquals(12f, (cardBounds.left - feedBounds.left).value, 1f)
+            assertEquals(12f, (feedBounds.right - cardBounds.right).value, 1f)
+            assertEquals(12f, (headerBounds.left - cardBounds.left).value, 1f)
+            assertEquals(12f, (cardBounds.right - headerBounds.right).value, 1f)
+            assertEquals(9f, (headerBounds.top - cardBounds.top).value, 1f)
+            assertEquals(22f, (headerBounds.bottom - headerBounds.top).value, 1f)
+            assertEquals(4f, (bodyBounds.top - headerBounds.bottom).value, 1f)
+            assertEquals(8f, (imageBounds.top - bodyBounds.bottom).value, 1f)
+            assertEquals(10f, (cardBounds.bottom - imageBounds.bottom).value, 1f)
             assertEquals(timeBounds.left.value, bodyBounds.left.value, 1f)
             assertEquals(bodyBounds.left.value, imageBounds.left.value, 1f)
         }

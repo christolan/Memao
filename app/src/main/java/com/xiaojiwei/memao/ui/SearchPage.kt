@@ -217,7 +217,7 @@ private fun SearchResults(
     val offline = state.offline || shared.offline
     val error = state.error ?: shared.error
     val refreshState = rememberPullToRefreshState()
-    Box(Modifier.fillMaxSize().clipToBounds().pullToRefresh(
+    Box(Modifier.fillMaxSize().padding(top = topInset + 14.dp).clipToBounds().pullToRefresh(
         state = refreshState,
         isRefreshing = state.refreshing,
         enabled = !state.loading,
@@ -231,7 +231,7 @@ private fun SearchResults(
                 })
             },
             state = page.listState,
-            contentPadding = memoListContentPadding(topInset),
+            contentPadding = MemoListContentPadding,
             verticalArrangement = Arrangement.spacedBy(MemoCardSpacing),
         ) {
             if (state.memos.isNotEmpty() || showExpandedScope) {
@@ -298,7 +298,7 @@ private fun SearchResults(
         PullToRefreshDefaults.Indicator(
             state = refreshState,
             isRefreshing = state.refreshing,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = topInset),
+            modifier = Modifier.align(Alignment.TopCenter),
             containerColor = colors.background,
             color = colors.ink,
         )

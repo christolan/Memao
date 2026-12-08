@@ -140,11 +140,14 @@ private fun MemaoAppIcon(size: Dp) {
     }
 }
 
+internal val TabBarControlHeight = 44.dp
+internal val TabHorizontalInset = 12.dp
+
 @Composable
-fun MmGlassIcon(icon: MmIcon, label: String, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false, onClick: () -> Unit) {
+fun MmGlassIcon(icon: MmIcon, label: String, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false, size: Dp = 52.dp, onClick: () -> Unit) {
     val colors = LocalMemaoColors.current
     Box(
-        modifier.size(52.dp).memaoFloatingGlass(CircleShape)
+        modifier.size(size).memaoFloatingGlass(CircleShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
@@ -164,32 +167,34 @@ fun MmTopBar(
 ) {
     val colors = LocalMemaoColors.current
     val floatingTitle = onBack == null
-    Column(Modifier.fillMaxWidth().padding(top = 10.dp).testTag("pageTopBar")) {
+    val height = if (floatingTitle) TabBarControlHeight else 52.dp
+    Column(Modifier.fillMaxWidth().padding(top = if (floatingTitle) 4.dp else 10.dp).testTag("pageTopBar")) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            Modifier.fillMaxWidth().padding(horizontal = if (floatingTitle) TabHorizontalInset else 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (floatingTitle) 8.dp else 10.dp),
         ) {
             if (onBack != null) MmGlassIcon(MmIcon.BACK, "返回", onClick = onBack)
             Row(
-                (if (floatingTitle) Modifier else Modifier.weight(1f)).heightIn(min = 52.dp)
-                    .memaoFloatingGlass(RoundedCornerShape(26.dp)).padding(start = 14.dp, end = 16.dp),
+                (if (floatingTitle) Modifier else Modifier.weight(1f)).heightIn(min = height)
+                    .memaoFloatingGlass(CircleShape)
+                    .padding(start = if (floatingTitle) 12.dp else 14.dp, end = if (floatingTitle) 12.dp else 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (onBack == null) {
                     Image(
                         painter = painterResource(R.drawable.ic_memao_brand_mark),
                         contentDescription = null,
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(19.dp),
                         colorFilter = ColorFilter.tint(colors.ink),
                     )
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(8.dp))
                 }
                 Text(
                     title,
                     (if (floatingTitle) Modifier else Modifier.weight(1f)).testTag("pageTitle"),
                     color = colors.ink,
-                    fontSize = 17.sp,
+                    fontSize = if (floatingTitle) 16.sp else 17.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

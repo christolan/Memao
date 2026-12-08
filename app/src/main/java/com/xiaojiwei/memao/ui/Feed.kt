@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.media.AudioState
@@ -49,12 +48,12 @@ fun displayTime(raw:String):String=runCatching {DateTimeFormatter.ofPattern("yyy
 fun displayTime(raw:Long):String=displayTime(Instant.ofEpochMilli(raw).toString())
 fun visibilityLabel(value:String):String=when(value){"PUBLIC"->"公开";"PROTECTED"->"受保护";else->"私密"}
 fun visibilityIcon(value:String):MmIcon=when(value){"PUBLIC"->MmIcon.PUBLIC;"PROTECTED"->MmIcon.PROTECTED;else->MmIcon.LOCK}
-internal val MemoCardSpacing = 12.dp
-internal fun memoListContentPadding(topInset: Dp, bottomInset: Dp = 0.dp) =
-    PaddingValues(start = 16.dp, top = 14.dp + topInset, end = 16.dp, bottom = 16.dp + bottomInset)
+internal val MemoCardSpacing = 8.dp
+internal val MemoListContentPadding = PaddingValues(start = TabHorizontalInset, end = TabHorizontalInset, bottom = 8.dp)
 
-private val MemoCardShape = RoundedCornerShape(28.dp)
-private val MemoCardPadding = PaddingValues(14.dp)
+private val MemoCardShape = RoundedCornerShape(22.dp)
+private val MemoCardPadding = PaddingValues(start = 12.dp, top = 9.dp, end = 12.dp, bottom = 10.dp)
+private val MemoHeaderHeight = 22.dp
 
 @Composable
 fun NotesPage(vm:MemaoViewModel,page:NotesViewModel,audio:AudioState,onGallery:(List<MediaDisplay>,Int)->Unit,compact:Boolean) {
@@ -86,9 +85,9 @@ fun DraftsPage(vm:MemaoViewModel,page:DraftsViewModel,compact:Boolean) {
         TrackPageScroll(page)
         FloatingTopLayout(Modifier.fillMaxSize().testTag("feedPage"), topBar = { MmTopBar("草稿") }) { topInset ->
             if(!page.state.cacheReady)Box(Modifier.fillMaxSize())
-            else LazyColumn(Modifier.fillMaxSize().testTag("feedList"),state=page.listState,
-                contentPadding=memoListContentPadding(topInset, LocalDockClearance.current),
-                verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            else LazyColumn(Modifier.fillMaxSize().padding(top = topInset + 8.dp).testTag("feedList"),state=page.listState,
+                contentPadding=MemoListContentPadding,
+                verticalArrangement=Arrangement.spacedBy(MemoCardSpacing)) {
                 item(key="header") {
                     FeedCaption("草稿保存在这台设备")
                 }
@@ -126,21 +125,21 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
             MmTopBar(page.page.title, onBack = if (notes) null else vm::back, floatingAction = {
                 if (notes) NoteTagFilter(s, vm::setTag, { vm.setUntagged(true) })
             }) {
-                if(notes)MmGlassIcon(MmIcon.SEARCH,"搜索",Modifier.testTag("openSearch"),onClick=vm::openSearch)
+                if(notes)MmGlassIcon(MmIcon.SEARCH,"搜索",Modifier.testTag("openSearch"),size=TabBarControlHeight,onClick=vm::openSearch)
             }
         }) { topInset ->
-            Box(Modifier.fillMaxSize().clipToBounds().pullToRefresh(
+            Box(Modifier.fillMaxSize().padding(top = topInset + 8.dp).clipToBounds().pullToRefresh(
                 state=refreshState,isRefreshing=s.refreshing,enabled=!s.loading,onRefresh=page::pullRefresh,
             )) {
                 if(!s.cacheReady)Column(
-                    Modifier.fillMaxSize().padding(memoListContentPadding(topInset)),
+                    Modifier.fillMaxSize().padding(MemoListContentPadding),
                     verticalArrangement = Arrangement.spacedBy(MemoCardSpacing),
                 ) {
                     repeat(3) {SkeletonRow()}
                 }
                 else LazyColumn(Modifier.fillMaxSize().testTag("feedList").semantics {
                     if(!s.loading)customActions=listOf(CustomAccessibilityAction(if(notes)"刷新笔记" else "刷新归档") {page.pullRefresh();true})
-                },state=page.listState,contentPadding=memoListContentPadding(topInset, LocalDockClearance.current),
+                },state=page.listState,contentPadding=MemoListContentPadding,
                     verticalArrangement = Arrangement.spacedBy(MemoCardSpacing)) {
                     if(!notes)item(key="header") {
                         FeedCaption("已归档的记录")
@@ -170,7 +169,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                 }
                 PullToRefreshDefaults.Indicator(
                     state=refreshState,isRefreshing=s.refreshing,
-                    modifier=Modifier.align(Alignment.TopCenter).padding(top = topInset).testTag("feedRefreshIndicator"),
+                    modifier=Modifier.align(Alignment.TopCenter).testTag("feedRefreshIndicator"),
                     containerColor=c.background,color=c.ink,
                 )
             }
@@ -187,7 +186,7 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
     var deleting by remember {mutableStateOf(false)}
     val edit={if(!shared.busy)vm.editMemo(memo)}
     val noteTextStyle = memoBodyTextStyle()
-    val headerTextStyle = noteTextStyle.copy(fontSize = 13.sp)
+    val headerTextStyle = MaterialTheme.typography.bodySmall
     Column(
         Modifier.fillMaxWidth().testTag("memoCard:${memo.name}")
             .memaoGlass(MemoCardShape, content = true)
@@ -195,7 +194,7 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
             .padding(MemoCardPadding),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 28.dp).testTag("memoHeader:${memo.name}"),
+            modifier = Modifier.fillMaxWidth().heightIn(min = MemoHeaderHeight).testTag("memoHeader:${memo.name}"),
             horizontalArrangement = Arrangement.spacedBy(9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -219,7 +218,7 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
             }
             Box {
                 Box(
-                    modifier = Modifier.size(28.dp).testTag("memoActions:${memo.name}")
+                    modifier = Modifier.size(width = 28.dp, height = MemoHeaderHeight).testTag("memoActions:${memo.name}")
                         .clickable(role = Role.Button) { menuOpen = true }
                         .semantics { contentDescription = "笔记操作" },
                     contentAlignment = Alignment.Center,
@@ -234,7 +233,7 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
                 }
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(4.dp))
         Box(Modifier.fillMaxWidth().testTag("memo:${memo.name}")
             .pointerInput(memo,shared.busy) {
                 detectTapGestures(onLongPress={edit()})
@@ -245,7 +244,7 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
             else Text(if(memo.attachments.any {it.isImage})"图片记录" else "音频记录",color=c.secondary,style=noteTextStyle)
         }
         if(memo.attachments.isNotEmpty()) {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
             AttachmentList(memo.attachments.map(vm::media),audio,{vm.loadMedia(it)},{vm.loadMedia(it,true)},vm.audio::seekTo,onGallery,feedLayout=true)
         }
     }
@@ -256,15 +255,15 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
 @Composable
 private fun DraftRow(draft:Draft,selected:Boolean,onClick:()->Unit) {
     val c=LocalMemaoColors.current
-    Column(Modifier.fillMaxWidth().testTag("draft:${draft.id}").memaoGlass(RoundedCornerShape(28.dp), content=true).then(if(selected)Modifier.border(1.dp,c.ink,RoundedCornerShape(28.dp))else Modifier).clickable(onClick=onClick).padding(14.dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 28.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(if(draft.isNew)"新建草稿" else "修改草稿",Modifier.weight(1f),color=c.memoMetadata,fontSize=13.sp)
-            Text(displayTime(draft.updatedAt),color=c.memoMetadata,fontSize=13.sp)
+    Column(Modifier.fillMaxWidth().testTag("draft:${draft.id}").memaoGlass(MemoCardShape, content=true).then(if(selected)Modifier.border(1.dp,c.ink,MemoCardShape)else Modifier).clickable(onClick=onClick).padding(MemoCardPadding)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = MemoHeaderHeight), verticalAlignment = Alignment.CenterVertically) {
+            Text(if(draft.isNew)"新建草稿" else "修改草稿",Modifier.weight(1f),color=c.memoMetadata,style=MaterialTheme.typography.bodySmall)
+            Text(displayTime(draft.updatedAt),color=c.memoMetadata,style=MaterialTheme.typography.bodySmall)
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(4.dp))
         if(draft.content.isNotBlank())Markdown(draft.content)else Text("附件记录",color=c.ink)
         if (draft.attachments.isNotEmpty()) {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
             val counts = listOfNotNull(
                 draft.attachments.count { it.isImage }.takeIf { it > 0 }?.let { "$it 张图片" },
                 draft.attachments.count { it.isAudio }.takeIf { it > 0 }?.let { "$it 个音频" },
@@ -302,7 +301,7 @@ internal fun SkeletonRow() {
     val c=LocalMemaoColors.current
     Column(
         Modifier.fillMaxWidth().memaoGlass(MemoCardShape, content = true).padding(MemoCardPadding),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.fillMaxWidth(.35f).height(8.dp).background(c.soft));Box(Modifier.fillMaxWidth().height(12.dp).background(c.soft));Box(Modifier.fillMaxWidth(.7f).height(12.dp).background(c.soft))
     }
