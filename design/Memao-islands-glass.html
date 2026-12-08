@@ -23,7 +23,6 @@
     --control-fill: var(--solid);
     --control-selected: var(--solid);
     --control-ink: var(--on-solid);
-    --control-inline: var(--ink);
     --control-top: var(--solid);
     --control-bottom: var(--solid);
     --control-edge: transparent;
@@ -35,7 +34,6 @@
     --control-fill: light-dark(#c9dfd2, #345349);
     --control-selected: light-dark(#dfeae3, #263e36);
     --control-ink: light-dark(#203a31, #edf5ee);
-    --control-inline: var(--control-ink);
     --control-top: light-dark(#dbe9df, #3a584e);
     --control-bottom: light-dark(#bbd5c7, #29453d);
     --control-edge: light-dark(#f6fffa, #75998a);
@@ -44,7 +42,6 @@
     --control-fill: light-dark(#edc29a, #704833);
     --control-selected: light-dark(#f2ddc5, #492f24);
     --control-ink: light-dark(#452b20, #fff0df);
-    --control-inline: var(--control-ink);
     --control-top: light-dark(#f8e0bf, #85563e);
     --control-bottom: light-dark(#e7b58b, #603c2c);
     --control-edge: light-dark(#fff5e7, #b77f5e);
@@ -303,35 +300,6 @@
     place-items: center;
   }
   .card p { margin: 10px 0 0; font-size: 16px; line-height: 1.6; }
-  .foldable {
-    position: relative;
-    margin-top: 10px;
-    font-size: 16px;
-    line-height: 26px;
-    --fold-lines: 6;
-    --expand-width: 2em;
-    --expand-inset: 0px;
-    --expand-gap: 12px;
-    --expand-fade: 42px;
-  }
-  .foldable .clamp { margin: 0; font: inherit; }
-  .foldable:not(.open) .clamp {
-    max-height: calc(var(--fold-lines) * 1lh);
-    overflow: hidden;
-  }
-  .clamp.masked {
-    mask:
-      linear-gradient(#000 0 0) top / 100% calc(100% - 1lh) no-repeat,
-      linear-gradient(to left, transparent calc(var(--expand-inset) + var(--expand-width) + var(--expand-gap)),
-        #000 calc(var(--expand-inset) + var(--expand-width) + var(--expand-gap) + var(--expand-fade))) bottom / 100% 1lh no-repeat;
-  }
-  .expand {
-    position: absolute;
-    right: var(--expand-inset);
-    bottom: 0;
-    font: inherit;
-    color: var(--control-inline);
-  }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
   .tags span, .tags button, .count {
     height: 26px;
@@ -592,10 +560,7 @@
           <time class="grow">2026.12.05  09:14</time>
           <button type="button" aria-label="笔记操作"><svg class="i sm"><use href="#i-more"/></svg></button>
         </div>
-        <div class="foldable">
-          <p id="river-note" class="clamp" tabindex="-1">早上沿着河边走了一段。雾还没散，水面是灰的，只有对岸的树先亮起来。想把这种还没开始的早晨留下来，不急着把它写成完整的一天。路过的人很少，面包店刚拉开门。空气里有一点黄油的味道。走到桥边时，风忽然小下来，连水鸟落在河面上的声音也听得见。我在那儿站了一会儿，等雾散开，才沿着来时的路慢慢走回去。到家后给自己倒了杯热水，窗外的树影刚好落在桌面上。</p>
-          <button class="expand" type="button" aria-controls="river-note" hidden>展开</button>
-        </div>
+        <p>早上沿着河边走了一段。雾还没散，水面是灰的，只有对岸的树先亮起来。想把这种还没开始的早晨留下来，不急着把它写成完整的一天。路过的人很少，面包店刚拉开门。空气里有一点黄油的味道。走到桥边时，风忽然小下来，连水鸟落在河面上的声音也听得见。我在那儿站了一会儿，等雾散开，才沿着来时的路慢慢走回去。到家后给自己倒了杯热水，窗外的树影刚好落在桌面上。</p>
         <div class="tags"><button type="button" data-note-tag="散步">#散步</button><button type="button" data-note-tag="周末">#周末</button></div>
       </article>
       <article class="card glass">
@@ -862,42 +827,6 @@
     tag.addEventListener("click", () => {
       const name = tag.dataset.noteTag;
       selectTag(activeTag === name ? null : name);
-    });
-  });
-  document.querySelectorAll(".foldable").forEach((note) => {
-    const text = note.querySelector(".clamp");
-    const button = note.querySelector(".expand");
-    const update = () => {
-      const style = getComputedStyle(text);
-      const limit = parseFloat(style.lineHeight) * Number(style.getPropertyValue("--fold-lines"));
-      const overflowing = text.scrollHeight > Math.ceil(limit);
-      const folded = overflowing && !note.classList.contains("open");
-      button.hidden = !folded;
-      text.classList.toggle("masked", folded);
-      if (folded) {
-        const bounds = text.getBoundingClientRect();
-        const range = document.createRange();
-        range.selectNodeContents(text);
-        let right = bounds.left + button.getBoundingClientRect().width;
-        for (const line of range.getClientRects()) {
-          if (line.bottom <= bounds.bottom) right = Math.max(right, line.right);
-        }
-        note.style.setProperty("--expand-inset", `${Math.max(0, bounds.right - right)}px`);
-      }
-      return overflowing;
-    };
-    const toggle = () => {
-      note.classList.toggle("open");
-      update();
-    };
-    update();
-    new ResizeObserver(update).observe(note);
-    text.addEventListener("click", () => {
-      if (update()) toggle();
-    });
-    button.addEventListener("click", () => {
-      toggle();
-      text.focus({ preventScroll: true });
     });
   });
   document.querySelectorAll(".segment[data-setting]").forEach((group) => {

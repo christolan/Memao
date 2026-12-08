@@ -13,7 +13,6 @@ data class MemaoActionColors(
     val floatingTop: Color = fill,
     val floatingBottom: Color = fill,
     val floatingEdge: Color = Color.Transparent,
-    val inlineContent: Color = content,
 )
 
 @Immutable
@@ -23,7 +22,7 @@ data class MemaoColors(
     val memoMetadata: Color,
     val field: Color, val fieldLight: Color, val glass: Color, val glassContent: Color, val glassBorder: Color,
     val orbWarm: Color, val orbCool: Color, val orbMist: Color,
-    val action: MemaoActionColors = MemaoActionColors(strong, strong, onStrong, inlineContent = ink),
+    val action: MemaoActionColors = MemaoActionColors(strong, strong, onStrong),
 )
 val LightColors = MemaoColors(
     Color(0xFFFFFFFF), Color(0xFF242629), Color(0xFF6B7076), Color(0xFFE9EBED),

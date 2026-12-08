@@ -119,12 +119,8 @@ class StartupNavigationTest {
         mount()
         val vm = replaceViewModel(repo)
         awaitReady(vm, account.id)
-        compose.onNodeWithTag("memo:${gateway.memo.name}").performTouchInput { click(Offset(centerX, 12f)) }
-        assertAtNotesList(vm)
-        compose.onNodeWithTag("memo:${gateway.memo.name}")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "已展开"))
-        assertTrue("The entire reading fixture must be expanded before scrolling", renderedBodyLines(gateway.memo.name) >= 40)
-        saveScreenshot("memo-background-expanded-before-scroll.png")
+        assertTrue(renderedBodyLines(gateway.memo.name) >= 40)
+        saveScreenshot("memo-background-before-scroll.png")
         compose.onNodeWithTag("feedList").performTouchInput {
             swipeUp(startY = height * .65f, endY = height * .25f, durationMillis = 450)
         }
@@ -141,7 +137,6 @@ class StartupNavigationTest {
         }
         compose.onNodeWithTag("feedList").performScrollToIndex(0)
         compose.onNodeWithTag("memo:${gateway.memo.name}")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "已展开"))
             .performTouchInput { longClick(Offset(centerX, 12f)) }
         compose.waitUntil(10_000) { vm.state.editor != null }
         compose.onNodeWithTag("editorBody").performTextReplacement("切到后台后继续编辑，仍然不发送")
@@ -196,7 +191,6 @@ class StartupNavigationTest {
         val vm = replaceViewModel(repo)
         awaitReady(vm, account.id)
         assertEquals(6, renderedBodyLines(gateway.memo.name))
-        compose.onNodeWithTag("memoFoldFade", useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithTag("memo:${gateway.memo.name}").assertHasNoClickAction()
             .performTouchInput { click(Offset(centerX, 12f)) }
         assertAtNotesList(vm)
@@ -210,67 +204,52 @@ class StartupNavigationTest {
         assertEquals(0, gateway.publishes)
     }
 
-    @Test fun visualWrappingUsesSixLinesAndExpansionSurvivesPagesAndWindowChanges() {
-        // A single source line is intentionally much longer than six rendered lines.
+    @Test fun longNotesStayFullAcrossPagesAndWindowChanges() {
         val content = "连续自动换行内容，用于检查实际可见行数。".repeat(60)
-        val gateway = StartupGateway(Memo("memos/wrapped", content, "users/1"))
+        val archived = Memo("memos/archived", content, "users/1", state = "ARCHIVED")
+        val gateway = StartupGateway(Memo("memos/wrapped", content, "users/1"), followingMemo = archived)
         val (repo, account) = fixture(gateway)
         mount()
         val vm = replaceViewModel(repo)
         awaitReady(vm, account.id)
-        assertEquals(6, renderedBodyLines(gateway.memo.name))
-        compose.onNodeWithTag("memo:${gateway.memo.name}")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "已折叠"))
-        saveScreenshot("memo-six-lines-compact.png")
-        compose.onNodeWithTag("memo:${gateway.memo.name}").performTouchInput { click(Offset(centerX, 12f)) }
-        assertTrue(renderedBodyLines(gateway.memo.name) > 6)
+        val body = compose.onNodeWithTag("memo:${gateway.memo.name}")
+        val compactLines = renderedBodyLines(gateway.memo.name)
+        assertTrue(compactLines > 6)
+        body.assertHasNoClickAction().performTouchInput { click(Offset(centerX, 12f)) }
+        assertEquals(compactLines, renderedBodyLines(gateway.memo.name))
         assertAtNotesList(vm)
-        assertEquals(0, gateway.getCalls)
         compose.runOnIdle { width.value = 1000.dp; vm.setTheme(ThemeMode.DARK) }
         compose.waitUntil(10_000) { vm.state.settings.theme == ThemeMode.DARK }
-        compose.onNodeWithTag("memo:${gateway.memo.name}")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "已展开"))
+        assertTrue(renderedBodyLines(gateway.memo.name) > 6)
         val available = compose.onNodeWithTag("navigationShell").fetchSemanticsNode().size.width
         val feed = compose.onNodeWithTag("feedPage").fetchSemanticsNode().size.width
         assertTrue("Reading list should use the content width instead of one third", feed > available / 2)
-        saveScreenshot("memo-expanded-wide-dark.png")
-        compose.onNodeWithTag("navDrafts").performScrollTo().performClick()
+        saveScreenshot("memo-full-wide-dark.png")
+        compose.runOnIdle { vm.navigate(UiPage.DRAFTS) }
         compose.waitUntil(10_000) { vm.state.page == UiPage.DRAFTS }
-        compose.onNodeWithTag("navNotes").performScrollTo().performClick()
+        compose.runOnIdle { vm.navigate(UiPage.NOTES) }
         compose.waitUntil(10_000) { vm.state.page == UiPage.NOTES }
-        compose.onNodeWithTag("memo:${gateway.memo.name}")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "已展开"))
+        assertTrue(renderedBodyLines(gateway.memo.name) > 6)
         compose.runOnIdle { width.value = 420.dp }
-        compose.onNodeWithTag("memo:${gateway.memo.name}").performTouchInput { click(Offset(centerX, 12f)) }
-        assertEquals(6, renderedBodyLines(gateway.memo.name))
-        compose.onNodeWithTag("memo:${gateway.memo.name}")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "已折叠"))
+        assertEquals(compactLines, renderedBodyLines(gateway.memo.name))
+        compose.runOnIdle { vm.navigate(UiPage.ARCHIVE) }
+        compose.waitUntil(10_000) { vm.archive.state.memos.any { it.name == archived.name } }
+        assertEquals(compactLines, renderedBodyLines(archived.name))
+        compose.onNodeWithTag("memo:${archived.name}").assertHasNoClickAction()
         assertEquals(0, gateway.getCalls)
     }
 
-    @Test fun markdownBlocksShareOneSixLineBudgetAndExpandWithoutLosingContent() {
+    @Test fun allMarkdownBlocksRenderOnFirstDisplay() {
         val content = "# 第一行标题\n\n第二行正文\n第三行正文\n\n- 第四行项目\n- 第五行项目\n\n> 第六行引用\n> 第七行引用\n\n第八行正文"
         val gateway = StartupGateway(Memo("memos/markdown", content, "users/1"))
         val (repo, account) = fixture(gateway)
         mount()
         val vm = replaceViewModel(repo)
         awaitReady(vm, account.id)
-        assertEquals(6, renderedBodyLines(gateway.memo.name))
-        compose.onNodeWithText("第八行正文").assertDoesNotExist()
-        saveScreenshot("memo-markdown-six-lines.png")
-        val fade = compose.onNodeWithTag("memoFoldFade", useUnmergedTree = true)
-        fade.assertExists()
-        compose.onNodeWithText("展开").assertIsDisplayed().performClick()
-        fade.assertDoesNotExist()
-        compose.onNodeWithText("第八行正文").assertExists()
         assertTrue(renderedBodyLines(gateway.memo.name) >= 8)
-        saveScreenshot("memo-markdown-expanded.png")
+        compose.onNodeWithText("第八行正文").assertExists()
         compose.onNodeWithText("展开").assertDoesNotExist()
         compose.onNodeWithText("收起").assertDoesNotExist()
-        compose.onNodeWithTag("memo:${gateway.memo.name}").performTouchInput { click(Offset(centerX, 12f)) }
-        fade.assertExists()
-        assertEquals(6, renderedBodyLines(gateway.memo.name))
-        compose.onNodeWithText("第八行正文").assertDoesNotExist()
         assertAtNotesList(vm)
         assertEquals(0, gateway.getCalls)
     }
@@ -290,24 +269,15 @@ class StartupNavigationTest {
         val nextCard = compose.onNodeWithTag("memoCard:${followingMemo.name}", useUnmergedTree = true)
         val actions = compose.onNodeWithTag("memoActions:${memo.name}")
         val topBar = compose.onNode(hasTestTag("pageTopBar") and hasAnyAncestor(hasTestTag("feedPage")))
-        val bodyContainer = compose.onNodeWithTag("memo:${memo.name}")
         val body = compose.onNode(
             hasTestTag("memoLineText") and hasAnyAncestor(hasTestTag("memo:${memo.name}")),
             useUnmergedTree = true,
         )
         val header = compose.onNodeWithTag("memoHeader:${memo.name}", useUnmergedTree = true)
         val time = compose.onNodeWithTag("memoTime:${memo.name}", useUnmergedTree = true)
-        val fade = compose.onNode(
-            hasTestTag("memoFoldFade") and hasAnyAncestor(hasTestTag("memo:${memo.name}")),
-            useUnmergedTree = true,
-        )
         compose.waitUntil(10_000) { vm.state.files[image.name] != null }
         val picture = compose.onNode(hasContentDescription(image.filename) and hasAnyAncestor(hasTestTag("feedList")))
         assertEquals(12f, (nextCard.getUnclippedBoundsInRoot().top - card.getUnclippedBoundsInRoot().bottom).value, 1f)
-        compose.onNode(
-            hasTestTag("memoFoldFade") and hasAnyAncestor(hasTestTag("memo:${followingMemo.name}")),
-            useUnmergedTree = true,
-        ).assertDoesNotExist()
         fun textLayout(node: SemanticsNodeInteraction): TextLayoutResult {
             val layouts = mutableListOf<TextLayoutResult>()
             node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
@@ -325,66 +295,48 @@ class StartupNavigationTest {
             val metadataColor = if (compact) Color(0xFFB3B8BE) else Color(0xFF5D6268)
             if (compact) compose.runOnIdle { width.value = 1000.dp }
             actions.assertTouchHeightIsEqualTo(48.dp)
-            for (expanded in listOf(false, true)) {
-                if (expanded) fade.assertDoesNotExist() else fade.assertExists()
-                val state = if (expanded) "expanded" else "folded"
-                val mode = if (compact) "dark" else "light"
-                saveScreenshot("memo-image-$state-$mode.png")
-                time.assertTextEquals(displayTime(memo.createTime))
-                val bodyLayout = textLayout(body)
-                val timeLayout = textLayout(time)
-                assertEquals(16.sp, bodyLayout.layoutInput.style.fontSize)
-                assertEquals(26.sp, bodyLayout.layoutInput.style.lineHeight)
-                val timeStyle = timeLayout.layoutInput.style
-                assertEquals(13.sp, timeStyle.fontSize)
-                assertEquals(26.sp, timeStyle.lineHeight)
-                assertEquals(metadataColor, timeStyle.color)
-                assertEquals(1, timeLayout.lineCount)
-                if (!compact) {
-                    assertEquals(displayTime(memo.createTime).length, timeLayout.getLineEnd(0, visibleEnd = true))
-                    assertFalse(timeLayout.isLineEllipsized(0))
-                }
-                assertEquals(if (expanded) 8 else 6, bodyLayout.lineCount)
-                val headerCenter = centerY(header)
-                assertEquals(headerCenter, centerY(time), 1f)
-                assertEquals(headerCenter, centerY(actions), 1f)
-                val timeBounds = time.getUnclippedBoundsInRoot()
-                val actionBounds = actions.getUnclippedBoundsInRoot()
-                assertTrue(timeBounds.right <= actionBounds.left)
-
-                val item = compose.runOnIdle { vm.notes.listState.layoutInfo.visibleItemsInfo.first() }
-                assertEquals(memo.name, item.key)
-                val bodyBounds = body.getUnclippedBoundsInRoot()
-                val imageBounds = picture.getUnclippedBoundsInRoot()
-                val headerBounds = header.getUnclippedBoundsInRoot()
-                val cardBounds = card.getUnclippedBoundsInRoot()
-                val feedBounds = feed.getUnclippedBoundsInRoot()
-                assertEquals(14f, (cardBounds.top - topBar.getUnclippedBoundsInRoot().bottom).value, 1f)
-                assertEquals(16f, (cardBounds.left - feedBounds.left).value, 1f)
-                assertEquals(16f, (feedBounds.right - cardBounds.right).value, 1f)
-                assertEquals(14f, (headerBounds.left - cardBounds.left).value, 1f)
-                assertEquals(14f, (cardBounds.right - headerBounds.right).value, 1f)
-                assertEquals(14f, (headerBounds.top - cardBounds.top).value, 1f)
-                assertEquals(28f, (headerBounds.bottom - headerBounds.top).value, 1f)
-                assertEquals(10f, (bodyBounds.top - headerBounds.bottom).value, 1f)
-                val disclosure = compose.onNodeWithText("展开")
-                assertEquals(12f, (imageBounds.top - bodyBounds.bottom).value, 1f)
-                if (!expanded) {
-                    val disclosureBounds = disclosure.getUnclippedBoundsInRoot()
-                    val rightmostText = (0 until bodyLayout.lineCount).maxOf(bodyLayout::getLineRight)
-                    val textRight = bodyBounds.left + with(compose.density) { rightmostText.toDp() }
-                    assertEquals(textRight.value, disclosureBounds.right.value, 1f)
-                    assertEquals(bodyBounds.bottom.value, disclosureBounds.bottom.value, 1f)
-                    assertEquals(bodyLayout.layoutInput.style.fontSize, textLayout(disclosure).layoutInput.style.fontSize)
-                    assertEquals(bodyBounds.bottom.value, fade.getUnclippedBoundsInRoot().bottom.value, 1f)
-                } else {
-                    disclosure.assertDoesNotExist()
-                }
-                assertEquals(14f, (cardBounds.bottom - imageBounds.bottom).value, 1f)
-                assertEquals(timeBounds.left.value, bodyBounds.left.value, 1f)
-                assertEquals(bodyBounds.left.value, imageBounds.left.value, 1f)
-                bodyContainer.performTouchInput { click(Offset(centerX, 12f)) }
+            val mode = if (compact) "dark" else "light"
+            saveScreenshot("memo-image-full-$mode.png")
+            time.assertTextEquals(displayTime(memo.createTime))
+            val bodyLayout = textLayout(body)
+            val timeLayout = textLayout(time)
+            assertEquals(16.sp, bodyLayout.layoutInput.style.fontSize)
+            assertEquals(26.sp, bodyLayout.layoutInput.style.lineHeight)
+            val timeStyle = timeLayout.layoutInput.style
+            assertEquals(13.sp, timeStyle.fontSize)
+            assertEquals(26.sp, timeStyle.lineHeight)
+            assertEquals(metadataColor, timeStyle.color)
+            assertEquals(1, timeLayout.lineCount)
+            if (!compact) {
+                assertEquals(displayTime(memo.createTime).length, timeLayout.getLineEnd(0, visibleEnd = true))
+                assertFalse(timeLayout.isLineEllipsized(0))
             }
+            assertEquals(8, bodyLayout.lineCount)
+            val headerCenter = centerY(header)
+            assertEquals(headerCenter, centerY(time), 1f)
+            assertEquals(headerCenter, centerY(actions), 1f)
+            val timeBounds = time.getUnclippedBoundsInRoot()
+            val actionBounds = actions.getUnclippedBoundsInRoot()
+            assertTrue(timeBounds.right <= actionBounds.left)
+            val item = compose.runOnIdle { vm.notes.listState.layoutInfo.visibleItemsInfo.first() }
+            assertEquals(memo.name, item.key)
+            val bodyBounds = body.getUnclippedBoundsInRoot()
+            val imageBounds = picture.getUnclippedBoundsInRoot()
+            val headerBounds = header.getUnclippedBoundsInRoot()
+            val cardBounds = card.getUnclippedBoundsInRoot()
+            val feedBounds = feed.getUnclippedBoundsInRoot()
+            assertEquals(14f, (cardBounds.top - topBar.getUnclippedBoundsInRoot().bottom).value, 1f)
+            assertEquals(16f, (cardBounds.left - feedBounds.left).value, 1f)
+            assertEquals(16f, (feedBounds.right - cardBounds.right).value, 1f)
+            assertEquals(14f, (headerBounds.left - cardBounds.left).value, 1f)
+            assertEquals(14f, (cardBounds.right - headerBounds.right).value, 1f)
+            assertEquals(14f, (headerBounds.top - cardBounds.top).value, 1f)
+            assertEquals(28f, (headerBounds.bottom - headerBounds.top).value, 1f)
+            assertEquals(10f, (bodyBounds.top - headerBounds.bottom).value, 1f)
+            assertEquals(12f, (imageBounds.top - bodyBounds.bottom).value, 1f)
+            assertEquals(14f, (cardBounds.bottom - imageBounds.bottom).value, 1f)
+            assertEquals(timeBounds.left.value, bodyBounds.left.value, 1f)
+            assertEquals(bodyBounds.left.value, imageBounds.left.value, 1f)
         }
     }
 
@@ -402,10 +354,7 @@ class StartupNavigationTest {
         compose.onNodeWithTag("search").performImeAction()
         compose.waitUntil(10_000) { images.all { it.name in vm.state.files } }
         compose.runOnIdle { assertTrue(vm.notes.state.memos.none { it.name == searchMemo.name }) }
-        compose.onNode(
-            hasTestTag("memoFoldFade") and hasAnyAncestor(hasTestTag("memo:${searchMemo.name}")),
-            useUnmergedTree = true,
-        ).assertExists()
+        assertEquals(8, renderedBodyLines(searchMemo.name))
         saveScreenshot("memo-grid-search.png")
         compose.onNodeWithContentDescription(images.last().filename).performScrollTo().performClick()
         compose.onNodeWithText("4 / 4").assertIsDisplayed()

@@ -285,11 +285,6 @@ private fun SearchResults(
                     vm = vm,
                     onGallery = onGallery,
                     compact = compact,
-                    expanded = page.expandedMemos[memo.name] == true,
-                    onToggle = {
-                        if (page.expandedMemos[memo.name] == true) page.expandedMemos.remove(memo.name)
-                        else page.expandedMemos[memo.name] = true
-                    },
                 )
             }
             if (state.hasMore && !offline) {

@@ -578,11 +578,6 @@ class MemaoViewModel(
     fun deleteMemo(memo:Memo) {
         mutateMemo(memo,"已删除") {id->
             repository.changeNote(id,memo.name,null)
-            if(state.accountId==id) {
-                notes.expandedMemos.remove(memo.name)
-                search.expandedMemos.remove(memo.name)
-                archive.expandedMemos.remove(memo.name)
-            }
         }
     }
     private fun mutateMemo(memo:Memo,message:String,action:suspend (String)->Unit) {

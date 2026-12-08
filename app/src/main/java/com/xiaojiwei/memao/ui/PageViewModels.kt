@@ -2,7 +2,6 @@ package com.xiaojiwei.memao.ui
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
@@ -84,9 +83,6 @@ abstract class MemoListViewModel(
 ) : ListPageViewModel(saved) {
     var state by mutableStateOf(MemoListState())
         protected set
-    // Reading state belongs to this page session: it survives navigation and resizing,
-    // but a new app session or account switch starts with every memo collapsed.
-    val expandedMemos = mutableStateMapOf<String, Boolean>()
     val query: MemoQuery
         get() = MemoQuery(archived = page == UiPage.ARCHIVE, keyword = state.keyword, tag = state.tag, untagged = state.untagged)
     override val scrollKey: String get() = "feed:$page:${state.keyword}:${state.tag}:${state.untagged}"
@@ -121,7 +117,6 @@ abstract class MemoListViewModel(
         tagObservation?.cancel()
         resetAccount(id)
         entered = false
-        expandedMemos.clear()
         state = initial
     }
 
@@ -247,7 +242,6 @@ class SearchViewModel(private val repository: MemaoRepository, saved: SavedState
         input = value
         if (state.keyword.isNotEmpty()) {
             resetScroll()
-            expandedMemos.clear()
             changeQuery("", state.tag, state.untagged, fetchResults = false)
         }
     }
@@ -265,7 +259,6 @@ class SearchViewModel(private val repository: MemaoRepository, saved: SavedState
         val id = accountId ?: return
         if (state.tag == null && !state.untagged) return
         resetScroll()
-        expandedMemos.clear()
         val keyword = input.takeIf { it.isNotBlank() }.orEmpty()
         if (keyword.isNotEmpty()) recent = repository.rememberSearch(id, keyword)
         changeQuery(keyword, null, untagged = false, fetchResults = keyword.isNotEmpty())

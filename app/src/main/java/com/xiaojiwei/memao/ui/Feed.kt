@@ -29,10 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -166,9 +163,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                             icon=if(filtered)MmIcon.SEARCH else if(!notes)MmIcon.ARCHIVE else MmIcon.NOTES)
                     }
                     items(s.memos,key={it.name}) {memo->
-                        MemoRow(memo,shared.editor?.memoName==memo.name,audio,vm,onGallery,compact,
-                            expanded=page.expandedMemos[memo.name]==true,
-                            onToggle={if(page.expandedMemos[memo.name]==true)page.expandedMemos.remove(memo.name)else page.expandedMemos[memo.name]=true})
+                        MemoRow(memo,shared.editor?.memoName==memo.name,audio,vm,onGallery,compact)
                     }
                     if(s.hasMore)item {Box(Modifier.fillMaxWidth().padding(top=12.dp),contentAlignment=Alignment.Center){MmButton(if(s.loading&&!s.refreshing)"正在加载…" else "加载更多",page::loadMore,enabled=!s.loading)}}
                     else if(s.memos.isNotEmpty())item {Text(if(shared.offline)"以上为已缓存内容" else "已显示全部记录",Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),color=c.secondary,fontSize=13.sp,textAlign=TextAlign.Center)}
@@ -184,14 +179,12 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
 }
 
 @Composable
-internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewModel,onGallery:(List<MediaDisplay>,Int)->Unit,compact:Boolean,expanded:Boolean,onToggle:()->Unit) {
+internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewModel,onGallery:(List<MediaDisplay>,Int)->Unit,compact:Boolean) {
     val c=LocalMemaoColors.current
     val clipboard=LocalClipboardManager.current
     val shared=vm.state
-    var overflowing by remember(memo.content) {mutableStateOf(false)}
     var menuOpen by remember {mutableStateOf(false)}
     var deleting by remember {mutableStateOf(false)}
-    val toggle={if(overflowing)onToggle()}
     val edit={if(!shared.busy)vm.editMemo(memo)}
     val noteTextStyle = memoBodyTextStyle()
     val headerTextStyle = noteTextStyle.copy(fontSize = 13.sp)
@@ -243,17 +236,12 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
         }
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().testTag("memo:${memo.name}")
-            .pointerInput(memo,overflowing,expanded,shared.busy) {
-                detectTapGestures(onTap={toggle()},onLongPress={edit()})
+            .pointerInput(memo,shared.busy) {
+                detectTapGestures(onLongPress={edit()})
             }.semantics {
-                stateDescription=if(!overflowing)"全文" else if(expanded)"已展开" else "已折叠"
-                if (overflowing) {
-                    role = Role.Button
-                    onClick(label = if (expanded) "收起正文" else "展开正文") { toggle(); true }
-                }
                 onLongClick(label="编辑笔记") {edit();true}
             }) {
-            if(memo.content.isNotBlank())FoldableMarkdown(memo.content,expanded,{overflowing=it},toggle,edit,compact=compact,tags=memo.tags,onTagClick=vm::filterByBodyTag)
+            if(memo.content.isNotBlank())MemoMarkdown(memo.content,edit,compact=compact,tags=memo.tags,onTagClick=vm::filterByBodyTag)
             else Text(if(memo.attachments.any {it.isImage})"图片记录" else "音频记录",color=c.secondary,style=noteTextStyle)
         }
         if(memo.attachments.isNotEmpty()) {

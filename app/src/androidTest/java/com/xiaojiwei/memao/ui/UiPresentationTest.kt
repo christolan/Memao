@@ -1,7 +1,6 @@
 package com.xiaojiwei.memao.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DropdownMenuItem
@@ -10,7 +9,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalCursorBlinkEnabled
 import androidx.compose.ui.platform.LocalDensity
@@ -133,50 +131,6 @@ class UiPresentationTest {
         compose.onNodeWithText("最后一行").assertExists()
     }
 
-    @Test fun foldedMarkdownFadesOnlyTheEndInBothThemes() {
-        val dark = mutableStateOf(false)
-        val expanded = mutableStateOf(false)
-        val content = "笔记正文".repeat(48)
-        compose.setContent {
-            MemaoTheme(darkTheme = dark.value) {
-                Box(Modifier.width(320.dp).background(LocalMemaoColors.current.background).testTag("fadeFixture")) {
-                    FoldableMarkdown(content, expanded.value, {}, {}, {})
-                }
-            }
-        }
-        val surface = compose.onNodeWithTag("fadeFixture")
-        val fade = compose.onNodeWithTag("memoFoldFade", useUnmergedTree = true)
-        fun contrast(pixels: PixelMap, left: Int, top: Int, right: Int, bottom: Int): Double {
-            val background = pixels[pixels.width - 1, 0].red
-            var total = 0.0
-            for (y in top until bottom) {
-                for (x in left until right) total += abs(pixels[x, y].red - background)
-            }
-            return total
-        }
-        for (darkMode in listOf(false, true)) {
-            compose.runOnIdle { dark.value = darkMode; expanded.value = false }
-            fade.assertExists()
-            val folded = surface.captureToImage().toPixelMap()
-            val button = compose.onNodeWithText("展开").getUnclippedBoundsInRoot()
-            val buttonLeft = button.left - surface.getUnclippedBoundsInRoot().left
-            val fadeEnd = with(compose.density) { (buttonLeft - 12.dp).roundToPx() }
-            val fadeStart = fadeEnd - with(compose.density) { 42.dp.roundToPx() }
-            val lastLineTop = folded.height - with(compose.density) { 26.dp.roundToPx() }
-            compose.runOnIdle { expanded.value = true }
-            fade.assertDoesNotExist()
-            val full = surface.captureToImage().toPixelMap()
-            val upperContrast = contrast(full, 0, 0, folded.width, lastLineTop)
-            assertEquals(upperContrast, contrast(folded, 0, 0, folded.width, lastLineTop), upperContrast * 0.05)
-            val leftContrast = contrast(full, 0, lastLineTop, fadeStart, folded.height)
-            assertEquals(leftContrast, contrast(folded, 0, lastLineTop, fadeStart, folded.height), leftContrast * 0.05)
-            val fadeContrast = contrast(full, fadeStart, lastLineTop, fadeEnd, folded.height)
-            assertTrue(contrast(folded, fadeStart, lastLineTop, fadeEnd, folded.height) in 0.01..fadeContrast * 0.8)
-            val gapRight = with(compose.density) { buttonLeft.roundToPx() }
-            assertEquals(0.0, contrast(folded, fadeEnd + 1, lastLineTop, gapRight - 1, folded.height), 0.01)
-        }
-    }
-
     @Test fun buttonsKeepTheSameBackgroundWhilePressedAndStillClick() {
         val dark = mutableStateOf(false)
         var clicks = 0
@@ -210,17 +164,14 @@ class UiPresentationTest {
         compose.runOnIdle { assertEquals(6, clicks) }
     }
 
-    @Test fun foldedMarkdownDistinguishesLinkTapsLongPressAndBlankSpaceAtLargeFont() {
+    @Test fun memoMarkdownDistinguishesLinkTapsLongPressAndBlankSpaceAtLargeFont() {
         val uri = "https://example.invalid/note"
         val opened = mutableListOf<String>()
-        val expanded = mutableStateOf(false)
         var edits = 0
-        var toggles = 0
-        var overflowing = false
         val handler = object : UriHandler {
             override fun openUri(uri: String) { opened.add(uri) }
         }
-        val content = "[链接]($uri)\n普通正文\n" + "字号放大后仍按实际排版行数折叠。".repeat(16)
+        val content = "[链接]($uri)\n普通正文\n" + "字号放大后仍然显示全部正文。".repeat(16)
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(
@@ -228,76 +179,29 @@ class UiPresentationTest {
                 LocalUriHandler provides handler,
             ) {
                 MemaoTheme {
-                    FoldableMarkdown(content, expanded.value, { overflowing = it },
-                        { toggles++; expanded.value = !expanded.value }, { edits++ },
+                    MemoMarkdown(content, { edits++ },
                         modifier = Modifier.width(320.dp), compact = true)
                 }
             }
         }
         val text = compose.onNodeWithTag("memoLineText", useUnmergedTree = true)
-        fun layout(): TextLayoutResult {
-            val layouts = mutableListOf<TextLayoutResult>()
-            text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-            return layouts.single()
-        }
-        val folded = layout()
-        assertEquals(6, folded.lineCount)
-        compose.runOnIdle { assertTrue(overflowing) }
-        val linkPoint = folded.getBoundingBox(0).center
+        val layouts = mutableListOf<TextLayoutResult>()
+        text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val layout = layouts.single()
+        assertTrue(layout.lineCount > 6)
+        assertEquals(layout.layoutInput.text.length, layout.getLineEnd(layout.lineCount - 1))
+        val linkPoint = layout.getBoundingBox(0).center
         text.performTouchInput { longClick(linkPoint) }
-        compose.runOnIdle { assertEquals(1, edits); assertEquals(0, toggles); assertTrue(opened.isEmpty()) }
+        compose.runOnIdle { assertEquals(1, edits); assertTrue(opened.isEmpty()) }
 
         text.performTouchInput { click(linkPoint) }
-        compose.runOnIdle { assertEquals(listOf(uri), opened); assertEquals(0, toggles); assertEquals(1, edits) }
+        compose.runOnIdle { assertEquals(listOf(uri), opened); assertEquals(1, edits) }
 
-        val plainPoint = folded.getBoundingBox(folded.layoutInput.text.text.indexOf("普通")).center
+        val plainPoint = layout.getBoundingBox(layout.layoutInput.text.text.indexOf("普通")).center
         text.performTouchInput { click(plainPoint) }
-        compose.runOnIdle { assertTrue(expanded.value); assertEquals(1, toggles); assertEquals(listOf(uri), opened) }
-        assertTrue(layout().lineCount > 6)
-
-        // getOffsetForPosition alone maps this empty area to the final link character.
-        // Only a hit inside that character's actual bounding box may open the URI.
-        val current = layout()
-        val blankPoint = Offset(current.size.width - 8f, current.getBoundingBox(0).center.y)
-        assertTrue(blankPoint.x > current.getBoundingBox(1).right)
+        val blankPoint = Offset(layout.size.width - 8f, linkPoint.y)
+        assertTrue(blankPoint.x > layout.getBoundingBox(1).right)
         text.performTouchInput { click(blankPoint) }
-        compose.runOnIdle { assertEquals(false, expanded.value); assertEquals(2, toggles); assertEquals(listOf(uri), opened); assertEquals(1, edits) }
-        assertEquals(6, layout().lineCount)
-    }
-
-    @Test fun ellipsisInsideLongLinkExpandsWithoutOpeningHiddenLinkText() {
-        val uri = "https://example.invalid/long-link"
-        val opened = mutableListOf<String>()
-        val expanded = mutableStateOf(false)
-        val handler = object : UriHandler {
-            override fun openUri(uri: String) { opened.add(uri) }
-        }
-        val content = "[" + "这段超长链接文字用于验证折叠省略号。".repeat(24) + "]($uri)"
-        compose.setContent {
-            CompositionLocalProvider(LocalUriHandler provides handler) {
-                MemaoTheme {
-                    FoldableMarkdown(content, expanded.value, {}, { expanded.value = !expanded.value }, {},
-                        modifier = Modifier.width(240.dp), compact = true)
-                }
-            }
-        }
-        val text = compose.onNodeWithTag("memoLineText", useUnmergedTree = true)
-        fun layout(): TextLayoutResult {
-            val layouts = mutableListOf<TextLayoutResult>()
-            text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-            return layouts.single()
-        }
-        val folded = layout()
-        assertEquals(6, folded.lineCount)
-        assertTrue("The target must be a real truncated line", folded.isLineEllipsized(5))
-        val ellipsis = Offset(folded.getLineRight(5) - 1f, (folded.getLineTop(5) + folded.getLineBottom(5)) / 2)
-        text.performTouchInput { click(ellipsis) }
-        compose.runOnIdle { assertTrue(expanded.value); assertTrue(opened.isEmpty()) }
-        assertTrue(layout().lineCount > 6)
-
-        // Removing the synthetic ellipsis must not disable ordinary visible link text.
-        val visibleLink = layout().getBoundingBox(0).center
-        text.performTouchInput { click(visibleLink) }
-        compose.runOnIdle { assertEquals(listOf(uri), opened); assertTrue(expanded.value) }
+        compose.runOnIdle { assertEquals(listOf(uri), opened); assertEquals(1, edits) }
     }
 }
