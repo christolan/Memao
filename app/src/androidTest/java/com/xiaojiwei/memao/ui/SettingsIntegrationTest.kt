@@ -64,7 +64,9 @@ class SettingsIntegrationTest {
     }
 
     @Test fun settingsActionsPersistThemeAndPreserveBothAccountsDraftsWhenClearing() {
+        assertTrue(context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().putString("theme", "SPRING").commit())
         val repo = openRepository()
+        assertEquals(AppSettings(ThemeMode.SYSTEM, ThemePalette.SPRING), repo.settings.value)
         val drafts = runBlocking {
             (1..2).map { index ->
                 val account = repo.connect("https://fixture.invalid", "fixture-$index")
@@ -98,23 +100,27 @@ class SettingsIntegrationTest {
 
         val nightMode = compose.activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         val dark = nightMode == Configuration.UI_MODE_NIGHT_YES
-        val springFill = if (dark) Color(0xFF263E36) else Color(0xFFDFEAE3)
-        val autumnFill = if (dark) Color(0xFF492F24) else Color(0xFFF2DDC5)
-        for ((tag, theme, fill) in listOf(
-            Triple("themeSpring", ThemeMode.SPRING, springFill),
-            Triple("themeAutumn", ThemeMode.AUTUMN, autumnFill),
-        )) {
-            val option = compose.onNodeWithTag(tag).performScrollTo().performClick()
-            compose.waitUntil(5_000) { vm.state.settings.theme == theme }
+        fun assertSelectedFill(tag: String, fill: Color) {
+            val option = compose.onNodeWithTag(tag).performScrollTo()
             val pixels = option.assertIsSelected().captureToImage().toPixelMap()
             assertEquals(fill, pixels[pixels.width / 4, pixels.height / 2])
         }
+        compose.onNodeWithTag("themeSystem").assertIsSelected()
+        assertSelectedFill("themeSpring", if (dark) Color(0xFF263E36) else Color(0xFFDFEAE3))
+        compose.onNodeWithTag("themeLight").performScrollTo().performClick().assertIsSelected()
+        assertSelectedFill("themeSpring", Color(0xFFDFEAE3))
+        compose.onNodeWithTag("themeAutumn").performScrollTo().performClick()
+        assertSelectedFill("themeAutumn", Color(0xFFF2DDC5))
+        compose.onNodeWithTag("themeLight").assertIsSelected()
+        compose.onNodeWithTag("themeDark").performScrollTo().performClick().assertIsSelected()
+        assertSelectedFill("themeAutumn", Color(0xFF492F24))
         compose.onNodeWithTag("settingsAccounts").performScrollTo().performClick()
         compose.waitUntil(5_000) { vm.state.page == UiPage.ACCOUNTS }
         compose.onNodeWithTag("pageTitle").assertTextEquals("服务器账号")
         compose.runOnIdle { vm.back() }
         compose.waitForIdle()
         compose.waitUntil(5_000) { vm.state.page == UiPage.SETTINGS && !vm.state.cacheLoading }
+        compose.onNodeWithTag("appUpdateAction").performScrollTo()
         compose.onNodeWithTag("clearCache").performScrollTo().assertIsEnabled().performClick()
         compose.waitUntil(10_000) { !vm.state.cacheClearing && vm.state.cache?.ordinaryBytes == 0L }
         compose.onNodeWithTag("clearCache").assertIsNotEnabled()
@@ -136,7 +142,7 @@ class SettingsIntegrationTest {
         runBlocking { repo.close() }
         repository = null
         val reopened = openRepository()
-        assertEquals(ThemeMode.AUTUMN, reopened.settings.value.theme)
+        assertEquals(AppSettings(ThemeMode.DARK, ThemePalette.AUTUMN), reopened.settings.value)
         runBlocking {
             assertEquals(before.protectedBytes, reopened.cacheReport().protectedBytes)
             drafts.forEachIndexed { index, draft ->

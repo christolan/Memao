@@ -127,8 +127,9 @@ sealed interface SendResult {
 
 data class PageResult(val hasMore: Boolean, val offline: Boolean = false)
 data class CacheReport(val ordinaryBytes: Long, val protectedBytes: Long, val removedBytes: Long = 0)
-enum class ThemeMode { SYSTEM, LIGHT, DARK, SPRING, AUTUMN }
-data class AppSettings(val theme: ThemeMode = ThemeMode.SYSTEM)
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+enum class ThemePalette { DEFAULT, SPRING, AUTUMN }
+data class AppSettings(val theme: ThemeMode = ThemeMode.SYSTEM, val palette: ThemePalette = ThemePalette.DEFAULT)
 
 /** An immutable file is uploaded verbatim, with a stable ID across retries. */
 data class UploadFile(val file: File, val filename: String, val type: String, val uid: String)

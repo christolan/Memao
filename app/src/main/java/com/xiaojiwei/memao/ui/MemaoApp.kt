@@ -49,7 +49,7 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
     val dark=when(s.settings.theme){
         ThemeMode.DARK->true
         ThemeMode.LIGHT->false
-        else->androidx.compose.foundation.isSystemInDarkTheme()
+        ThemeMode.SYSTEM->androidx.compose.foundation.isSystemInDarkTheme()
     }
     val view=LocalView.current
     SideEffect {
@@ -60,7 +60,7 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
             }
         }
     }
-    MemaoTheme(dark, s.settings.theme) {
+    MemaoTheme(dark, s.settings.palette) {
         val owner=LocalLifecycleOwner.current
         DisposableEffect(owner,vm) {
             owner.lifecycle.addObserver(vm.audio)

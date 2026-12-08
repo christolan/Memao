@@ -3,7 +3,7 @@ package com.xiaojiwei.memao.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import com.xiaojiwei.memao.model.ThemeMode
+import com.xiaojiwei.memao.model.ThemePalette
 
 @Immutable
 data class MemaoActionColors(
@@ -72,11 +72,11 @@ private val AutumnDark = MemaoActionColors(
     floatingTop = Color(0xFF85563E), floatingBottom = Color(0xFF603C2C), floatingEdge = Color(0xFFB77F5E),
 )
 
-internal fun memaoColors(dark: Boolean, theme: ThemeMode): MemaoColors {
+internal fun memaoColors(dark: Boolean, palette: ThemePalette): MemaoColors {
     val base = if (dark) DarkColors else LightColors
-    return when (theme) {
-        ThemeMode.SPRING -> base.copy(action = if (dark) SpringDark else SpringLight)
-        ThemeMode.AUTUMN -> base.copy(action = if (dark) AutumnDark else AutumnLight)
-        else -> base
+    return when (palette) {
+        ThemePalette.SPRING -> base.copy(action = if (dark) SpringDark else SpringLight)
+        ThemePalette.AUTUMN -> base.copy(action = if (dark) AutumnDark else AutumnLight)
+        ThemePalette.DEFAULT -> base
     }
 }

@@ -602,6 +602,7 @@ class MemaoViewModel(
         }
     }
     fun setTheme(mode:ThemeMode){repository.setTheme(mode)}
+    fun setPalette(palette:ThemePalette){repository.setPalette(palette)}
     fun loadCache(){cacheSettings.load()}
     fun clearCache(){cacheSettings.clear()}
     fun media(attachment:Attachment):MediaDisplay {

@@ -28,6 +28,7 @@ import com.xiaojiwei.memao.model.Account
 import com.xiaojiwei.memao.model.AppSettings
 import com.xiaojiwei.memao.model.CacheReport
 import com.xiaojiwei.memao.model.ThemeMode
+import com.xiaojiwei.memao.model.ThemePalette
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 import com.xiaojiwei.memao.ui.theme.MemaoTheme
 import com.xiaojiwei.memao.update.AppRelease
@@ -47,30 +48,37 @@ class SettingsPresentationTest {
     private val width = mutableStateOf(420.dp)
     private val fontScale = mutableStateOf(1f)
 
-    @Test fun themeOptionsExposeSingleSelectionAndAccountRowNavigates() {
-        val selected = mutableListOf<ThemeMode>()
+    @Test fun themeGroupsExposeIndependentSelectionAndAccountRowNavigates() {
         var accountOpens = 0
-        start(onTheme = { selected += it; ui.value = ui.value.copy(settings = AppSettings(it)) },
-            onAccounts = { accountOpens++ })
+        start(onAccounts = { accountOpens++ })
 
-        val options = listOf("themeSystem" to ThemeMode.SYSTEM, "themeLight" to ThemeMode.LIGHT,
-            "themeDark" to ThemeMode.DARK, "themeSpring" to ThemeMode.SPRING,
-            "themeAutumn" to ThemeMode.AUTUMN)
+        val modeTags = listOf("themeSystem", "themeLight", "themeDark")
+        val paletteTags = listOf("themeDefault", "themeSpring", "themeAutumn")
         compose.onNodeWithTag("themeSystem").assertIsSelected()
-        for ((tag, _) in options) {
+        compose.onNodeWithTag("themeDefault").assertIsSelected()
+        for (tag in modeTags + paletteTags) {
             compose.onNodeWithTag(tag).assertHasClickAction()
                 .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
             assertTouchTarget(tag)
         }
-        val horizontal = options.map { compose.onNodeWithTag(it.first).fetchSemanticsNode().boundsInRoot }
-        horizontal.forEach { assertEquals(horizontal.first().top, it.top, 1f) }
-        for ((tag, mode) in options.drop(1) + options.take(1)) {
-            compose.onNodeWithTag(tag).performClick().assertIsSelected()
-            options.filter { it.first != tag }.forEach { compose.onNodeWithTag(it.first).assertIsNotSelected() }
-            compose.runOnIdle { assertEquals(mode, selected.last()); assertEquals(mode, ui.value.settings.theme) }
+        for (tags in listOf(modeTags, paletteTags)) {
+            val bounds = tags.map { compose.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot }
+            bounds.forEach { assertEquals(bounds.first().top, it.top, 1f) }
         }
+        compose.onNodeWithTag("themeSpring").performClick().assertIsSelected()
+        compose.onNodeWithTag("themeDark").performClick().assertIsSelected()
+        compose.onNodeWithTag("themeSpring").assertIsSelected()
+        compose.onNodeWithTag("themeAutumn").performClick().assertIsSelected()
+        compose.onNodeWithTag("themeSpring").assertIsNotSelected()
+        compose.onNodeWithTag("themeDark").assertIsSelected()
+        compose.onNodeWithTag("themeLight").performClick().assertIsSelected()
+        compose.onNodeWithTag("themeDark").assertIsNotSelected()
+        compose.onNodeWithTag("themeAutumn").assertIsSelected()
+        compose.onNodeWithTag("themeDefault").performClick().assertIsSelected()
+        compose.onNodeWithTag("themeLight").assertIsSelected()
+        compose.runOnIdle { assertEquals(AppSettings(ThemeMode.LIGHT, ThemePalette.DEFAULT), ui.value.settings) }
         compose.onNodeWithTag("settingsAccounts").performScrollTo().assertHasClickAction().performClick()
-        compose.runOnIdle { assertEquals(1, accountOpens); assertEquals(options.size, selected.size) }
+        compose.runOnIdle { assertEquals(1, accountOpens) }
     }
 
     @Test fun storageAndAppInformationStayReadOnlyWhileClearIsAnExplicitAction() {
@@ -150,7 +158,8 @@ class SettingsPresentationTest {
     @Test fun narrowLargeFontReflowsThemeChoicesAndPreservesReadableActions() {
         width.value = 320.dp
         start()
-        val tags = listOf("themeSystem", "themeLight", "themeDark", "themeSpring", "themeAutumn")
+        val modeTags = listOf("themeSystem", "themeLight", "themeDark")
+        val tags = modeTags + listOf("themeDefault", "themeSpring", "themeAutumn")
         for (tag in tags) assertTouchTarget(tag)
         assertNoTextOverflow()
         saveScreenshot("settings-narrow-light.png")
@@ -160,8 +169,10 @@ class SettingsPresentationTest {
             val account = ui.value.accounts.single().copy(displayName = "用于检查大字体自动换行的较长账号名称")
             ui.value = ui.value.copy(accounts = listOf(account))
         }
-        val stacked = tags.map { compose.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot }
+        val stacked = modeTags.map { compose.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot }
         stacked.zipWithNext().forEach { (above, below) -> assertTrue(above.bottom <= below.top) }
+        val paletteTop = compose.onNodeWithTag("settingsThemePalette").fetchSemanticsNode().boundsInRoot.top
+        assertTrue(stacked.last().bottom <= paletteTop)
         for (tag in tags) assertTouchTarget(tag)
         assertNoTextOverflow()
         saveScreenshot("settings-narrow-large-font-top.png")
@@ -256,7 +267,6 @@ class SettingsPresentationTest {
     }
 
     private fun start(
-        onTheme: (ThemeMode) -> Unit = { ui.value = ui.value.copy(settings = AppSettings(it)) },
         onAccounts: () -> Unit = {},
         onLoadCache: () -> Unit = {},
         onClearCache: () -> Unit = {},
@@ -265,10 +275,15 @@ class SettingsPresentationTest {
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale.value)) {
                 val theme = ui.value.settings.theme
-                MemaoTheme(darkTheme = theme == ThemeMode.DARK, theme = theme) {
+                MemaoTheme(darkTheme = theme == ThemeMode.DARK, palette = ui.value.settings.palette) {
                     Box(Modifier.requiredWidth(width.value).requiredHeight(760.dp)
                         .background(LocalMemaoColors.current.background).testTag("settings-fixture")) {
-                        SettingsContent(ui.value, onTheme, onAccounts, onLoadCache, onClearCache, appUpdate = appUpdate)
+                        SettingsContent(
+                            ui.value,
+                            { ui.value = ui.value.copy(settings = ui.value.settings.copy(theme = it)) },
+                            { ui.value = ui.value.copy(settings = ui.value.settings.copy(palette = it)) },
+                            onAccounts, onLoadCache, onClearCache, appUpdate = appUpdate,
+                        )
                     }
                 }
             }

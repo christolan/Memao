@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
 import com.xiaojiwei.memao.R
 import com.xiaojiwei.memao.model.ThemeMode
+import com.xiaojiwei.memao.model.ThemePalette
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 import com.xiaojiwei.memao.update.UpdateState
 
@@ -65,7 +66,7 @@ fun SettingsPage(vm:MemaoViewModel,modifier:Modifier=Modifier) {
             updater.confirm(confirmation::launch)
         }
     }
-    SettingsContent(vm.state,vm::setTheme,{vm.navigate(UiPage.ACCOUNTS)},vm::loadCache,vm::clearCache,modifier,onArchive={vm.navigate(UiPage.ARCHIVE)},sync={SyncSettingsEntry(vm)}) {
+    SettingsContent(vm.state,vm::setTheme,vm::setPalette,{vm.navigate(UiPage.ACCOUNTS)},vm::loadCache,vm::clearCache,modifier,onArchive={vm.navigate(UiPage.ARCHIVE)},sync={SyncSettingsEntry(vm)}) {
         SettingsUpdate(
             installedVersion = updater.installedVersionName,
             state = state,
@@ -89,6 +90,7 @@ fun SettingsPage(vm:MemaoViewModel,modifier:Modifier=Modifier) {
 fun SettingsContent(
     s:MemaoUiState,
     onTheme:(ThemeMode)->Unit,
+    onPalette:(ThemePalette)->Unit,
     onAccounts:()->Unit,
     onLoadCache:()->Unit,
     onClearCache:()->Unit,
@@ -106,7 +108,23 @@ fun SettingsContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 SettingsHeading("外观")
-                SettingsThemeOptions(s.settings.theme, onTheme)
+                SettingsOptions(
+                    s.settings.theme, onTheme, "settingsThemeMode",
+                    listOf(
+                        Triple(ThemeMode.SYSTEM, "跟随系统", "themeSystem"),
+                        Triple(ThemeMode.LIGHT, "浅色", "themeLight"),
+                        Triple(ThemeMode.DARK, "深色", "themeDark"),
+                    ),
+                )
+                SettingsHeading("主题", Modifier.padding(top = 6.dp))
+                SettingsOptions(
+                    s.settings.palette, onPalette, "settingsThemePalette",
+                    listOf(
+                        Triple(ThemePalette.DEFAULT, "默认", "themeDefault"),
+                        Triple(ThemePalette.SPRING, "春", "themeSpring"),
+                        Triple(ThemePalette.AUTUMN, "秋", "themeAutumn"),
+                    ),
+                )
 
                 if (onArchive != null) {
                     SettingsHeading("归档", Modifier.padding(top = 6.dp))
@@ -265,14 +283,7 @@ internal fun SettingsUpdate(
 }
 
 @Composable
-private fun SettingsThemeOptions(selected:ThemeMode,onTheme:(ThemeMode)->Unit) {
-    val options=listOf(
-        Triple(ThemeMode.SYSTEM,"跟随系统","themeSystem"),
-        Triple(ThemeMode.LIGHT,"浅色","themeLight"),
-        Triple(ThemeMode.DARK,"深色","themeDark"),
-        Triple(ThemeMode.SPRING,"春","themeSpring"),
-        Triple(ThemeMode.AUTUMN,"秋","themeAutumn"),
-    )
+private fun <T> SettingsOptions(selected: T, onSelect: (T) -> Unit, groupTag: String, options: List<Triple<T, String, String>>) {
     val style=MaterialTheme.typography.bodyMedium.copy(fontSize=14.sp,lineHeight=22.sp,fontWeight=FontWeight.Medium)
     val measurer=rememberTextMeasurer()
     val density=LocalDensity.current
@@ -280,18 +291,18 @@ private fun SettingsThemeOptions(selected:ThemeMode,onTheme:(ThemeMode)->Unit) {
     val minimumOptionWidth=maxOf(48.dp,with(density){longestLabel.toDp()}+16.dp)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val horizontal=maxWidth>=minimumOptionWidth*options.size+8.dp
-        val container=Modifier.fillMaxWidth().testTag(if(horizontal)"settingsThemeHorizontal" else "settingsThemeVertical")
+        val container=Modifier.fillMaxWidth().testTag(groupTag)
             .selectableGroup().memaoGlass(RoundedCornerShape(24.dp)).padding(horizontal = 4.dp)
         if(horizontal) {
             Row(container) {
                 options.forEach { (mode,label,tag) ->
-                    SettingsThemeOption(label,tag,selected==mode,true,style,{onTheme(mode)},Modifier.weight(1f))
+                    SettingsThemeOption(label,tag,selected==mode,true,style,{onSelect(mode)},Modifier.weight(1f))
                 }
             }
         } else {
             Column(container,verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 options.forEach { (mode,label,tag) ->
-                    SettingsThemeOption(label,tag,selected==mode,false,style,{onTheme(mode)},Modifier.fillMaxWidth())
+                    SettingsThemeOption(label,tag,selected==mode,false,style,{onSelect(mode)},Modifier.fillMaxWidth())
                 }
             }
         }

@@ -78,7 +78,7 @@ class MemaoRepository(
     private val sendLocks = mutableMapOf<String, Mutex>()
     private val activeSends = mutableMapOf<String, Job>()
     private val mutableActive = MutableStateFlow(preferences.getString("active_account", null))
-    private val mutableSettings = MutableStateFlow(AppSettings(runCatching { ThemeMode.valueOf(preferences.getString("theme", "SYSTEM")!!) }.getOrDefault(ThemeMode.SYSTEM)))
+    private val mutableSettings = MutableStateFlow(readSettings())
     private data class QueryKey(val accountId: String, val query: MemoQuery)
     private val membership = MutableStateFlow<Map<QueryKey, Set<String>>>(emptyMap())
     private val nextPages = ConcurrentHashMap<QueryKey, String>()
@@ -256,9 +256,26 @@ class MemaoRepository(
         if (mutableActive.value == id) selectAccount(dao.accounts().firstOrNull()?.id)
     }
 
+    private fun readSettings(): AppSettings {
+        val legacy = preferences.getString("theme", null)
+        val mode = preferences.getString("theme_mode", legacy)
+        val palette = preferences.getString("theme_palette", legacy)
+        return AppSettings(
+            theme = ThemeMode.entries.firstOrNull { it.name == mode } ?: ThemeMode.SYSTEM,
+            palette = ThemePalette.entries.firstOrNull { it.name == palette } ?: ThemePalette.DEFAULT,
+        )
+    }
+
+    @Synchronized
     fun setTheme(theme: ThemeMode) {
-        check(preferences.edit().putString("theme", theme.name).commit()) { "无法保存外观设置" }
-        mutableSettings.value = AppSettings(theme)
+        check(preferences.edit().putString("theme_mode", theme.name).commit()) { "无法保存深浅色设置" }
+        mutableSettings.value = mutableSettings.value.copy(theme = theme)
+    }
+
+    @Synchronized
+    fun setPalette(palette: ThemePalette) {
+        check(preferences.edit().putString("theme_palette", palette.name).commit()) { "无法保存主题设置" }
+        mutableSettings.value = mutableSettings.value.copy(palette = palette)
     }
 
     fun lastViewed(accountId: String): String? = preferences.getString("viewed_$accountId", null)
