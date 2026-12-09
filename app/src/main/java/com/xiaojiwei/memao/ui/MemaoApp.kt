@@ -72,11 +72,12 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
         val keyboard=LocalSoftwareKeyboardController.current
         val imeVisible=WindowInsets.isImeVisible
         Box(Modifier.fillMaxSize()) {
-            Atmosphere()
             val showDetail=s.editor!=null||s.paneOpen
             val gallery=s.gallery
             val showDock = s.accountId != null && !showDetail && gallery == null &&
                 s.page in setOf(UiPage.NOTES, UiPage.DRAFTS, UiPage.SETTINGS)
+            val dockBackdrop = if (showDock) rememberGlassBackdrop() else null
+            Atmosphere(dockBackdrop)
             val dockHeight = maxOf(DockButtonSize, 32.dp + with(LocalDensity.current) { 14.sp.toDp() })
             val dockClearance = if (showDock) dockHeight + DockBottomInset + 8.dp else 0.dp
             BackHandler(s.editor!=null||s.paneOpen||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ARCHIVE||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||(s.page==UiPage.LOGIN&&s.accountId!=null)) {
@@ -111,9 +112,9 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
                         )
                     }
                 }
-                if (showDock) {
+                if (dockBackdrop != null) {
                     PhoneDock(
-                        s, vm, dockHeight,
+                        s, vm, dockHeight, dockBackdrop,
                         Modifier.align(Alignment.BottomCenter).padding(
                             start = TabHorizontalInset, end = TabHorizontalInset, bottom = DockBottomInset,
                         ),
@@ -156,20 +157,21 @@ private fun AdaptivePanes(showDetail:Boolean,modifier:Modifier=Modifier,feed:@Co
 }
 
 @Composable
-private fun PhoneDock(s: MemaoUiState, vm: MemaoViewModel, height: Dp, modifier: Modifier = Modifier) {
+private fun PhoneDock(s: MemaoUiState, vm: MemaoViewModel, height: Dp, backdrop: GlassBackdrop, modifier: Modifier = Modifier) {
     val colors=LocalMemaoColors.current
     val enabled=s.accountId!=null&&!s.sending&&!s.importing
     Row(modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         Row(
             Modifier.weight(1f).height(height)
-                .memaoFloatingGlass(CircleShape).padding(3.dp),
+                .memaoDockGlass(CircleShape, backdrop).padding(3.dp),
         ) {
             DockDestination("笔记", MmIcon.NOTES, "navNotes", s.page == UiPage.NOTES) { vm.navigate(UiPage.NOTES) }
             DockDestination("草稿", MmIcon.DRAFT, "navDrafts", s.page == UiPage.DRAFTS) { vm.navigate(UiPage.DRAFTS) }
             DockDestination("设置", MmIcon.SETTINGS, "navSettings", s.page == UiPage.SETTINGS) { vm.navigate(UiPage.SETTINGS) }
         }
         Box(
-            Modifier.size(DockButtonSize).alpha(if(enabled)1f else .4f).memaoFloatingAction(CircleShape)
+            Modifier.size(DockButtonSize).alpha(if(enabled)1f else .4f)
+                .memaoDockGlass(CircleShape, backdrop, action = true)
                 .clickable(enabled=enabled,role=Role.Button,onClick=vm::newDraft)
                 .testTag("newMemo").semantics {contentDescription="记录"},
             contentAlignment=Alignment.Center,
@@ -185,7 +187,7 @@ private fun RowScope.DockDestination(label: String, icon: MmIcon, tag: String, s
     val tint = if (selected) colors.ink else colors.secondary
     Column(
         Modifier.weight(1f).fillMaxHeight().clip(CircleShape)
-            .then(if (selected) Modifier.background(colors.background.copy(alpha = .82f)) else Modifier)
+            .then(if (selected) Modifier.background(colors.background.copy(alpha = .36f)) else Modifier)
             .clickable(role = Role.Tab, onClick = onClick).semantics { this.selected = selected }.testTag(tag)
             .padding(vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
