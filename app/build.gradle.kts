@@ -14,8 +14,8 @@ android {
         applicationId = "com.xiaojiwei.memao"
         minSdk = 33
         targetSdk = 37
-        versionCode = 58
-        versionName = "0.8.12"
+        versionCode = 59
+        versionName = "0.8.13"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
