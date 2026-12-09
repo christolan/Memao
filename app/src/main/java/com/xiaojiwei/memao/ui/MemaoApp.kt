@@ -7,8 +7,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -37,6 +35,7 @@ import androidx.core.view.WindowCompat
 import com.xiaojiwei.memao.model.ThemeMode
 import com.xiaojiwei.memao.media.AudioState
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
+import com.xiaojiwei.memao.ui.theme.MmCorner
 import com.xiaojiwei.memao.ui.theme.MemaoTheme
 import kotlinx.coroutines.launch
 
@@ -165,7 +164,7 @@ private fun PhoneDock(s: MemaoUiState, vm: MemaoViewModel, height: Dp, backdrop:
     Row(modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         Row(
             Modifier.weight(1f).height(height)
-                .memaoDockGlass(CircleShape, backdrop).padding(3.dp),
+                .memaoDockGlass(MmCorner.circle, backdrop).padding(3.dp),
         ) {
             DockDestination("笔记", MmIcon.NOTES, "navNotes", s.page == UiPage.NOTES) { vm.navigate(UiPage.NOTES) }
             DockDestination("草稿", MmIcon.DRAFT, "navDrafts", s.page == UiPage.DRAFTS) { vm.navigate(UiPage.DRAFTS) }
@@ -173,7 +172,7 @@ private fun PhoneDock(s: MemaoUiState, vm: MemaoViewModel, height: Dp, backdrop:
         }
         Box(
             Modifier.size(DockButtonSize).alpha(if(enabled)1f else .4f)
-                .memaoDockGlass(CircleShape, backdrop, action = true)
+                .memaoDockGlass(MmCorner.circle, backdrop, action = true)
                 .clickable(enabled=enabled,role=Role.Button,onClick=vm::newDraft)
                 .testTag("newMemo").semantics {contentDescription="记录"},
             contentAlignment=Alignment.Center,
@@ -188,7 +187,7 @@ private fun RowScope.DockDestination(label: String, icon: MmIcon, tag: String, s
     val colors = LocalMemaoColors.current
     val tint = if (selected) colors.ink else colors.secondary
     Column(
-        Modifier.weight(1f).fillMaxHeight().clip(CircleShape)
+        Modifier.weight(1f).fillMaxHeight().clip(MmCorner.circle)
             .then(if (selected) Modifier.background(colors.background.copy(alpha = .36f)) else Modifier)
             .clickable(role = Role.Tab, onClick = onClick).semantics { this.selected = selected }.testTag(tag)
             .padding(vertical = 2.dp),
@@ -210,7 +209,7 @@ private tailrec fun activityOf(context:Context):Activity?=when(context) {
 internal fun MessageNotice(message: String, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val c = LocalMemaoColors.current
     Row(
-        modifier.padding(horizontal = 20.dp, vertical = 20.dp).clip(RoundedCornerShape(8.dp))
+        modifier.padding(horizontal = 20.dp, vertical = 20.dp).clip(MmCorner.row)
             .background(c.soft).padding(start = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Memao"
 include(":app")
+include(":lint")

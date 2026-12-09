@@ -9,8 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.media.AudioState
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
+import com.xiaojiwei.memao.ui.theme.MmCorner
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
@@ -97,7 +96,7 @@ fun EditorPage(
                     },
                 ) {
                     val canSave = editable && !draft.empty
-                    val saveSurface = if (canSave) Modifier.memaoFloatingAction(CircleShape) else Modifier.memaoFloatingGlass(CircleShape)
+                    val saveSurface = if (canSave) Modifier.memaoFloatingAction(MmCorner.circle) else Modifier.memaoFloatingGlass(MmCorner.circle)
                     Box(
                         Modifier.heightIn(min = 52.dp).then(saveSurface)
                             .clickable(enabled = canSave, role = Role.Button) {
@@ -122,7 +121,7 @@ fun EditorPage(
                 Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(top = topInset)) {
                     Column(
                         Modifier.fillMaxWidth().padding(start = 16.dp, top = 14.dp, end = 16.dp)
-                            .heightIn(min = sheetMinHeight).memaoGlass(RoundedCornerShape(28.dp), content = true)
+                            .heightIn(min = sheetMinHeight).memaoGlass(MmCorner.panel, content = true)
                             .padding(horizontal = 16.dp, vertical = 18.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -198,7 +197,7 @@ fun EditorPage(
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
-                .memaoFloatingGlass(RoundedCornerShape(28.dp)).heightIn(min = 56.dp).padding(start = 6.dp, end = 10.dp)
+                .memaoFloatingGlass(MmCorner.circle).heightIn(min = 56.dp).padding(start = 6.dp, end = 10.dp)
                 .testTag("editorToolbar"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -217,7 +216,7 @@ fun EditorPage(
             MmIconButton(
                 if (moreToolsExpanded) MmIcon.DOWN else MmIcon.MORE,
                 if (moreToolsExpanded) "收起更多工具" else "更多工具",
-                modifier = if (moreToolsExpanded) Modifier.background(c.soft, RoundedCornerShape(8.dp)) else Modifier,
+                modifier = if (moreToolsExpanded) Modifier.background(c.soft, MmCorner.circle) else Modifier,
             ) { moreToolsExpanded = !moreToolsExpanded }
             Column(Modifier.weight(1f).padding(start = 6.dp), horizontalAlignment = Alignment.End) {
                 Text(
@@ -256,7 +255,7 @@ fun EditorPage(
 @Composable
 private fun EditorSymbolButton(symbol: String, label: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.size(48.dp).alpha(if (enabled) 1f else .35f).clip(RoundedCornerShape(8.dp))
+        Modifier.size(48.dp).alpha(if (enabled) 1f else .35f).clip(MmCorner.circle)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,

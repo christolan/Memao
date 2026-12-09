@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -29,6 +28,7 @@ import com.xiaojiwei.memao.domain.REVIEW_DELETE
 import com.xiaojiwei.memao.domain.SENDING
 import com.xiaojiwei.memao.model.ConflictChoice
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
+import com.xiaojiwei.memao.ui.theme.MmCorner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -192,12 +192,12 @@ private fun SyncConflictPage(operation: SyncOperation, acting: Boolean, error: S
                 options.forEachIndexed { index, (option, label, description) ->
                     if (index > 0) MmRule()
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                        Modifier.fillMaxWidth().clip(MmCorner.control)
                             .selectable(selected = choice == option, enabled = !acting, role = Role.RadioButton) { choice = option }
                             .padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        val shape = RoundedCornerShape(12.dp)
+                        val shape = MmCorner.circle
                         val indicator = if (choice == option) {
                             Modifier.background(colors.action.selected, shape).border(1.dp, colors.action.floatingEdge, shape)
                         } else Modifier.background(colors.soft, shape)

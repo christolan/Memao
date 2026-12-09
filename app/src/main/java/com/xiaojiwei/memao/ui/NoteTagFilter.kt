@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -37,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
+import com.xiaojiwei.memao.ui.theme.MmCorner
 
 @Composable
 internal fun NoteTagFilter(state: MemoListState, onTag: (String?) -> Unit, onUntagged: () -> Unit) {
@@ -44,7 +44,7 @@ internal fun NoteTagFilter(state: MemoListState, onTag: (String?) -> Unit, onUnt
     val label = if (state.untagged) "无标签" else state.tag?.let { "#$it" }
     val colors = LocalMemaoColors.current
     Row(
-        Modifier.heightIn(min = TabBarControlHeight).memaoFloatingGlass(RoundedCornerShape(22.dp)),
+        Modifier.heightIn(min = TabBarControlHeight).memaoFloatingGlass(MmCorner.circle),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -88,7 +88,7 @@ private fun NoteTagSheet(state: MemoListState, onDismiss: () -> Unit, onTag: (St
         modifier = Modifier.testTag("tagFilterSheet"),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         sheetMaxWidth = 480.dp,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = MmCorner.panelTop,
         containerColor = colors.background,
         dragHandle = null,
     ) {
@@ -122,7 +122,7 @@ private fun NoteTagSheet(state: MemoListState, onDismiss: () -> Unit, onTag: (St
 private fun NoteTagOption(label: String, count: Int, selected: Boolean, testTag: String, onClick: () -> Unit) {
     val colors = LocalMemaoColors.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp))
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(MmCorner.control)
             .background(if (selected) colors.ink.copy(alpha = .08f) else Color.Transparent)
             .selectable(selected, role = Role.RadioButton, onClick = onClick).testTag(testTag)
             .padding(horizontal = 12.dp, vertical = 8.dp),
