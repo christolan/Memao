@@ -8,7 +8,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.DropdownMenu
@@ -40,6 +39,7 @@ import com.xiaojiwei.memao.media.AudioState
 import com.xiaojiwei.memao.model.Draft
 import com.xiaojiwei.memao.model.Memo
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
+import com.xiaojiwei.memao.ui.theme.MmCorner
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -55,7 +55,7 @@ internal val MemoListContentPadding = memoListContentPadding()
 private fun memoListContentPadding(bottomClearance: Dp = 0.dp) =
     PaddingValues(start = TabHorizontalInset, end = TabHorizontalInset, bottom = 8.dp + bottomClearance)
 
-private val MemoCardShape = RoundedCornerShape(22.dp)
+private val MemoCardShape = MmCorner.card
 private val MemoCardPadding = PaddingValues(start = 12.dp, top = 9.dp, end = 12.dp, bottom = 10.dp)
 private val MemoHeaderHeight = 22.dp
 
@@ -226,7 +226,7 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
                 ) {
                     LineIcon(MmIcon.MORE, Modifier.size(15.dp), c.memoMetadata)
                 }
-                DropdownMenu(expanded=menuOpen,onDismissRequest={menuOpen=false},containerColor=c.background) {
+                DropdownMenu(expanded=menuOpen,onDismissRequest={menuOpen=false},shape=MmCorner.widget,containerColor=c.background) {
                     DropdownMenuItem(text={Text("编辑",color=c.ink)},leadingIcon={LineIcon(MmIcon.EDIT)},enabled=!shared.busy,onClick={menuOpen=false;edit()})
                     DropdownMenuItem(text={Text("复制正文",color=c.ink)},leadingIcon={LineIcon(MmIcon.COPY)},onClick={menuOpen=false;clipboard.setText(AnnotatedString(memo.content));vm.notify("已复制正文")})
                     DropdownMenuItem(text={Text(if(memo.archived)"取消归档" else "归档笔记",color=c.ink)},leadingIcon={LineIcon(if(memo.archived)MmIcon.UNARCHIVE else MmIcon.ARCHIVE)},enabled=!shared.busy,onClick={menuOpen=false;vm.archiveMemo(memo)})
@@ -271,7 +271,7 @@ private fun DraftRow(draft:Draft,selected:Boolean,onClick:()->Unit) {
                 draft.attachments.count { !it.isImage && !it.isAudio }.takeIf { it > 0 }?.let { "$it 个附件" },
             )
             Box(
-                Modifier.heightIn(min = 26.dp).clip(RoundedCornerShape(13.dp))
+                Modifier.heightIn(min = 26.dp).clip(MmCorner.circle)
                     .background(c.ink.copy(alpha = .06f)).padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {

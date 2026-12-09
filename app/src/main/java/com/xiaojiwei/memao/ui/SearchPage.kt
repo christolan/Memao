@@ -21,8 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -56,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.media.AudioState
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
+import com.xiaojiwei.memao.ui.theme.MmCorner
 
 @Composable
 fun SearchPage(
@@ -106,7 +105,7 @@ fun SearchPage(
                     vm.closeSearch()
                 }
                 Row(
-                    Modifier.weight(1f).height(52.dp).memaoFloatingGlass(RoundedCornerShape(26.dp)).padding(start = 4.dp, end = 4.dp),
+                    Modifier.weight(1f).height(52.dp).memaoFloatingGlass(MmCorner.circle).padding(start = 4.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
@@ -144,7 +143,7 @@ fun SearchPage(
                             contentAlignment = Alignment.Center,
                         ) {
                             Box(
-                                Modifier.size(28.dp).clip(CircleShape).background(colors.ink.copy(alpha = .08f)),
+                                Modifier.size(28.dp).clip(MmCorner.circle).background(colors.ink.copy(alpha = .08f)),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 LineIcon(MmIcon.CLOSE, Modifier.size(16.dp), colors.ink)
@@ -156,7 +155,7 @@ fun SearchPage(
             if (scopeLabel != null) {
                 Row(
                     Modifier.padding(start = 16.dp, top = 6.dp, end = 16.dp)
-                        .memaoFloatingGlass(RoundedCornerShape(24.dp)).padding(horizontal = 12.dp),
+                        .memaoFloatingGlass(MmCorner.circle).padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text("搜索范围", color = colors.secondary, fontSize = 13.sp)
@@ -188,7 +187,7 @@ private fun RecentSearches(recent: List<String>, showExpandedScope: Boolean, onS
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 recent.forEach { keyword ->
                     Box(
-                        Modifier.heightIn(min = 36.dp).memaoGlass(RoundedCornerShape(18.dp))
+                        Modifier.heightIn(min = 36.dp).memaoGlass(MmCorner.circle)
                             .clickable(role = Role.Button) { onSearch(keyword) }.padding(horizontal = 14.dp, vertical = 4.dp),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -269,7 +268,7 @@ private fun SearchResults(
                             action = if (filtered) ({
                                 MmButton(
                                     "搜索全部笔记", onClearScope,
-                                    Modifier.border(1.dp, colors.divider, RoundedCornerShape(8.dp)).testTag("searchAllNotes"),
+                                    Modifier.border(1.dp, colors.divider, MmCorner.control).testTag("searchAllNotes"),
                                     enabled = !state.loading,
                                 )
                             }) else null,

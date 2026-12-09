@@ -6,8 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -41,11 +39,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.xiaojiwei.memao.R
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
+import com.xiaojiwei.memao.ui.theme.MmCorner
 
 @Composable
 fun MmIconButton(icon: MmIcon, label: String, enabled: Boolean = true, danger: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = LocalMemaoColors.current
-    Box(modifier.size(48.dp).alpha(if(enabled) 1f else .35f).clip(RoundedCornerShape(8.dp))
+    Box(modifier.size(48.dp).alpha(if(enabled) 1f else .35f).clip(MmCorner.circle)
         .clickable(enabled=enabled,role=Role.Button,onClick=onClick).semantics { contentDescription=label }, contentAlignment=Alignment.Center) {
         LineIcon(icon,tint=if(danger)c.danger else c.ink)
     }
@@ -54,7 +53,7 @@ fun MmIconButton(icon: MmIcon, label: String, enabled: Boolean = true, danger: B
 @Composable
 fun MmButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, primary: Boolean = false, enabled: Boolean = true, danger: Boolean = false, icon: MmIcon? = null, selected: Boolean = false) {
     val c = LocalMemaoColors.current
-    val shape = RoundedCornerShape(8.dp)
+    val shape = MmCorner.control
     val surface = when {
         selected -> Modifier.background(c.action.selected).border(1.dp, c.action.floatingEdge, shape)
         primary -> Modifier.background(c.action.fill)
@@ -87,7 +86,7 @@ fun MmField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     inputModifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null,
-    shape: Shape = RoundedCornerShape(8.dp),
+    shape: Shape = MmCorner.control,
 ) {
     val c = LocalMemaoColors.current
     var focused by remember { mutableStateOf(false) }
@@ -130,7 +129,7 @@ private fun MemaoAppIcon(size: Dp) {
     Box(
         modifier = Modifier.size(size).background(
             colorResource(R.color.memao_brand_background),
-            RoundedCornerShape(percent = 25),
+            MmCorner.brand,
         ),
         contentAlignment = Alignment.Center,
     ) {
@@ -149,7 +148,7 @@ internal val TabHorizontalInset = 12.dp
 fun MmGlassIcon(icon: MmIcon, label: String, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false, size: Dp = 52.dp, onClick: () -> Unit) {
     val colors = LocalMemaoColors.current
     Box(
-        modifier.size(size).memaoFloatingGlass(CircleShape)
+        modifier.size(size).memaoFloatingGlass(MmCorner.circle)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
@@ -179,7 +178,7 @@ fun MmTopBar(
             if (onBack != null) MmGlassIcon(MmIcon.BACK, "返回", size = height, onClick = onBack)
             Row(
                 (if (compact) Modifier else Modifier.weight(1f)).heightIn(min = height)
-                    .memaoFloatingGlass(CircleShape)
+                    .memaoFloatingGlass(MmCorner.circle)
                     .padding(start = if (compact) 12.dp else 14.dp, end = if (compact) 12.dp else 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -220,7 +219,7 @@ internal fun MmFilterChip(
     Box(modifier.heightIn(min=48.dp)
         .clickable(role=Role.Button,onClickLabel=clearDescription,onClick=onClear)
         .semantics {contentDescription="$label，$clearDescription"},contentAlignment=Alignment.CenterStart) {
-        Row(Modifier.border(1.dp,c.divider,RoundedCornerShape(50)).padding(horizontal=10.dp,vertical=3.dp),verticalAlignment=Alignment.CenterVertically) {
+        Row(Modifier.border(1.dp,c.divider,MmCorner.circle).padding(horizontal=10.dp,vertical=3.dp),verticalAlignment=Alignment.CenterVertically) {
             Text(label,Modifier.weight(1f,fill=false),color=c.ink,style=MaterialTheme.typography.bodyMedium,maxLines=1,overflow=TextOverflow.Ellipsis)
             Spacer(Modifier.width(6.dp))
             LineIcon(MmIcon.CLOSE,Modifier.size(14.dp),c.secondary)
@@ -243,7 +242,7 @@ fun MmEmpty(title: String, message: String, modifier: Modifier = Modifier, icon:
 fun MmDialog(title: String, message: String = "", onDismiss: () -> Unit, actions: @Composable RowScope.() -> Unit, body: @Composable ColumnScope.() -> Unit = {}) {
     val c=LocalMemaoColors.current
     Dialog(onDismissRequest=onDismiss) {
-        Column(Modifier.widthIn(max=460.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.background).border(1.dp,c.divider,RoundedCornerShape(12.dp)).padding(24.dp).verticalScroll(rememberScrollState())) {
+        Column(Modifier.widthIn(max=460.dp).fillMaxWidth().clip(MmCorner.panel).background(c.background).border(1.dp,c.divider,MmCorner.panel).padding(24.dp).verticalScroll(rememberScrollState())) {
             Text(title,color=c.ink,style=MaterialTheme.typography.headlineSmall)
             if(message.isNotBlank()){Spacer(Modifier.height(12.dp));Text(message,color=c.secondary,style=MaterialTheme.typography.bodySmall)}
             body();Spacer(Modifier.height(20.dp))

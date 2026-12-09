@@ -3,8 +3,6 @@ package com.xiaojiwei.memao.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.model.Account
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
+import com.xiaojiwei.memao.ui.theme.MmCorner
 import kotlinx.coroutines.flow.first
 import java.net.URI
 
@@ -89,10 +88,10 @@ fun LoginPage(
                 SettingsPanel {
                     MmField(if(fixedServer)editing.serverUrl else server,{server=it;serverError=null},
                         "服务器地址",placeholder="https://memos.example.com",error=serverError,
-                        keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Uri),inputTag="server",enabled=!s.busy&&!fixedServer,shape=RoundedCornerShape(16.dp))
+                        keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Uri),inputTag="server",enabled=!s.busy&&!fixedServer)
                     if(passwordLogin) {
                         MmField(username,{username=it;usernameError=null},"用户名",error=usernameError,
-                            keyboardOptions=KeyboardOptions(autoCorrectEnabled=false),inputTag="username",enabled=!s.busy,shape=RoundedCornerShape(16.dp))
+                            keyboardOptions=KeyboardOptions(autoCorrectEnabled=false),inputTag="username",enabled=!s.busy)
                     }
                     MmField(if(passwordLogin)password else token,{
                         if(passwordLogin)password=it else token=it
@@ -105,7 +104,7 @@ fun LoginPage(
                         },error=credentialError,
                         visualTransformation=if(visible)VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password),
-                        inputTag=if(passwordLogin)"password" else "token",enabled=!s.busy,shape=RoundedCornerShape(16.dp),
+                        inputTag=if(passwordLogin)"password" else "token",enabled=!s.busy,
                         trailing={MmIconButton(if(visible)MmIcon.EYE_OFF else MmIcon.EYE,
                             (if(visible)"隐藏" else "显示")+credentialLabel){visible=!visible}})
                     s.loginError?.let {Text(it,color=c.danger,style=MaterialTheme.typography.bodySmall)}
@@ -174,7 +173,7 @@ fun AccountsPage(vm:MemaoViewModel,modifier:Modifier=Modifier) {
             s.accounts.forEach { account ->
                 SettingsPanel {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.size(40.dp).background(c.soft, CircleShape), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(40.dp).background(c.soft, MmCorner.circle), contentAlignment = Alignment.Center) {
                             Text(account.displayName.take(1), color = c.ink)
                         }
                         Column(Modifier.weight(1f)) {

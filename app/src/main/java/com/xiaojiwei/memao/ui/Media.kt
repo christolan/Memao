@@ -7,7 +7,6 @@ import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -31,6 +30,7 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.xiaojiwei.memao.media.AudioState
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
+import com.xiaojiwei.memao.ui.theme.MmCorner
 import java.io.File
 
 data class MediaDisplay(
@@ -113,7 +113,7 @@ private fun MediaImage(
         feedLayout -> loadedRatio.coerceIn(.02f, 50f)
         else -> loadedRatio.coerceIn(.1f, 10f)
     }
-    Box(size.aspectRatio(ratio).clip(RoundedCornerShape(14.dp)).background(c.soft)) {
+    Box(size.aspectRatio(ratio).clip(MmCorner.widget).background(c.soft)) {
         if(item.file!=null) AsyncImage(
             model=item.file,contentDescription=item.filename,modifier=Modifier.fillMaxSize().clickable(onClick=onClick),
             contentScale=if(square)ContentScale.Crop else ContentScale.Fit,
@@ -137,7 +137,7 @@ private fun MediaImage(
             Text(label, color = c.secondary, style = MaterialTheme.typography.bodySmall,
                 maxLines = if (feedLayout) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis)
         }
-        if(onRemove!=null)Box(Modifier.align(Alignment.TopEnd).background(c.background.copy(alpha=.9f),RoundedCornerShape(bottomStart=8.dp))) {
+        if(onRemove!=null)Box(Modifier.align(Alignment.TopEnd).background(c.background.copy(alpha=.9f),MmCorner.widgetBottomStart)) {
             MmIconButton(MmIcon.CLOSE,"移除图片") {onRemove(item)}
         }
     }
@@ -149,7 +149,7 @@ private fun AudioRow(item:MediaDisplay,audio:AudioState,onPlay:()->Unit,onSeek:(
     val active=item.file?.absolutePath==audio.path
     val duration=if(active)audio.duration else 0L
     var drag by remember(item.key) {mutableStateOf<Float?>(null)}
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.background.copy(alpha = .42f)).padding(horizontal = 12.dp, vertical = 4.dp)) {
+    Column(Modifier.fillMaxWidth().clip(MmCorner.widget).background(c.background.copy(alpha = .42f)).padding(horizontal = 12.dp, vertical = 4.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MmIconButton(if(active&&audio.playing)MmIcon.PAUSE else MmIcon.PLAY,if(active&&audio.playing)"暂停音频" else "播放音频",enabled=!item.loading,onClick=onPlay)
             Column(Modifier.weight(1f)) {
@@ -200,7 +200,7 @@ fun ImageGallery(items:List<MediaDisplay>,initialIndex:Int,onLoad:(MediaDisplay)
                     }
                 }
                 LaunchedEffect(item.key) { onLoad(item) }
-                Box(Modifier.fillMaxSize().onSizeChanged {viewport=it}.clip(RoundedCornerShape(0.dp)).transformable(transform,canPan={scale>1f}),contentAlignment=Alignment.Center) {
+                Box(Modifier.fillMaxSize().onSizeChanged {viewport=it}.clip(MmCorner.none).transformable(transform,canPan={scale>1f}),contentAlignment=Alignment.Center) {
                     if(item.file!=null)AsyncImage(model=item.file,contentDescription=item.filename,contentScale=ContentScale.Fit,
                         modifier=Modifier.fillMaxSize().graphicsLayer {scaleX=scale;scaleY=scale;translationX=x;translationY=y})
                     else MmButton(if(item.loading)"正在加载图片…" else "图片尚未缓存，点击重试",{onLoad(item)},enabled=!item.loading)

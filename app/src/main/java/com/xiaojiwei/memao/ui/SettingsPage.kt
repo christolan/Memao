@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +46,7 @@ import com.xiaojiwei.memao.R
 import com.xiaojiwei.memao.model.ThemeMode
 import com.xiaojiwei.memao.model.ThemePalette
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
+import com.xiaojiwei.memao.ui.theme.MmCorner
 import com.xiaojiwei.memao.update.UpdateState
 
 @Composable
@@ -143,7 +143,7 @@ fun SettingsContent(
                 SettingsStorage(s, onLoadCache, onClearCache)
 
                 Column(
-                    Modifier.fillMaxWidth().memaoGlass(RoundedCornerShape(28.dp), content = true)
+                    Modifier.fillMaxWidth().memaoGlass(MmCorner.panel, content = true)
                         .padding(horizontal = 20.dp, vertical = 18.dp),
                 ) {
                     if (appUpdate == null) SettingsAppIdentity() else appUpdate()
@@ -325,7 +325,7 @@ internal fun <T> SettingsOptions(
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val horizontal=maxWidth>=minimumOptionWidth*options.size+8.dp
         val container=Modifier.fillMaxWidth().testTag(groupTag)
-            .selectableGroup().memaoGlass(RoundedCornerShape(24.dp)).padding(horizontal = 4.dp)
+            .selectableGroup().memaoGlass(MmCorner.circle).padding(horizontal = 4.dp)
         if(horizontal) {
             Row(container) {
                 options.forEach { (mode,label,tag) ->
@@ -346,7 +346,7 @@ internal fun <T> SettingsOptions(
 private fun SettingsThemeOption(label:String,tag:String,selected:Boolean,horizontal:Boolean,enabled:Boolean,style:TextStyle,onClick:()->Unit,modifier:Modifier) {
     val c=LocalMemaoColors.current
     val foreground = if (selected) c.action.content else c.secondary
-    val shape = RoundedCornerShape(20.dp)
+    val shape = MmCorner.row
     Box(
         modifier.heightIn(min = 48.dp).testTag(tag)
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
@@ -365,7 +365,7 @@ private fun SettingsThemeOption(label:String,tag:String,selected:Boolean,horizon
 
 @Composable
 private fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().memaoGlass(RoundedCornerShape(28.dp)).padding(8.dp), content = content)
+    Column(Modifier.fillMaxWidth().memaoGlass(MmCorner.panel).padding(8.dp), content = content)
 }
 
 @Composable
@@ -378,7 +378,7 @@ internal fun SettingsLinkRow(
 ) {
     val c = LocalMemaoColors.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(tag).clip(RoundedCornerShape(20.dp))
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(tag).clip(MmCorner.row)
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -427,7 +427,7 @@ internal fun SettingsOutlineButton(
     danger: Boolean = false,
 ) {
     val c=LocalMemaoColors.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = MmCorner.control
     Row(
         modifier.heightIn(min=48.dp).clip(shape)
             .background(if (primary && enabled) c.action.fill else c.soft)
@@ -466,7 +466,7 @@ internal fun SettingsPanel(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        modifier.fillMaxWidth().memaoGlass(RoundedCornerShape(28.dp), content = true).padding(12.dp),
+        modifier.fillMaxWidth().memaoGlass(MmCorner.panel, content = true).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content,
     )
