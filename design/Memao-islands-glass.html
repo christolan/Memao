@@ -96,7 +96,7 @@
     backdrop-filter: blur(26px) saturate(1.7);
     -webkit-backdrop-filter: blur(26px) saturate(1.7);
   }
-  :is(.top, .dock, .toolbar) .glass {
+  :is(.top, .toolbar) .glass {
     background: var(--glass-floating);
   }
   .solid {
@@ -118,6 +118,11 @@
     gap: var(--floating-gap);
   }
   .toolbar { bottom: calc(env(safe-area-inset-bottom) + 10px); display: none; }
+  .dock .compose {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--control-top) 78%, transparent), color-mix(in srgb, var(--control-bottom) 66%, transparent));
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
+  }
   .top .bar, .dock > *, .toolbar > * { pointer-events: auto; }
   .top .bar { display: none; align-items: center; gap: 10px; }
   body[data-screen="notes"] [data-bar="tabs"],
@@ -273,9 +278,9 @@
   body:is([data-screen="notes"], [data-screen="drafts"], [data-screen="settings"]) main {
     position: absolute;
     inset: calc(env(safe-area-inset-top) + var(--top-offset) + var(--top-control-height) + var(--floating-gap)) 0
-      calc(env(safe-area-inset-bottom) + var(--dock-bottom) + var(--dock-height) + var(--floating-gap));
+      env(safe-area-inset-bottom);
     height: auto;
-    padding: 0 var(--feed-inset) 8px;
+    padding: 0 var(--feed-inset) calc(8px + var(--dock-bottom) + var(--dock-height) + var(--floating-gap));
   }
   body[data-screen="search"] main { padding-bottom: calc(env(safe-area-inset-bottom) + 28px); }
   body[data-screen="editor"] main { padding-bottom: calc(env(safe-area-inset-bottom) + 92px); }
@@ -415,7 +420,7 @@
   }
   .nav .i { width: 20px; height: 20px; }
   .nav button.on {
-    background: var(--glass-floating);
+    background: color-mix(in srgb, var(--glass-floating) 36%, transparent);
     color: var(--ink);
     box-shadow: 0 1px 2px rgba(36, 38, 41, 0.06);
   }
@@ -824,7 +829,7 @@
       </section>
       <section class="about glass">
         <div class="update-row">
-          <div><strong>Memao</strong><p class="setting-copy">当前版本 0.8.10</p></div>
+          <div><strong>Memao</strong><p class="setting-copy">当前版本 0.8.11</p></div>
           <button class="setting-button" type="button" data-update-action>检查更新</button>
         </div>
         <div class="update-status">

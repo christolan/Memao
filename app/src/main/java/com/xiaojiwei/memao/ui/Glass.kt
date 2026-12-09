@@ -2,8 +2,6 @@ package com.xiaojiwei.memao.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,7 +28,6 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.roundToIntSize
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 import com.xiaojiwei.memao.ui.theme.MemaoColors
 
@@ -92,20 +89,24 @@ internal fun Modifier.memaoFloatingAction(shape: Shape): Modifier {
 
 @Composable
 internal fun rememberGlassBackdrop(): GlassBackdrop {
-    val layer = rememberGraphicsLayer()
-    return remember(layer) { GlassBackdrop(layer) }
+    val content = rememberGraphicsLayer()
+    val blurred = rememberGraphicsLayer()
+    return remember(content, blurred) { GlassBackdrop(content, blurred) }
 }
 
-internal class GlassBackdrop(private val layer: GraphicsLayer) {
+internal class GlassBackdrop(private val content: GraphicsLayer, private val blurred: GraphicsLayer) {
     private var origin by mutableStateOf(Offset.Zero)
 
-    fun source(colors: MemaoColors): Modifier = Modifier
+    fun source(): Modifier = Modifier
         .onGloballyPositioned { origin = it.positionInRoot() }
         .drawWithCache {
             val radius = 18.dp.toPx()
-            layer.renderEffect = BlurEffect(radius, radius, TileMode.Clamp)
-            layer.record(this, layoutDirection, size.roundToIntSize()) { drawAtmosphere(colors) }
-            onDrawBehind { drawAtmosphere(colors) }
+            blurred.renderEffect = BlurEffect(radius, radius, TileMode.Clamp)
+            onDrawWithContent {
+                content.record { this@onDrawWithContent.drawContent() }
+                blurred.record { drawLayer(content) }
+                drawLayer(content)
+            }
         }
 
     @Composable
@@ -115,16 +116,15 @@ internal class GlassBackdrop(private val layer: GraphicsLayer) {
             .onGloballyPositioned { position = it.positionInRoot() }
             .drawBehind {
                 val offset = origin - position
-                translate(offset.x, offset.y) { drawLayer(layer) }
+                translate(offset.x, offset.y) { drawLayer(blurred) }
             }
     }
 }
 
 @Composable
-internal fun Atmosphere(backdrop: GlassBackdrop?) {
+internal fun Modifier.memaoAtmosphere(): Modifier {
     val colors = LocalMemaoColors.current
-    val background = backdrop?.source(colors) ?: Modifier.drawBehind { drawAtmosphere(colors) }
-    Spacer(Modifier.fillMaxSize().then(background))
+    return drawBehind { drawAtmosphere(colors) }
 }
 
 private fun DrawScope.drawAtmosphere(colors: MemaoColors) {

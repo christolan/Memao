@@ -77,7 +77,6 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
             val showDock = s.accountId != null && !showDetail && gallery == null &&
                 s.page in setOf(UiPage.NOTES, UiPage.DRAFTS, UiPage.SETTINGS)
             val dockBackdrop = if (showDock) rememberGlassBackdrop() else null
-            Atmosphere(dockBackdrop)
             val dockHeight = maxOf(DockButtonSize, 32.dp + with(LocalDensity.current) { 14.sp.toDp() })
             val dockClearance = if (showDock) dockHeight + DockBottomInset + 8.dp else 0.dp
             BackHandler(s.editor!=null||s.paneOpen||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ARCHIVE||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||(s.page==UiPage.LOGIN&&vm.canLeaveLogin)) {
@@ -85,33 +84,36 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
             }
             val audio by vm.audio.state.collectAsStateWithLifecycle()
             val showGallery:(List<MediaDisplay>,Int)->Unit=vm::showGallery
-            Box(Modifier.fillMaxSize().safeDrawingPadding().testTag("navigationShell")) {
-                Column(Modifier.fillMaxSize().padding(bottom = dockClearance)) {
-                    if(s.page==UiPage.LOGIN) {
-                        LoginPage(s,onConnect,if(vm.canLeaveLogin)({vm.back()})else null,Modifier.weight(1f),
-                            onPasswordConnect,onMethodChange={vm.loginError(null)})
-                    } else if(s.page==UiPage.ACCOUNTS&&s.editor==null) {
-                        AccountsPage(vm,Modifier.weight(1f))
-                    } else if(s.page==UiPage.SETTINGS&&s.editor==null) {
-                        SettingsPage(vm,Modifier.weight(1f))
-                    } else if(s.page==UiPage.SYNC&&s.editor==null) {
-                        SyncPage(vm,Modifier.weight(1f))
-                    } else {
-                        AdaptivePanes(
-                            showDetail=showDetail,
-                            modifier=Modifier.weight(1f).fillMaxWidth(),
-                            feed={
-                                when(s.page) {
-                                    UiPage.DRAFTS->DraftsPage(vm,vm.drafts,false)
-                                    UiPage.ARCHIVE->ArchivePage(vm,vm.archive,audio,showGallery,false)
-                                    UiPage.SEARCH->SearchPage(vm,vm.search,audio,showGallery,false)
-                                    else->NotesPage(vm,vm.notes,audio,showGallery,false)
-                                }
-                            },
-                            detail={DetailPane(vm,audio,showGallery,true)},
-                        )
-                    }
+            Column(
+                Modifier.fillMaxSize().then(dockBackdrop?.source() ?: Modifier)
+                    .memaoAtmosphere().safeDrawingPadding(),
+            ) {
+                if(s.page==UiPage.LOGIN) {
+                    LoginPage(s,onConnect,if(vm.canLeaveLogin)({vm.back()})else null,Modifier.weight(1f),
+                        onPasswordConnect,onMethodChange={vm.loginError(null)})
+                } else if(s.page==UiPage.ACCOUNTS&&s.editor==null) {
+                    AccountsPage(vm,Modifier.weight(1f))
+                } else if(s.page==UiPage.SETTINGS&&s.editor==null) {
+                    SettingsPage(vm,Modifier.weight(1f), bottomClearance = dockClearance)
+                } else if(s.page==UiPage.SYNC&&s.editor==null) {
+                    SyncPage(vm,Modifier.weight(1f))
+                } else {
+                    AdaptivePanes(
+                        showDetail=showDetail,
+                        modifier=Modifier.weight(1f).fillMaxWidth(),
+                        feed={
+                            when(s.page) {
+                                UiPage.DRAFTS->DraftsPage(vm,vm.drafts,false,bottomClearance=dockClearance)
+                                UiPage.ARCHIVE->ArchivePage(vm,vm.archive,audio,showGallery,false)
+                                UiPage.SEARCH->SearchPage(vm,vm.search,audio,showGallery,false)
+                                else->NotesPage(vm,vm.notes,audio,showGallery,false,bottomClearance=dockClearance)
+                            }
+                        },
+                        detail={DetailPane(vm,audio,showGallery,true)},
+                    )
                 }
+            }
+            Box(Modifier.fillMaxSize().safeDrawingPadding().testTag("navigationShell")) {
                 if (dockBackdrop != null) {
                     PhoneDock(
                         s, vm, dockHeight, dockBackdrop,

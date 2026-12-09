@@ -50,7 +50,7 @@ import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 import com.xiaojiwei.memao.update.UpdateState
 
 @Composable
-fun SettingsPage(vm:MemaoViewModel,modifier:Modifier=Modifier) {
+fun SettingsPage(vm:MemaoViewModel,modifier:Modifier=Modifier,bottomClearance:Dp=0.dp) {
     LaunchedEffect(Unit) {vm.loadCache()}
     val updater = vm.appUpdate
     val state by updater.state.collectAsStateWithLifecycle()
@@ -66,7 +66,7 @@ fun SettingsPage(vm:MemaoViewModel,modifier:Modifier=Modifier) {
             updater.confirm(confirmation::launch)
         }
     }
-    SettingsContent(vm.state,vm::setTheme,vm::setPalette,{vm.navigate(UiPage.ACCOUNTS)},vm::loadCache,vm::clearCache,modifier,onArchive={vm.navigate(UiPage.ARCHIVE)},sync={SyncSettingsEntry(vm)}) {
+    SettingsContent(vm.state,vm::setTheme,vm::setPalette,{vm.navigate(UiPage.ACCOUNTS)},vm::loadCache,vm::clearCache,modifier,onArchive={vm.navigate(UiPage.ARCHIVE)},sync={SyncSettingsEntry(vm)},bottomClearance=bottomClearance) {
         SettingsUpdate(
             installedVersion = updater.installedVersionName,
             state = state,
@@ -97,13 +97,14 @@ fun SettingsContent(
     modifier:Modifier=Modifier,
     onArchive: (() -> Unit)? = null,
     sync:@Composable ()->Unit={},
+    bottomClearance:Dp=0.dp,
     appUpdate:(@Composable ()->Unit)?=null,
 ) {
     FloatingTopLayout(modifier.fillMaxSize(), topBar = { MmTopBar("设置") }) { topInset ->
         Box(Modifier.fillMaxSize().padding(top = topInset + 8.dp).verticalScroll(rememberScrollState()),contentAlignment=Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 640.dp).fillMaxWidth().testTag("settingsBody")
-                    .padding(start = TabHorizontalInset, end = TabHorizontalInset, bottom = 8.dp),
+                    .padding(start = TabHorizontalInset, end = TabHorizontalInset, bottom = 8.dp + bottomClearance),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 SettingsHeading("外观")

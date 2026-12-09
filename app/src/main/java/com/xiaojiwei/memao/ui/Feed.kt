@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.media.AudioState
@@ -49,15 +50,18 @@ fun displayTime(raw:Long):String=displayTime(Instant.ofEpochMilli(raw).toString(
 fun visibilityLabel(value:String):String=when(value){"PUBLIC"->"公开";"PROTECTED"->"受保护";else->"私密"}
 fun visibilityIcon(value:String):MmIcon=when(value){"PUBLIC"->MmIcon.PUBLIC;"PROTECTED"->MmIcon.PROTECTED;else->MmIcon.LOCK}
 internal val MemoCardSpacing = 8.dp
-internal val MemoListContentPadding = PaddingValues(start = TabHorizontalInset, end = TabHorizontalInset, bottom = 8.dp)
+internal val MemoListContentPadding = memoListContentPadding()
+
+private fun memoListContentPadding(bottomClearance: Dp = 0.dp) =
+    PaddingValues(start = TabHorizontalInset, end = TabHorizontalInset, bottom = 8.dp + bottomClearance)
 
 private val MemoCardShape = RoundedCornerShape(22.dp)
 private val MemoCardPadding = PaddingValues(start = 12.dp, top = 9.dp, end = 12.dp, bottom = 10.dp)
 private val MemoHeaderHeight = 22.dp
 
 @Composable
-fun NotesPage(vm:MemaoViewModel,page:NotesViewModel,audio:AudioState,onGallery:(List<MediaDisplay>,Int)->Unit,compact:Boolean) {
-    MemoListPage(vm,page,audio,onGallery,compact)
+fun NotesPage(vm:MemaoViewModel,page:NotesViewModel,audio:AudioState,onGallery:(List<MediaDisplay>,Int)->Unit,compact:Boolean,bottomClearance:Dp=0.dp) {
+    MemoListPage(vm,page,audio,onGallery,compact,bottomClearance)
 }
 
 @Composable
@@ -77,7 +81,7 @@ private fun TrackPageScroll(page:ListPageViewModel) {
 }
 
 @Composable
-fun DraftsPage(vm:MemaoViewModel,page:DraftsViewModel,compact:Boolean) {
+fun DraftsPage(vm:MemaoViewModel,page:DraftsViewModel,compact:Boolean,bottomClearance:Dp=0.dp) {
     val drafts=page.state.drafts
     val shared=vm.state
     val c=LocalMemaoColors.current
@@ -86,7 +90,7 @@ fun DraftsPage(vm:MemaoViewModel,page:DraftsViewModel,compact:Boolean) {
         FloatingTopLayout(Modifier.fillMaxSize().testTag("feedPage"), topBar = { MmTopBar("草稿") }) { topInset ->
             if(!page.state.cacheReady)Box(Modifier.fillMaxSize())
             else LazyColumn(Modifier.fillMaxSize().padding(top = topInset + 8.dp).testTag("feedList"),state=page.listState,
-                contentPadding=MemoListContentPadding,
+                contentPadding=memoListContentPadding(bottomClearance),
                 verticalArrangement=Arrangement.spacedBy(MemoCardSpacing)) {
                 item(key="header") {
                     FeedCaption("草稿保存在这台设备")
@@ -102,7 +106,7 @@ fun DraftsPage(vm:MemaoViewModel,page:DraftsViewModel,compact:Boolean) {
 }
 
 @Composable
-private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioState,onGallery:(List<MediaDisplay>,Int)->Unit,compact:Boolean) {
+private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioState,onGallery:(List<MediaDisplay>,Int)->Unit,compact:Boolean,bottomClearance:Dp=0.dp) {
     val s=page.state
     val shared=vm.state
     val c=LocalMemaoColors.current
@@ -139,7 +143,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                 }
                 else LazyColumn(Modifier.fillMaxSize().testTag("feedList").semantics {
                     if(!s.loading)customActions=listOf(CustomAccessibilityAction(if(notes)"刷新笔记" else "刷新归档") {page.pullRefresh();true})
-                },state=page.listState,contentPadding=MemoListContentPadding,
+                },state=page.listState,contentPadding=memoListContentPadding(bottomClearance),
                     verticalArrangement = Arrangement.spacedBy(MemoCardSpacing)) {
                     shared.error?.let {error->item(key="error") {
                         Column(Modifier.padding(vertical=12.dp)) {
