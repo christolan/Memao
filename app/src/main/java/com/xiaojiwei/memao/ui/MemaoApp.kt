@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
@@ -185,10 +186,10 @@ private fun PhoneDock(s: MemaoUiState, vm: MemaoViewModel, height: Dp, backdrop:
 @Composable
 private fun RowScope.DockDestination(label: String, icon: MmIcon, tag: String, selected: Boolean, onClick: () -> Unit) {
     val colors = LocalMemaoColors.current
-    val tint = if (selected) colors.ink else colors.secondary
+    val tint = if (selected) colors.action.content else colors.secondary
     Column(
         Modifier.weight(1f).fillMaxHeight().clip(MmCorner.circle)
-            .then(if (selected) Modifier.background(colors.background.copy(alpha = .36f)) else Modifier)
+            .then(if (selected) Modifier.background(colors.action.selected).border(1.dp, colors.action.floatingEdge, MmCorner.circle) else Modifier)
             .clickable(role = Role.Tab, onClick = onClick).semantics { this.selected = selected }.testTag(tag)
             .padding(vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
