@@ -113,7 +113,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
             val index = s.memos.indexOfFirst { it.name == name }
             if (index >= 0) {
                 val listState = page.listState
-                val itemIndex = index + (if (notes) 0 else 1) + (if (shared.error == null) 0 else 1)
+                val itemIndex = index + (if (shared.error == null) 0 else 1)
                 LaunchedEffect(listState, name, itemIndex) {
                     listState.requestScrollToItem(itemIndex)
                     page.completeMemoReveal(name)
@@ -122,7 +122,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
         }
         val refreshState=rememberPullToRefreshState()
         FloatingTopLayout(Modifier.fillMaxSize().testTag("feedPage"), topBar = {
-            MmTopBar(page.page.title, onBack = if (notes) null else vm::back, floatingAction = {
+            MmTopBar(page.page.title, onBack = if (notes) null else vm::back, compact = true, floatingAction = {
                 if (notes) NoteTagFilter(s, vm::setTag, { vm.setUntagged(true) })
             }) {
                 if(notes)MmGlassIcon(MmIcon.SEARCH,"搜索",Modifier.testTag("openSearch"),size=TabBarControlHeight,onClick=vm::openSearch)
@@ -141,9 +141,6 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                     if(!s.loading)customActions=listOf(CustomAccessibilityAction(if(notes)"刷新笔记" else "刷新归档") {page.pullRefresh();true})
                 },state=page.listState,contentPadding=MemoListContentPadding,
                     verticalArrangement = Arrangement.spacedBy(MemoCardSpacing)) {
-                    if(!notes)item(key="header") {
-                        FeedCaption("已归档的记录")
-                    }
                     shared.error?.let {error->item(key="error") {
                         Column(Modifier.padding(vertical=12.dp)) {
                             Text(error,color=c.danger,style=MaterialTheme.typography.bodySmall)

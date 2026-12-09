@@ -112,7 +112,7 @@ class LiveMediaAcceptanceTest {
             waitTag("clearCache")
             compose.onNodeWithTag("clearCache", useUnmergedTree = true).performScrollTo().performClick()
             compose.waitUntil(30_000) {
-                compose.onAllNodes(hasText("已清理普通缓存，未发送草稿及附件完整保留。")).fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodes(hasText("已清理 ", substring = true)).fetchSemanticsNodes().isNotEmpty()
             }
             compose.activityRule.scenario.recreate()
             go("navDrafts")

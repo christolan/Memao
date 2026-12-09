@@ -378,7 +378,7 @@ class IndependentPagesTest {
         compose.onNodeWithTag("settingsSync").performScrollTo().performClick()
         compose.onNodeWithText("查看版本").performClick()
         compose.onNodeWithText("采用服务器版本").performClick()
-        compose.onNodeWithText("继续", substring = false).assertIsEnabled().performClick()
+        compose.onNodeWithText("确认处理").performScrollTo().assertIsEnabled().performClick()
         compose.waitUntil(10_000) {
             vm.notes.state.memos.none { it.name == original.name } &&
                 vm.archive.state.memos.any { it.name == original.name && it.archived }

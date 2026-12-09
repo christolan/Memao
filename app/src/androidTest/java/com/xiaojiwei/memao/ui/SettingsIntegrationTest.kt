@@ -124,7 +124,7 @@ class SettingsIntegrationTest {
         compose.onNodeWithTag("clearCache").performScrollTo().assertIsEnabled().performClick()
         compose.waitUntil(10_000) { !vm.state.cacheClearing && vm.state.cache?.ordinaryBytes == 0L }
         compose.onNodeWithTag("clearCache").assertIsNotEnabled()
-        compose.onNodeWithText("暂无可清理缓存").assertExists()
+        compose.onNodeWithText("已清理 ", substring = true).assertExists()
         compose.onNodeWithTag("appUpdateAction").performScrollTo().assertTextEquals("检查更新").assertIsEnabled()
         assertEquals(before.protectedBytes, vm.state.cache!!.protectedBytes)
         runBlocking {

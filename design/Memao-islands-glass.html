@@ -28,7 +28,8 @@
     --control-edge: transparent;
     --inset: 16px;
     --feed-inset: 12px;
-    --tab-top-height: 44px;
+    --top-control-height: 44px;
+    --top-offset: 4px;
     --dock-height: max(52px, calc(32px + .875rem));
     --dock-bottom: 8px;
     --floating-gap: 8px;
@@ -129,11 +130,11 @@
   body[data-screen="search"] .dock,
   body[data-screen="editor"] .dock { display: none; }
   body[data-screen="editor"] .toolbar { display: block; }
-  body:is([data-screen="notes"], [data-screen="drafts"], [data-screen="settings"]) .top {
+  body:is([data-screen="notes"], [data-screen="drafts"], [data-screen="settings"], [data-screen="archive"], [data-settings-detail]) .top {
     inset-inline: var(--feed-inset);
-    top: calc(env(safe-area-inset-top) + 4px);
+    top: calc(env(safe-area-inset-top) + var(--top-offset));
   }
-  .top [data-bar="tabs"] { gap: var(--floating-gap); }
+  .top :is([data-bar="tabs"], [data-bar="archive"], [data-bar="settings-detail"]) { gap: var(--floating-gap); }
   .title {
     flex: 1;
     min-width: 0;
@@ -144,15 +145,15 @@
     gap: 10px;
     padding: 0 16px 0 14px;
   }
-  [data-bar="tabs"] :is(.title, .tag-filter, .search-btn) {
-    min-height: var(--tab-top-height);
+  :is([data-bar="tabs"], [data-bar="archive"], [data-bar="settings-detail"]) :is(.title, .tag-filter, .icon) {
+    min-height: var(--top-control-height);
     height: auto;
-    border-radius: 22px;
+    border-radius: calc(var(--top-control-height) / 2);
   }
-  [data-bar="tabs"] .title { flex: none; gap: 8px; padding: 0 12px; }
-  [data-bar="tabs"] .title b { font-size: 16px; }
+  :is([data-bar="tabs"], [data-bar="archive"], [data-bar="settings-detail"]) .title { flex: none; gap: 8px; padding: 0 12px; }
+  :is([data-bar="tabs"], [data-bar="archive"], [data-bar="settings-detail"]) .title b { font-size: 16px; }
   [data-bar="tabs"] .mark { width: 19px; height: 19px; }
-  [data-bar="tabs"] .search-btn { width: var(--tab-top-height); }
+  :is([data-bar="tabs"], [data-bar="archive"], [data-bar="settings-detail"]) .icon { width: var(--top-control-height); }
   .tag-filter {
     display: none;
     align-items: center;
@@ -165,7 +166,7 @@
   .tag-filter button { height: 100%; }
   .tag-filter [data-tag-open] {
     min-width: 0;
-    min-height: calc(var(--tab-top-height) - 2px);
+    min-height: calc(var(--top-control-height) - 2px);
     padding: 0 12px;
     font-size: 14px;
     overflow: hidden;
@@ -175,7 +176,7 @@
   .tag-filter:has([data-tag-clear][hidden]) [data-tag-open] { min-width: 52px; }
   .tag-filter [data-tag-clear] {
     width: 44px;
-    min-height: calc(var(--tab-top-height) - 2px);
+    min-height: calc(var(--top-control-height) - 2px);
     flex: none;
     display: grid;
     place-items: center;
@@ -271,12 +272,11 @@
   }
   body:is([data-screen="notes"], [data-screen="drafts"], [data-screen="settings"]) main {
     position: absolute;
-    inset: calc(env(safe-area-inset-top) + 4px + var(--tab-top-height) + var(--floating-gap)) 0
+    inset: calc(env(safe-area-inset-top) + var(--top-offset) + var(--top-control-height) + var(--floating-gap)) 0
       calc(env(safe-area-inset-bottom) + var(--dock-bottom) + var(--dock-height) + var(--floating-gap));
     height: auto;
     padding: 0 var(--feed-inset) 8px;
   }
-  body[data-screen="archive"] main { padding: calc(env(safe-area-inset-top) + 70px) var(--feed-inset) 8px; }
   body[data-screen="search"] main { padding-bottom: calc(env(safe-area-inset-bottom) + 28px); }
   body[data-screen="editor"] main { padding-bottom: calc(env(safe-area-inset-bottom) + 92px); }
   .page { display: none; flex-direction: column; gap: 12px; }
@@ -478,7 +478,98 @@
     background: var(--glass-content);
   }
   .about strong { font-size: 17px; font-weight: 600; }
-  .about span { color: var(--secondary); font-size: 13px; }
+  body[data-settings-detail] [data-bar="settings-detail"],
+  body[data-screen="accounts"] [data-page="accounts"],
+  body[data-screen="account-form"] [data-page="account-form"],
+  body[data-screen="sync"] [data-page="sync"],
+  body[data-screen="conflict"] [data-page="conflict"] { display: flex; }
+  body[data-settings-detail] .dock { display: none; }
+  body:is([data-screen="archive"], [data-settings-detail]) main {
+    position: absolute;
+    inset: calc(env(safe-area-inset-top) + var(--top-offset) + var(--top-control-height) + var(--floating-gap))
+      0 calc(env(safe-area-inset-bottom) + 52px);
+    height: auto;
+    padding: 0 var(--feed-inset) calc(env(safe-area-inset-bottom) + 12px);
+  }
+  .setting-group, .setting-stack { display: grid; gap: 8px; }
+  .setting-group h2, .settings-detail h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  .setting-group > h2 { padding: 0 10px; color: var(--meta); font-size: 13px; font-weight: 500; }
+  button.row:enabled:hover { background: var(--glass-top); }
+  .setting-button:disabled, .setting-group button:disabled { color: var(--secondary); cursor: default; opacity: .65; }
+  .row svg, .setting-avatar { flex: none; }
+  [data-go="accounts"] .side { max-width: 52%; }
+  [data-current-account] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .setting-copy, .settings-detail small {
+    margin: 0; color: var(--meta); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere;
+  }
+  .setting-copy[data-error], .settings-detail [data-error], .row [data-error], .setting-button.danger { color: var(--danger); }
+  .storage-values { display: grid; gap: 10px; margin: 0; padding: 8px 12px 12px; }
+  .storage-values > div {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 10px;
+  }
+  .storage-values dt { color: var(--meta); font-size: 14px; line-height: 1.5; }
+  .storage-values dd { margin: 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .storage-action {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 4px;
+    padding: 8px 4px 0; border-top: 1px solid var(--glass-edge);
+  }
+  .storage-action .setting-copy { flex: 1 0 9em; }
+  .storage-action .setting-button { margin-inline-start: auto; border: 1px solid var(--glass-edge); }
+  .storage-action .setting-button:enabled:hover { background: var(--glass-floating); }
+  .storage-action .setting-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .update-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .update-status { min-height: 2.6em; }
+  .update-status progress { display: block; width: 100%; height: 6px; margin-top: 4px; accent-color: var(--ink); }
+  .setting-button {
+    min-height: 44px; padding: 7px 12px; border-radius: 16px; background: var(--glass-top);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 14px; text-align: center;
+  }
+  .setting-button.primary { background: var(--control-selected); color: var(--control-ink); }
+  :is([data-bar="archive"], [data-bar="settings-detail"]) .icon { display: grid; }
+  [data-bar="settings-detail"] [data-add-account] { margin-left: auto; }
+  .settings-detail { gap: 14px; }
+  .setting-panel { padding: 12px; border-radius: 28px; background: var(--glass-content); display: grid; gap: 12px; }
+  .setting-panel p { margin: 0; line-height: 1.55; overflow-wrap: anywhere; }
+  .setting-item { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .setting-item > div { min-width: 0; flex: 1; }
+  .setting-item strong { display: block; overflow-wrap: anywhere; font-size: 16px; font-weight: 600; }
+  .setting-avatar { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; background: var(--glass-top); }
+  .setting-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 6px; }
+  .setting-empty { padding: 24px 16px; text-align: center; justify-items: center; }
+  .setting-form label { display: grid; gap: 5px; font-size: 14px; }
+  .setting-input {
+    display: flex; align-items: center; gap: 4px; border: 1px solid var(--glass-edge);
+    border-radius: 16px; background: var(--glass-top); min-width: 0;
+  }
+  .setting-input input { flex: 1; width: 0; min-height: 46px; padding: 8px 12px; border: 0; background: transparent; border-radius: inherit; }
+  .setting-input input:disabled { opacity: .72; }
+  .setting-input button { margin-inline-end: 3px; }
+  .credential-input { margin-top: 5px; }
+  .setting-form [role="status"] { min-height: 2.5em; }
+  .sync-task { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 52px; }
+  .sync-task > div:first-child { flex: 1 1 155px; min-width: 0; }
+  .sync-task .setting-copy { margin-top: 2px; }
+  .sync-task + .sync-task { border-top: 1px solid var(--glass-edge); padding-top: 10px; }
+  .version-choices { border: 0; margin: 0; min-inline-size: 0; }
+  .version-choices label { display: flex; align-items: start; gap: 9px; cursor: pointer; }
+  .version-choices label + label { border-top: 1px solid var(--glass-edge); padding-top: 12px; }
+  .version-choices input { margin: 4px 0 0; accent-color: var(--ink); }
+  .setting-dialog {
+    width: min(calc(100% - 32px), 400px); max-height: calc(100dvh - 32px); margin: auto;
+    padding: 20px; border-radius: 28px; color: var(--ink); background: var(--glass-floating);
+  }
+  .setting-dialog::backdrop { background: #14151755; }
+  .setting-dialog h2 { margin: 0 0 8px; font-size: 18px; }
+  .setting-dialog p { margin: 0 0 16px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+  .settings-feedback {
+    position: absolute; z-index: 4; inset-inline: var(--inset); bottom: calc(env(safe-area-inset-bottom) + 8px);
+    margin: 0; pointer-events: none; border-radius: 20px; padding: 11px 14px;
+    color: var(--on-solid); background: var(--solid); font-size: 14px; text-align: center;
+  }
+  body[data-screen="settings"] .settings-feedback { bottom: calc(env(safe-area-inset-bottom) + var(--dock-height) + var(--dock-bottom) + 8px); }
+  .archive-actions { padding-top: 10px; }
+  [data-page="archive"] .meta button { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
   .i { width: 22px; height: 22px; display: block; }
   .i.sm { width: 16px; height: 16px; }
   body[data-search="recent"] .results { display: none; }
@@ -563,10 +654,19 @@
       </button>
     </div>
     <div class="bar" data-bar="archive">
-      <button class="icon glass" type="button" data-go="settings" aria-label="返回" style="display:grid">
+      <button class="icon glass" type="button" data-go="settings" aria-label="返回">
         <svg class="i"><use href="#i-back"/></svg>
       </button>
       <div class="title glass"><b>归档</b></div>
+    </div>
+    <div class="bar" data-bar="settings-detail">
+      <button class="icon glass" type="button" data-settings-back aria-label="返回">
+        <svg class="i"><use href="#i-back"/></svg>
+      </button>
+      <div class="title glass"><b data-settings-title></b></div>
+      <button class="icon glass" type="button" data-add-account aria-label="添加服务器账号" hidden>
+        <svg class="i"><use href="#i-plus"/></svg>
+      </button>
     </div>
     <div class="bar" data-bar="search">
       <button class="icon glass" type="button" data-go="back" aria-label="返回" style="display:grid">
@@ -652,57 +752,148 @@
     </section>
 
     <section class="page" data-page="archive">
-      <p class="kicker">已归档的记录</p>
       <article class="card glass">
         <div class="meta">
           <time class="grow">2026.11.18  20:11</time>
-          <button type="button" aria-label="笔记操作"><svg class="i sm"><use href="#i-more"/></svg></button>
+          <button type="button" aria-label="笔记操作" aria-expanded="false" data-archive-menu><svg class="i sm"><use href="#i-more"/></svg></button>
         </div>
         <p>这条先收起来。等下次整理书架时再看。</p>
+        <div class="setting-actions archive-actions" hidden>
+          <button class="setting-button" type="button" data-restore-note>取消归档</button>
+        </div>
       </article>
       <article class="card glass">
         <div class="meta">
           <time class="grow">2026.11.02  08:05</time>
-          <button type="button" aria-label="笔记操作"><svg class="i sm"><use href="#i-more"/></svg></button>
+          <button type="button" aria-label="笔记操作" aria-expanded="false" data-archive-menu><svg class="i sm"><use href="#i-more"/></svg></button>
         </div>
         <p>那天的河面比现在更亮。</p>
         <div class="photos wide" aria-hidden="true"><div class="ph river"></div></div>
+        <div class="setting-actions archive-actions" hidden>
+          <button class="setting-button" type="button" data-restore-note>取消归档</button>
+        </div>
       </article>
+      <div class="setting-panel setting-empty glass" data-archive-empty hidden>
+        <h2>暂无归档笔记</h2>
+        <p class="setting-copy">归档后的笔记会出现在这里，可随时恢复。</p>
+      </div>
     </section>
 
-    <section class="page" data-page="settings">
-      <p class="kicker">外观</p>
-      <div class="segment glass" role="group" data-setting="appearance" aria-label="深浅色">
-        <button class="on" type="button" data-value="system" aria-pressed="true">跟随系统</button>
-        <button type="button" data-value="light" aria-pressed="false">浅色</button>
-        <button type="button" data-value="dark" aria-pressed="false">深色</button>
+    <section class="page" data-page="settings" aria-label="设置">
+      <section class="setting-group">
+        <h2>外观</h2>
+        <div class="segment glass" role="group" data-setting="appearance" aria-label="外观">
+          <button class="on" type="button" data-value="system" aria-pressed="true">跟随系统</button>
+          <button type="button" data-value="light" aria-pressed="false">浅色</button>
+          <button type="button" data-value="dark" aria-pressed="false">深色</button>
+        </div>
+      </section>
+      <section class="setting-group">
+        <h2>主题</h2>
+        <div class="segment glass" role="group" data-setting="palette" aria-label="主题">
+          <button class="on" type="button" data-value="default" aria-pressed="true">默认</button>
+          <button type="button" data-value="spring" aria-pressed="false">春</button>
+          <button type="button" data-value="autumn" aria-pressed="false">秋</button>
+        </div>
+      </section>
+      <section class="setting-group">
+        <h2>归档</h2>
+        <div class="rows glass">
+          <button class="row" type="button" data-go="archive"><span>已归档的笔记</span><svg class="i sm" aria-hidden="true"><use href="#i-next"/></svg></button>
+        </div>
+      </section>
+      <section class="setting-group">
+        <h2>服务器</h2>
+        <div class="rows glass">
+          <button class="row" type="button" data-go="accounts"><span>管理账号</span><span class="side"><span data-current-account></span><svg class="i sm" aria-hidden="true"><use href="#i-next"/></svg></span></button>
+          <button class="row" type="button" data-go="sync"><span>同步管理</span><span class="side"><span data-sync-summary></span><svg class="i sm" aria-hidden="true"><use href="#i-next"/></svg></span></button>
+        </div>
+      </section>
+      <section class="setting-group">
+        <h2>本机存储</h2>
+        <div class="rows glass">
+          <dl class="storage-values">
+            <div><dt>普通缓存</dt><dd data-cache-size>128 MB</dd></div>
+            <div><dt>受保护的草稿及附件</dt><dd>46 MB</dd></div>
+          </dl>
+          <div class="storage-action">
+            <p class="setting-copy" id="cache-feedback" role="status">草稿及附件会保留</p>
+            <button class="setting-button" type="button" aria-describedby="cache-feedback" data-clear-cache>清理普通缓存</button>
+          </div>
+        </div>
+      </section>
+      <section class="about glass">
+        <div class="update-row">
+          <div><strong>Memao</strong><p class="setting-copy">当前版本 0.8.10</p></div>
+          <button class="setting-button" type="button" data-update-action>检查更新</button>
+        </div>
+        <div class="update-status">
+          <p class="setting-copy" data-update-status role="status"></p>
+          <progress data-update-progress max="100" value="0" aria-label="更新下载进度" hidden></progress>
+        </div>
+      </section>
+    </section>
+
+    <section class="page settings-detail" data-page="accounts" aria-label="服务器账号">
+      <div class="setting-stack" data-account-list></div>
+      <div class="setting-panel setting-empty glass" data-account-empty hidden>
+        <h2>暂无服务器账号</h2>
+        <button class="setting-button primary" type="button" data-open-account>添加服务器账号</button>
       </div>
-      <p class="kicker">主题</p>
-      <div class="segment glass" role="group" data-setting="palette" aria-label="主题">
-        <button class="on" type="button" data-value="default" aria-pressed="true">默认</button>
-        <button type="button" data-value="spring" aria-pressed="false">春</button>
-        <button type="button" data-value="autumn" aria-pressed="false">秋</button>
+    </section>
+
+    <section class="page settings-detail" data-page="account-form" aria-label="服务器账号表单">
+      <div class="segment glass" role="group" aria-label="登录方式">
+        <button type="button" data-auth-method="token" aria-pressed="true">访问令牌</button>
+        <button type="button" data-auth-method="password" aria-pressed="false">用户名和密码</button>
       </div>
-      <p class="kicker">归档</p>
-      <div class="rows glass">
-        <button class="row" type="button" data-go="archive"><span>已归档的笔记</span><span class="side"><svg class="i sm"><use href="#i-next"/></svg></span></button>
+      <form class="setting-panel setting-form glass" data-account-form novalidate>
+        <label>服务器地址
+          <span class="setting-input"><input name="server" type="url" placeholder="https://memos.example.com" required></span>
+        </label>
+        <label data-username-field hidden>用户名
+          <span class="setting-input"><input name="username" type="text" autocomplete="off"></span>
+        </label>
+        <div>
+          <label for="account-credential" data-credential-label>访问令牌</label>
+          <div class="setting-input credential-input">
+            <input id="account-credential" name="credential" type="password" autocomplete="off" aria-describedby="account-status">
+            <button class="setting-button" type="button" data-show-credential aria-label="显示凭据" aria-pressed="false">显示</button>
+          </div>
+        </div>
+        <p class="setting-copy" id="account-status" role="status" data-auth-status></p>
+        <button class="setting-button primary" type="submit" data-save-account>连接服务器</button>
+      </form>
+    </section>
+
+    <section class="page settings-detail" data-page="sync" aria-label="同步管理">
+      <div class="setting-panel glass">
+        <h2 data-sync-title></h2>
+        <p class="setting-copy" data-sync-time></p>
+        <div class="setting-actions" data-sync-auth hidden>
+          <button class="setting-button primary" type="button" data-reauth>重新登录</button>
+        </div>
       </div>
-      <p class="kicker">服务器</p>
-      <div class="rows glass">
-        <button class="row" type="button"><span>管理账号</span><span class="side">家里 <svg class="i sm"><use href="#i-next"/></svg></span></button>
-        <button class="row" type="button"><span>同步管理</span><span class="side">已同步 <svg class="i sm"><use href="#i-next"/></svg></span></button>
-      </div>
-      <p class="kicker">本机存储</p>
-      <div class="rows glass">
-        <div class="row"><span>普通缓存</span><span class="side">128 MB</span></div>
-        <div class="row"><span>草稿及附件</span><span class="side">46 MB</span></div>
-        <button class="row" type="button">清理普通缓存</button>
-      </div>
-      <div class="about glass">
-        <strong>Memao</strong>
-        <span>记录生活里的小事</span>
-        <span>0.8.9 · 简体中文</span>
-      </div>
+      <div class="setting-stack" data-sync-list></div>
+    </section>
+
+    <section class="page settings-detail" data-page="conflict" aria-label="版本冲突">
+      <article class="setting-panel glass">
+        <div><h2>服务器版本</h2><small>2026.12.09 09:18</small></div>
+        <p>周末整理书架。先把读完的书放到客厅，留一格给杂志。</p>
+      </article>
+      <article class="setting-panel glass">
+        <div><h2>本机版本</h2><small>2026.12.09 09:12 · 1 张图片</small></div>
+        <p>周末整理书架。把准备送人的书单拍下来。</p>
+      </article>
+      <form class="setting-stack" data-conflict-form>
+        <fieldset class="setting-panel version-choices glass" aria-label="选择要保留的版本">
+          <label><input type="radio" name="choice" value="server"><span>采用服务器版本<br><small>本机版本留在草稿箱。</small></span></label>
+          <label><input type="radio" name="choice" value="local"><span>采用本机版本<br><small>将本机版本同步到原笔记。</small></span></label>
+          <label><input type="radio" name="choice" value="copy"><span>另存为新笔记<br><small>保留原笔记的服务器版本，将本机版本另存为私密笔记。</small></span></label>
+        </fieldset>
+        <div class="setting-actions"><button class="setting-button primary" type="submit" disabled>确认处理</button></div>
+      </form>
     </section>
 
     <section class="page" data-page="search">
@@ -762,6 +953,15 @@
       <svg class="i"><use href="#i-plus"/></svg>
     </button>
   </nav>
+  <p class="settings-feedback" role="status" data-settings-feedback hidden></p>
+  <dialog class="setting-dialog glass" aria-labelledby="setting-dialog-title" aria-describedby="setting-dialog-copy">
+    <h2 id="setting-dialog-title"></h2>
+    <p id="setting-dialog-copy"></p>
+    <form class="setting-actions" method="dialog">
+      <button class="setting-button" value="cancel" autofocus>取消</button>
+      <button class="setting-button danger" value="confirm" data-confirm-action></button>
+    </form>
+  </dialog>
   <dialog class="tag-sheet glass" aria-labelledby="tag-sheet-title">
     <header>
       <h2 id="tag-sheet-title">标签</h2>
@@ -786,6 +986,7 @@
     if (name === "back") name = tab;
     if (tabs.includes(name)) tab = name;
     document.body.dataset.screen = name;
+    document.dispatchEvent(new Event("memao-screen"));
     main.scrollTop = 0;
     titles.forEach((node) => { node.hidden = node.dataset.for !== tab; });
     if (!tabs.includes(name)) return;
@@ -877,6 +1078,402 @@
       });
     });
   });
+  {
+    const select = (selector) => document.querySelector(selector);
+    const bind = (selector, handler) => select(selector).addEventListener("click", handler);
+    const pages = {
+      accounts: "服务器账号",
+      "account-form": "连接服务器",
+      sync: "同步管理",
+      conflict: "版本冲突"
+    };
+    const accounts = [
+      { name: "家里", server: "https://home.example.com", method: "token", drafts: 3, syncDemo: true },
+      { name: "工作", server: "https://work.example.com", method: "password", drafts: 1, needsAuth: true }
+    ];
+    const tasks = [
+      { name: "周末整理书架", state: "conflict", status: "有新版本 · 两个版本均已保留", action: "查看版本" },
+      { name: "今天的咖啡配方", state: "failed", status: "同步失败 · 连接超时", action: "重试" },
+      { name: "旧购物清单", state: "review", status: "服务端已升级 · 删除待确认", action: "复核删除" },
+      { name: "阳台的薄荷", state: "sending", status: "正在上传附件" },
+      { name: "河边散步", state: "queued", status: "等待同步" },
+      { name: "去年的读书清单", state: "queued", status: "待同步 · 已删除", action: "撤销删除" }
+    ];
+    let activeAccount = accounts[0];
+    let editingAccount;
+    let authMethod;
+    let formBack = "accounts";
+    let feedbackTimer;
+    const form = select("[data-account-form]");
+    const { server, username, credential } = form.elements;
+    const saveAccount = select("[data-save-account]");
+    const authStatus = select("[data-auth-status]");
+    const dialog = select(".setting-dialog");
+    const feedback = select("[data-settings-feedback]");
+    const resolvedText = { server: "已采用服务器版本", local: "本机版本已加入待同步", copy: "已另存为私密笔记" };
+
+    function notify(message) {
+      clearTimeout(feedbackTimer);
+      feedback.textContent = message;
+      feedback.hidden = false;
+      feedbackTimer = setTimeout(() => { feedback.hidden = true; }, 2600);
+    }
+
+    function confirmAction(title, description, label, action, danger = true) {
+      select("#setting-dialog-title").textContent = title;
+      select("#setting-dialog-copy").textContent = description;
+      const confirm = select("[data-confirm-action]");
+      confirm.textContent = label;
+      confirm.classList.toggle("danger", danger);
+      confirm.classList.toggle("primary", !danger);
+      dialog.returnValue = "";
+      dialog.addEventListener("close", () => {
+        if (dialog.returnValue === "confirm") action();
+      }, { once: true });
+      dialog.showModal();
+    }
+
+    function node(tag, className, content = "") {
+      const element = document.createElement(tag);
+      element.className = className;
+      element.textContent = content;
+      return element;
+    }
+
+    function button(label, handler, className = "") {
+      const element = node("button", ("setting-button " + className).trim(), label);
+      element.type = "button";
+      element.addEventListener("click", handler);
+      return element;
+    }
+
+    function renderAccounts() {
+      select("[data-account-empty]").hidden = accounts.length > 0;
+      select("[data-add-account]").hidden = document.body.dataset.screen !== "accounts" || !accounts.length;
+      select("[data-current-account]").textContent = activeAccount?.name ?? "未连接";
+      select('[data-go="sync"]').hidden = !activeAccount;
+      select("[data-account-list]").replaceChildren(...accounts.map((account) => {
+        const current = account === activeAccount;
+        const card = node("article", "setting-panel glass");
+        const identity = node("div", "setting-item");
+        const labels = node("div", "");
+        const avatar = node("span", "setting-avatar", [...account.name][0]);
+        avatar.setAttribute("aria-hidden", "true");
+        labels.append(node("strong", "", account.name), node("small", "", account.server));
+        identity.append(avatar, labels);
+        if (current) identity.append(node("small", "", "当前账号"));
+        card.append(identity);
+        if (account.needsAuth) {
+          const warning = node("p", "setting-copy", "登录会话已失效，本机缓存和草稿仍可使用。");
+          warning.dataset.error = "";
+          card.append(warning);
+        }
+        const actions = node("div", "setting-actions");
+        if (!current) actions.append(button("切换", () => {
+          activeAccount = account;
+          renderAccounts();
+          renderSync();
+          notify("已切换到" + account.name);
+        }));
+        actions.append(button(account.needsAuth ? "重新登录" : "编辑", () => openAccount(account)));
+        actions.append(button("删除", () => {
+          confirmAction("删除本机账号？",
+            "将清理「" + account.name + "」的登录凭据、缓存、" + account.drafts + " 份未发送草稿及其附件。服务器上的账号和笔记仍会保留。",
+            "删除账号", () => {
+              accounts.splice(accounts.indexOf(account), 1);
+              if (current) activeAccount = accounts[0];
+              renderAccounts();
+              renderSync();
+              notify("已删除本机账号");
+            });
+        }, "danger"));
+        card.append(actions);
+        return card;
+      }));
+    }
+
+    function setAuthMethod(method) {
+      authMethod = method;
+      const password = method === "password";
+      const canReuseToken = editingAccount?.method === "token" && !password;
+      document.querySelectorAll("[data-auth-method]").forEach((option) => {
+        const selected = option.dataset.authMethod === method;
+        option.classList.toggle("on", selected);
+        option.setAttribute("aria-pressed", String(selected));
+      });
+      select("[data-username-field]").hidden = !password;
+      select("[data-credential-label]").textContent = password ? "密码" : "访问令牌";
+      credential.value = "";
+      setCredentialVisibility(false);
+      server.disabled = Boolean(editingAccount && (password || editingAccount.method === "password"));
+      credential.placeholder = canReuseToken ? "留空以使用已保存的令牌" : password ? "" : "粘贴 Memos 访问令牌";
+      saveAccount.textContent = password ? "登录" : editingAccount ? "保存" : "连接服务器";
+      authStatus.textContent = "";
+      authStatus.removeAttribute("data-error");
+      form.querySelectorAll("[aria-invalid]").forEach((input) => input.removeAttribute("aria-invalid"));
+    }
+
+    function setCredentialVisibility(visible) {
+      credential.type = visible ? "text" : "password";
+      const toggle = select("[data-show-credential]");
+      toggle.textContent = visible ? "隐藏" : "显示";
+      toggle.setAttribute("aria-pressed", String(visible));
+      toggle.setAttribute("aria-label", visible ? "隐藏凭据" : "显示凭据");
+    }
+
+    function openAccount(account, back = "accounts") {
+      editingAccount = account;
+      formBack = back;
+      server.value = account?.server ?? "";
+      username.value = account?.method === "password" ? account.name : "";
+      setAuthMethod(account?.method ?? "token");
+      pages["account-form"] = account?.needsAuth ? "重新登录" : account ? "编辑账号" : "连接服务器";
+      show("account-form");
+    }
+
+    function validateAccount() {
+      const address = URL.canParse(server.value.trim()) ? new URL(server.value.trim()) : null;
+      const keepsToken = editingAccount?.method === "token" && authMethod === "token";
+      let error;
+      if (!address || !["http:", "https:"].includes(address.protocol) || address.username || address.password ||
+        address.pathname !== "/" || address.search || address.hash) {
+        error = [server, "请输入 Memos 服务器的 HTTP 或 HTTPS 根地址。"];
+      } else if (authMethod === "password" && !username.value.trim()) {
+        error = [username, "请填写用户名。"];
+      } else if (!credential.value.trim() && !keepsToken) {
+        error = [credential, authMethod === "password" ? "请填写密码。" : "请填写访问令牌。"];
+      }
+      if (error) {
+        error[0].setAttribute("aria-invalid", "true");
+        error[0].focus();
+        authStatus.textContent = error[1];
+        authStatus.dataset.error = "";
+        return null;
+      }
+      return address;
+    }
+
+    form.addEventListener("input", (event) => {
+      event.target.removeAttribute("aria-invalid");
+      authStatus.textContent = "";
+      authStatus.removeAttribute("data-error");
+    });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const address = validateAccount();
+      if (!address) return;
+      const existing = editingAccount;
+      const name = authMethod === "password" ? username.value.trim() : existing?.name ?? address.hostname;
+      const method = authMethod;
+      credential.value = "";
+      const controls = [...form.elements, ...document.querySelectorAll("[data-auth-method]")].filter((element) => !element.disabled);
+      controls.forEach((element) => { element.disabled = true; });
+      select("[data-settings-back]").disabled = true;
+      saveAccount.textContent = "正在验证…";
+      authStatus.textContent = "正在验证连接…";
+      setTimeout(() => {
+        const account = existing ?? { drafts: 0 };
+        Object.assign(account, { name, server: address.origin, method, needsAuth: false });
+        if (!existing) accounts.push(account);
+        activeAccount ??= account;
+        controls.forEach((element) => { element.disabled = false; });
+        select("[data-settings-back]").disabled = false;
+        renderAccounts();
+        renderSync();
+        show(formBack);
+        notify(existing ? "账号已更新" : "账号已添加");
+      }, 650);
+    });
+    document.querySelectorAll("[data-auth-method]").forEach((option) => {
+      option.addEventListener("click", () => {
+        if (option.dataset.authMethod !== authMethod) setAuthMethod(option.dataset.authMethod);
+      });
+    });
+    bind("[data-show-credential]", () => setCredentialVisibility(credential.type === "password"));
+    bind("[data-open-account]", () => openAccount());
+    bind("[data-add-account]", () => openAccount());
+    bind("[data-reauth]", () => openAccount(activeAccount, "sync"));
+
+    function renderSync() {
+      const visibleTasks = activeAccount?.syncDemo ? tasks : [];
+      const groups = [
+        ["需要处理", visibleTasks.filter((task) => ["conflict", "failed", "review"].includes(task.state))],
+        ["正在同步", visibleTasks.filter((task) => task.state === "sending")],
+        ["待同步", visibleTasks.filter((task) => task.state === "queued")]
+      ];
+      const needsAuth = activeAccount?.needsAuth;
+      const issues = groups[0][1].length;
+      const summary = needsAuth ? "需要重新登录" : issues ? issues + " 项需处理" :
+        groups[1][1].length ? "正在同步" : visibleTasks.length ? visibleTasks.length + " 项待同步" : "已同步";
+      const entry = select("[data-sync-summary]");
+      entry.textContent = activeAccount?.syncDemo || needsAuth ? summary : "等待首次同步";
+      entry.toggleAttribute("data-error", Boolean(needsAuth || issues));
+      select("[data-sync-title]").textContent = needsAuth ? "登录会话已失效" : visibleTasks.length ? "上次同步" : "暂无待同步任务";
+      select("[data-sync-time]").textContent = needsAuth ? "重新登录后继续同步。本机笔记和草稿仍可使用。" :
+        activeAccount?.syncDemo ? "2026.12.09 09:18" : "等待首次同步";
+      select("[data-sync-auth]").hidden = !needsAuth;
+      select("[data-sync-list]").replaceChildren(...groups.filter(([, items]) => items.length).map(([label, items]) => {
+        const card = node("section", "setting-panel glass");
+        card.append(node("h2", "", label));
+        items.forEach((task) => {
+          const item = node("article", "sync-task");
+          const status = node("p", "setting-copy", task.status);
+          status.toggleAttribute("data-error", label === "需要处理");
+          const details = node("div", "");
+          details.append(node("p", "", task.name), status);
+          item.append(details);
+          if (task.action) {
+            item.append(button(task.action, () => actOnTask(task)));
+          }
+          card.append(item);
+        });
+        return card;
+      }));
+    }
+
+    function finishTask(task, message) {
+      tasks.splice(tasks.indexOf(task), 1);
+      renderSync();
+      if (message) notify(message);
+    }
+
+    function queueTask(task, status) {
+      Object.assign(task, { state: "queued", status, action: "" });
+      renderSync();
+    }
+
+    function actOnTask(task) {
+      switch (task.state) {
+        case "conflict":
+          conflictForm.reset();
+          conflictForm.querySelector("button").disabled = true;
+          show("conflict");
+          break;
+        case "review":
+          confirmAction("确认同步删除？", "服务器上的这条笔记、附件和评论将被删除。", "继续删除",
+            () => queueTask(task, "待同步 · 已确认删除"));
+          break;
+        case "failed":
+          Object.assign(task, { state: "sending", status: "正在重试同步", action: "" });
+          renderSync();
+          setTimeout(() => finishTask(task, activeAccount?.syncDemo ? "已同步" : ""), 950);
+          break;
+        case "queued":
+          finishTask(task, "已撤销删除");
+          break;
+      }
+    }
+
+    const conflictForm = select("[data-conflict-form]");
+    conflictForm.addEventListener("change", () => { conflictForm.querySelector("button").disabled = false; });
+    conflictForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const task = tasks.find((item) => item.state === "conflict");
+      const choice = new FormData(conflictForm).get("choice");
+      show("sync");
+      if (choice === "server") finishTask(task, resolvedText[choice]);
+      else {
+        queueTask(task, choice === "copy" ? "待同步 · 已另存为私密笔记" : "待同步 · 已选择本机版本");
+        notify(resolvedText[choice]);
+      }
+    });
+
+    bind("[data-settings-back]", () => {
+      const parent = { "account-form": formBack, conflict: "sync" };
+      credential.value = "";
+      show(parent[document.body.dataset.screen] ?? "settings");
+    });
+
+    const cacheButton = select("[data-clear-cache]");
+    const cacheSize = select("[data-cache-size]");
+    const cacheFeedback = select("#cache-feedback");
+    bind("[data-clear-cache]", () => {
+      cacheButton.disabled = true;
+      cacheFeedback.textContent = "正在清理…";
+      setTimeout(() => {
+        cacheFeedback.textContent = "已清理 " + cacheSize.textContent;
+        cacheSize.textContent = "0 B";
+      }, 650);
+    });
+
+    const updateAction = select("[data-update-action]");
+    const updateStatus = select("[data-update-status]");
+    const updateProgress = select("[data-update-progress]");
+    let updateState = "idle";
+    let downloadTimer;
+    function setUpdate(state, action, message, disabled = false) {
+      updateState = state;
+      updateAction.textContent = action;
+      updateAction.disabled = disabled;
+      updateStatus.textContent = message;
+      updateProgress.hidden = state !== "downloading";
+    }
+
+    bind("[data-update-action]", () => {
+      switch (updateState) {
+        case "idle":
+          setUpdate("checking", "检查更新", "正在检查…", true);
+          setTimeout(() => setUpdate("available", "下载更新", "发现新版本 0.9.0"), 650);
+          break;
+        case "available":
+          updateProgress.value = 0;
+          setUpdate("downloading", "取消下载", "正在下载 0.9.0");
+          downloadTimer = setInterval(() => {
+            updateProgress.value += 20;
+            if (updateProgress.value < 100) return;
+            clearInterval(downloadTimer);
+            setUpdate("ready", "安装更新", "0.9.0 已下载");
+          }, 380);
+          break;
+        case "downloading":
+          clearInterval(downloadTimer);
+          setUpdate("available", "下载更新", "下载已取消");
+          break;
+        case "ready":
+          confirmAction("安装 Memao 0.9.0？", "安装时会关闭 Memao，完成后可重新打开。", "安装更新",
+            () => {
+              setUpdate("installed", "已安装", "更新完成", true);
+              select(".update-row .setting-copy").textContent = "当前版本 0.9.0";
+            }, false);
+          break;
+      }
+    });
+
+    const archivePage = select('[data-page="archive"]');
+    archivePage.addEventListener("click", (event) => {
+      const menu = event.target.closest("[data-archive-menu]");
+      const restore = event.target.closest("[data-restore-note]");
+      if (menu) {
+        const actions = menu.closest("article").querySelector(".archive-actions");
+        actions.hidden = !actions.hidden;
+        menu.setAttribute("aria-expanded", String(!actions.hidden));
+      }
+      if (restore) {
+        const note = restore.closest("article");
+        note.querySelector(".archive-actions").remove();
+        note.querySelector("[data-archive-menu]").remove();
+        const feed = select('[data-page="notes"]');
+        feed.querySelector(".end").before(note);
+        notes.push(note);
+        note.hidden = !matchesTag(note, activeTag);
+        select("[data-archive-empty]").hidden = Boolean(archivePage.querySelector("article"));
+        notify("笔记已恢复到笔记列表");
+      }
+    });
+
+    document.addEventListener("memao-screen", () => {
+      const name = document.body.dataset.screen;
+      document.body.toggleAttribute("data-settings-detail", Object.hasOwn(pages, name));
+      select("[data-settings-title]").textContent = pages[name] ?? "";
+      select("[data-add-account]").hidden = name !== "accounts" || !accounts.length;
+      if (!feedback.hidden) feedback.hidden = true;
+    });
+
+    renderAccounts();
+    renderSync();
+    const initial = location.hash.slice(1);
+    if (["settings", "archive", "accounts", "sync"].includes(initial)) show(initial);
+  }
   const input = document.querySelector('[data-bar="search"] input');
   const clear = document.querySelector(".clear");
   function syncSearch() {

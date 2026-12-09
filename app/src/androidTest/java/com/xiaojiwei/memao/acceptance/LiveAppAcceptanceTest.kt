@@ -201,7 +201,9 @@ class LiveAppAcceptanceTest {
             compose.onNodeWithTag("themeDark", useUnmergedTree = true).assertIsSelected()
             captureEvidence("settings-dark", hideKeyboard = true)
             compose.onNodeWithTag("clearCache", useUnmergedTree = true).performScrollTo().performClick()
-            waitText("已清理普通缓存，未发送草稿及附件完整保留。")
+            compose.waitUntil(30_000) {
+                compose.onAllNodes(androidx.compose.ui.test.hasText("已清理 ", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            }
             go("navDrafts")
             val protectedDraftTag = onlyDraftTag()
             compose.onNodeWithTag(protectedDraftTag, useUnmergedTree = true).performClick()

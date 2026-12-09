@@ -5,10 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -17,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xiaojiwei.memao.data.local.ModelCodec
@@ -106,66 +103,62 @@ internal fun SyncPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
     }
 
     FloatingTopLayout(modifier.fillMaxSize(), topBar = {
-        MmTopBar("同步管理", vm::back)
+        MmTopBar("同步管理", vm::back, compact = true)
     }) { topInset ->
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, top = topInset + 20.dp, end = 24.dp, bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            if (account.needsAuthentication) {
-                Text(if (account.passwordLogin) "登录会话已失效" else "访问令牌已失效", color = colors.danger)
-                MmButton(if (account.passwordLogin) "重新登录" else "更新令牌", { vm.showLogin(account) })
-            }
-            error?.let { Text(it, color = colors.danger, style = MaterialTheme.typography.bodySmall) }
-            progress?.error?.takeUnless { account.needsAuthentication }?.let {
-                Text("读取服务器变更失败 · $it", color = colors.danger, style = MaterialTheme.typography.bodySmall)
-                MmButton("重试读取", vm.repository::requestSync)
-            }
+        SettingsDetailContent(topInset) {
             val groups = listOf(
                 "需要处理" to operations.filter { it.status in setOf(FAILED, RETRYABLE, CONFLICT, REVIEW_DELETE) },
                 "正在同步" to operations.filter { it.status == SENDING },
                 "待同步" to operations.filter { it.status == QUEUED },
             )
-            if (operations.isEmpty()) Text("暂无待同步任务", color = colors.ink, style = MaterialTheme.typography.bodyMedium)
-            for ((label, items) in groups) {
-                if (items.isEmpty()) continue
-                Column {
-                    Text(label, color = colors.secondary, style = MaterialTheme.typography.labelSmall)
-                    items.forEach { operation ->
-                        val status = when (operation.status) {
-                            FAILED, RETRYABLE -> "同步失败 · ${operation.error ?: "请求失败"}"
-                            REVIEW_DELETE -> "服务端已升级 · 删除待确认"
-                            CONFLICT -> if (operation.kind == DELETE) "有冲突 · 删除已暂停" else "有冲突 · 已保留版本"
-                            SENDING -> "同步中"
-                            else -> when (operation.kind) {
-                                DELETE -> "待同步 · 已删除"
-                                ARCHIVE -> if (ModelCodec.memo(operation.proposed).archived) "待同步 · 已归档" else "待同步 · 已恢复"
-                                else -> "待同步"
-                            }
-                        }
-                        val name = ModelCodec.memo(operation.proposed).content.lineSequence().firstOrNull { it.isNotBlank() } ?: "附件笔记"
-                        Row(Modifier.fillMaxWidth().heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f).padding(end = 12.dp, top = 8.dp, bottom = 8.dp)) {
-                                Text(name, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(status, color = if (operation.status in setOf(FAILED, RETRYABLE, CONFLICT, REVIEW_DELETE)) colors.danger else colors.secondary,
-                                    style = MaterialTheme.typography.bodySmall)
-                            }
-                            when {
-                                operation.status == REVIEW_DELETE -> MmButton("复核删除", { deleteReview = operation.id }, enabled = !acting)
-                                operation.status == FAILED || operation.status == RETRYABLE -> MmButton("重试", { act { vm.repository.retryOperation(account.id, operation.id) } }, enabled = !acting)
-                                operation.status == CONFLICT -> MmButton("查看版本", { error = null; selected = operation.id }, enabled = !acting)
-                            }
-                            if (operation.kind == DELETE && !operation.started && operation.status != CONFLICT) {
-                                MmButton("撤销删除", { act { vm.repository.undoDelete(account.id, operation.id) } }, enabled = !acting)
-                            }
-                        }
-                        MmRule()
-                    }
+            val completedAt = progress?.completedAt ?: 0
+            val progressError = progress?.error?.takeUnless { account.needsAuthentication }
+            SettingsPanel {
+                val title = when {
+                    account.needsAuthentication -> if (account.passwordLogin) "登录会话已失效" else "访问令牌已失效"
+                    operations.isEmpty() -> "暂无待同步任务"
+                    completedAt > 0 -> "上次同步"
+                    else -> "等待首次同步"
+                }
+                Text(title, color = if (account.needsAuthentication) colors.danger else colors.ink, style = MaterialTheme.typography.titleMedium)
+                if (account.needsAuthentication) {
+                    Text("本机笔记和草稿仍可使用。", color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+                    SettingsOutlineButton(
+                        if (account.passwordLogin) "重新登录" else "更新令牌",
+                        { vm.showLogin(account) }, Modifier.align(Alignment.End), primary = true,
+                    )
+                } else if (completedAt > 0) {
+                    Text(displayTime(completedAt), color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+                } else if (operations.isEmpty()) {
+                    Text("等待首次同步", color = colors.secondary, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            progress?.takeIf { it.completedAt > 0 }?.let {
-                Text("上次同步完成于 " + displayTime(it.completedAt), color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+            error?.let { Text(it, color = colors.danger, style = MaterialTheme.typography.bodySmall) }
+            if (progressError != null) {
+                SettingsPanel {
+                    Text("读取服务器变更失败 · $progressError", color = colors.danger, style = MaterialTheme.typography.bodySmall)
+                    SettingsOutlineButton("重试读取", vm.repository::requestSync)
+                }
+            }
+            for ((label, items) in groups) {
+                if (items.isEmpty()) continue
+                SettingsPanel {
+                    Text(label, color = colors.ink, style = MaterialTheme.typography.titleMedium)
+                    items.forEachIndexed { index, operation ->
+                        if (index > 0) MmRule()
+                        val actions = buildList<Pair<String, () -> Unit>> {
+                            when (operation.status) {
+                                REVIEW_DELETE -> add("复核删除" to { deleteReview = operation.id })
+                                FAILED, RETRYABLE -> add("重试" to { act { vm.repository.retryOperation(account.id, operation.id) } })
+                                CONFLICT -> add("查看版本" to { error = null; selected = operation.id })
+                            }
+                            if (operation.kind == DELETE && !operation.started && operation.status != CONFLICT) {
+                                add("撤销删除" to { act { vm.repository.undoDelete(account.id, operation.id) } })
+                            }
+                        }
+                        SyncTaskRow(operation, actions, enabled = !acting)
+                    }
+                }
             }
         }
     }
@@ -189,35 +182,26 @@ private fun SyncConflictPage(operation: SyncOperation, acting: Boolean, error: S
         if (editing) add(Triple(ConflictChoice.SAVE_AS_NEW, "另存为新笔记", "保留原笔记的服务器版本，并将本机版本另存为私密笔记。"))
     }
 
-    Column(modifier.fillMaxWidth()) {
-        FloatingTopLayout(Modifier.weight(1f), topBar = {
-            MmTopBar(if (deleting) "删除冲突" else "版本冲突", { if (!acting) back() }) {
-                MmButton(
-                    "稍后处理", back, Modifier.memaoFloatingGlass(RoundedCornerShape(26.dp)), enabled = !acting,
-                )
-            }
-        }) { topInset ->
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                    .padding(start = 24.dp, top = topInset + 24.dp, end = 24.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(if (deleting) "服务器上的笔记已更新" else "这条笔记有新版本", color = colors.ink, style = MaterialTheme.typography.headlineSmall)
-                VersionComparison("服务器版本", server?.updateTime, server?.content ?: "服务器上的笔记已删除。", server?.attachments?.size ?: 0)
-                VersionComparison(if (deleting) "本机删除前的版本" else "本机版本", local.updateTime, local.content, local.attachments.size)
-                for ((option, label, description) in options) {
-                    MmRule()
+    FloatingTopLayout(modifier.fillMaxSize(), topBar = {
+        MmTopBar(if (deleting) "删除冲突" else "版本冲突", { if (!acting) back() }, compact = true)
+    }) { topInset ->
+        SettingsDetailContent(topInset) {
+            VersionComparison("服务器版本", server?.updateTime, server?.content ?: "服务器上的笔记已删除。", server?.attachments?.size ?: 0)
+            VersionComparison(if (deleting) "本机删除前的版本" else "本机版本", local.updateTime, local.content, local.attachments.size)
+            SettingsPanel {
+                options.forEachIndexed { index, (option, label, description) ->
+                    if (index > 0) MmRule()
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                             .selectable(selected = choice == option, enabled = !acting, role = Role.RadioButton) { choice = option }
-                            .padding(vertical = 12.dp),
+                            .padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         val shape = RoundedCornerShape(12.dp)
                         val indicator = if (choice == option) {
                             Modifier.background(colors.action.selected, shape).border(1.dp, colors.action.floatingEdge, shape)
                         } else Modifier.background(colors.soft, shape)
-                        Box(Modifier.size(24.dp).then(indicator),
-                            contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(24.dp).then(indicator), contentAlignment = Alignment.Center) {
                             if (choice == option) LineIcon(MmIcon.CHECK, Modifier.size(16.dp), colors.action.content)
                         }
                         Spacer(Modifier.width(12.dp))
@@ -229,10 +213,55 @@ private fun SyncConflictPage(operation: SyncOperation, acting: Boolean, error: S
                 }
                 error?.let { Text(it, color = colors.danger, style = MaterialTheme.typography.bodySmall) }
             }
+            SettingsOutlineButton(
+                "确认处理", { choice?.let(apply) }, Modifier.align(Alignment.End), enabled = choice != null && !acting, primary = true,
+            )
         }
-        MmRule()
-        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.End) {
-            MmButton("继续", { choice?.let(apply) }, primary = true, enabled = choice != null && !acting)
+    }
+}
+
+@Composable
+private fun SyncTaskRow(operation: SyncOperation, actions: List<Pair<String, () -> Unit>>, enabled: Boolean) {
+    val colors = LocalMemaoColors.current
+    val memo = ModelCodec.memo(operation.proposed)
+    val name = memo.content.lineSequence().firstOrNull { it.isNotBlank() } ?: "附件笔记"
+    val status = when (operation.status) {
+        FAILED, RETRYABLE -> "同步失败 · ${operation.error ?: "请求失败"}"
+        REVIEW_DELETE -> "服务端已升级 · 删除待确认"
+        CONFLICT -> if (operation.kind == DELETE) "有冲突 · 删除已暂停" else "有新版本 · 两个版本均已保留"
+        SENDING -> "同步中"
+        else -> when (operation.kind) {
+            DELETE -> "待同步 · 已删除"
+            ARCHIVE -> if (memo.archived) "待同步 · 已归档" else "待同步 · 已恢复"
+            else -> "等待同步"
         }
+    }
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.widthIn(min = 132.dp).weight(1f)) {
+            Text(name, color = colors.ink, style = MaterialTheme.typography.bodyMedium)
+            Text(status, color = if (operation.status in setOf(FAILED, RETRYABLE, CONFLICT, REVIEW_DELETE)) colors.danger else colors.secondary,
+                style = MaterialTheme.typography.bodySmall)
+        }
+        actions.forEach { (label, action) ->
+            SettingsOutlineButton(label, action, enabled = enabled)
+        }
+    }
+}
+
+@Composable
+private fun VersionComparison(label:String,time:String?,content:String,count:Int) {
+    val c=LocalMemaoColors.current
+    SettingsPanel {
+        Column {
+            Text(label, color = c.ink, style = MaterialTheme.typography.titleMedium)
+            val metadata = listOfNotNull(time?.let(::displayTime), "$count 个附件".takeIf { count > 0 })
+            if (metadata.isNotEmpty()) Text(metadata.joinToString(" · "), color = c.secondary, style = MaterialTheme.typography.bodySmall)
+        }
+        if (content.isNotBlank()) Markdown(content, compact = true)
     }
 }

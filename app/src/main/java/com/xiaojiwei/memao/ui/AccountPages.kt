@@ -3,7 +3,8 @@ package com.xiaojiwei.memao.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -12,8 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -47,41 +46,53 @@ fun LoginPage(
     var usernameError by remember {mutableStateOf<String?>(null)}
     var credentialError by remember {mutableStateOf<String?>(null)}
     val fixedServer=editing!=null&&(passwordLogin||editing.passwordLogin)
-    val savedTokenAvailable=editing!=null&&!editing.passwordLogin
+    val savedTokenAvailable=editing!=null&&!editing.passwordLogin&&!editing.needsAuthentication
     val credentialLabel=if(passwordLogin)"密码" else "访问令牌"
+    val managed = onBack != null
+    val title = when {
+        editing?.needsAuthentication == true -> if (editing.passwordLogin) "重新登录" else "更新令牌"
+        editing != null -> "编辑账号"
+        else -> "连接服务器"
+    }
     Column(modifier.fillMaxWidth()) {
-        if(onBack!=null)MmTopBar(if(editing!=null)"编辑账号" else "连接服务器",onBack)
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=28.dp,vertical=32.dp),verticalArrangement=Arrangement.spacedBy(24.dp)) {
-            Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.TopCenter) {
-                Column(Modifier.widthIn(max=460.dp).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(24.dp)) {
-                    if(editing==null) {
-                        Text("m.",color=c.ink,fontSize=34.sp)
-                        Spacer(Modifier.height(8.dp))
-                        Text("连接你的 Memos",color=c.ink,style=MaterialTheme.typography.headlineLarge)
-                    }
-                    if(onPasswordConnect!=null) {
-                        Row(Modifier.fillMaxWidth().selectableGroup(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            listOf(false to "访问令牌",true to "用户名和密码").forEach { (method,label) ->
-                                MmButton(label,{
-                                    if(passwordLogin!=method) {
-                                        passwordLogin=method
-                                        visible=false
-                                        credentialError=null
-                                        serverError=null
-                                        onMethodChange()
-                                    }
-                                },Modifier.weight(1f).testTag(if(method)"passwordLogin" else "tokenLogin")
-                                    .semantics { selected=passwordLogin==method },
-                                    selected=passwordLogin==method,enabled=!s.busy)
+        if (managed) MmTopBar(title, onBack, compact = true)
+        Box(
+            Modifier.weight(1f).fillMaxWidth()
+                .padding(top = if (managed) 8.dp else 0.dp).verticalScroll(rememberScrollState())
+                .padding(horizontal = TabHorizontalInset, vertical = if (managed) 0.dp else 32.dp),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(Modifier.widthIn(max = 460.dp).fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (!managed) {
+                    Text("m.",color=c.ink,fontSize=34.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text("连接你的 Memos",color=c.ink,style=MaterialTheme.typography.headlineLarge)
+                }
+                if(onPasswordConnect!=null) {
+                    SettingsOptions(
+                        passwordLogin,
+                        { method ->
+                            if (passwordLogin != method) {
+                                passwordLogin = method
+                                visible = false
+                                credentialError = null
+                                usernameError = null
+                                serverError = null
+                                onMethodChange()
                             }
-                        }
-                    }
+                        },
+                        "accountAuthMethod",
+                        listOf(Triple(false, "访问令牌", "tokenLogin"), Triple(true, "用户名和密码", "passwordLogin")),
+                        enabled = !s.busy,
+                    )
+                }
+                SettingsPanel {
                     MmField(if(fixedServer)editing.serverUrl else server,{server=it;serverError=null},
                         "服务器地址",placeholder="https://memos.example.com",error=serverError,
-                        keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Uri),inputTag="server",enabled=!s.busy&&!fixedServer)
+                        keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Uri),inputTag="server",enabled=!s.busy&&!fixedServer,shape=RoundedCornerShape(16.dp))
                     if(passwordLogin) {
                         MmField(username,{username=it;usernameError=null},"用户名",error=usernameError,
-                            keyboardOptions=KeyboardOptions(autoCorrectEnabled=false),inputTag="username",enabled=!s.busy)
+                            keyboardOptions=KeyboardOptions(autoCorrectEnabled=false),inputTag="username",enabled=!s.busy,shape=RoundedCornerShape(16.dp))
                     }
                     MmField(if(passwordLogin)password else token,{
                         if(passwordLogin)password=it else token=it
@@ -94,11 +105,11 @@ fun LoginPage(
                         },error=credentialError,
                         visualTransformation=if(visible)VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password),
-                        inputTag=if(passwordLogin)"password" else "token",enabled=!s.busy,
+                        inputTag=if(passwordLogin)"password" else "token",enabled=!s.busy,shape=RoundedCornerShape(16.dp),
                         trailing={MmIconButton(if(visible)MmIcon.EYE_OFF else MmIcon.EYE,
                             (if(visible)"隐藏" else "显示")+credentialLabel){visible=!visible}})
                     s.loginError?.let {Text(it,color=c.danger,style=MaterialTheme.typography.bodySmall)}
-                    MmButton(when {
+                    SettingsOutlineButton(when {
                         s.busy->"正在验证连接…"
                         passwordLogin->"登录"
                         editing!=null->"保存"
@@ -125,13 +136,16 @@ fun LoginPage(
                         }
                     },Modifier.fillMaxWidth().testTag("connect"),primary=true,
                         enabled=!s.busy&&(passwordLogin||editing==null||!fixedServer&&server.trim().trimEnd('/')!=editing.serverUrl||token.isNotBlank()))
-                    if(editing==null)Text("需要 Memos 26.11.3 · 支持 HTTP 和 HTTPS",color=c.secondary,style=MaterialTheme.typography.bodySmall)
-                    else if(!fixedServer)Text("修改地址时，新地址需接受原令牌。",color=c.secondary,style=MaterialTheme.typography.bodySmall)
+                    if (!managed) Text("需要 Memos 26.11.3 · 支持 HTTP 和 HTTPS", color = c.secondary, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(24.dp),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
-            LineIcon(MmIcon.LOCK,tint=c.secondary);Spacer(Modifier.width(8.dp));Text("账号和草稿保存在这台设备",color=c.secondary,style=MaterialTheme.typography.labelSmall)
+        if (!managed) {
+            Row(Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                LineIcon(MmIcon.LOCK, tint = c.secondary)
+                Spacer(Modifier.width(8.dp))
+                Text("账号和草稿保存在这台设备", color = c.secondary, style = MaterialTheme.typography.labelSmall)
+            }
         }
     }
 }
@@ -143,35 +157,50 @@ fun AccountsPage(vm:MemaoViewModel,modifier:Modifier=Modifier) {
     var deleteDraftCount by remember {mutableStateOf<Int?>(null)}
     LaunchedEffect(deleting?.id) {deleting?.let {deleteDraftCount=vm.repository.observeDrafts(it.id).first().size}}
     FloatingTopLayout(modifier.fillMaxSize(), topBar = {
-        MmTopBar("服务器账号",vm::back) {MmGlassIcon(MmIcon.PLUS,"添加服务器账号"){vm.showLogin()}}
+        MmTopBar("服务器账号", vm::back, compact = true) {
+            if (s.accounts.isNotEmpty()) MmGlassIcon(MmIcon.PLUS, "添加服务器账号", size = TabBarControlHeight) { vm.showLogin() }
+        }
     }) { topInset ->
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, top = topInset + 24.dp, end = 24.dp, bottom = 24.dp)) {
-            Text("切换账号保留缓存和草稿，各账号数据独立。",color=c.secondary,style=MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.height(24.dp))
-            s.accounts.forEach {account ->
-                Column(Modifier.fillMaxWidth().padding(vertical=20.dp)) {
-                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                        Box(Modifier.size(40.dp).background(c.soft),contentAlignment=Alignment.Center) {Text(account.displayName.take(1),color=c.ink)}
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(account.displayName,color=c.ink,style=MaterialTheme.typography.titleMedium)
-                            Text(account.serverUrl,color=c.secondary,style=MaterialTheme.typography.bodySmall)
-                        }
-                        if(account.id==s.accountId)Text("当前",color=c.secondary,style=MaterialTheme.typography.bodySmall)
-                    }
-                    if(account.needsAuthentication)Text(
-                        if(account.passwordLogin)"登录会话已失效，缓存和草稿仍保留" else "访问令牌失效，缓存和草稿仍保留",
-                        Modifier.padding(top=10.dp),color=c.danger,style=MaterialTheme.typography.bodySmall)
-                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
-                        if(account.id!=s.accountId)MmButton("切换",{vm.selectAccount(account)},Modifier.testTag("account:${account.id}"))
-                        MmButton("编辑",{vm.showLogin(account)})
-                        MmButton("删除",{deleteDraftCount=null;deleting=account},danger=true)
+        SettingsDetailContent(topInset) {
+            s.error?.let { Text(it, color = c.danger, style = MaterialTheme.typography.bodySmall) }
+            if (s.accounts.isEmpty()) {
+                SettingsPanel {
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("暂无服务器账号", color = c.ink, style = MaterialTheme.typography.titleMedium)
+                        SettingsOutlineButton("添加服务器账号", { vm.showLogin() }, primary = true)
                     }
                 }
-                MmRule()
             }
-            Spacer(Modifier.height(16.dp));MmButton("添加服务器账号",{vm.showLogin()},icon=MmIcon.PLUS)
+            s.accounts.forEach { account ->
+                SettingsPanel {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Box(Modifier.size(40.dp).background(c.soft, CircleShape), contentAlignment = Alignment.Center) {
+                            Text(account.displayName.take(1), color = c.ink)
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(account.displayName, color = c.ink, style = MaterialTheme.typography.titleMedium)
+                            Text(account.serverUrl, color = c.secondary, style = MaterialTheme.typography.bodySmall)
+                        }
+                        if (account.id == s.accountId) Text("当前账号", color = c.secondary, style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (account.needsAuthentication) {
+                        Text(
+                            if (account.passwordLogin) "登录会话已失效，本机缓存和草稿仍可使用。" else "访问令牌已失效，本机缓存和草稿仍可使用。",
+                            color = c.danger, style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (account.id != s.accountId) SettingsOutlineButton("切换", { vm.selectAccount(account) }, Modifier.testTag("account:${account.id}"))
+                        val action = when {
+                            !account.needsAuthentication -> "编辑"
+                            account.passwordLogin -> "重新登录"
+                            else -> "更新令牌"
+                        }
+                        SettingsOutlineButton(action, { vm.showLogin(account) })
+                        SettingsOutlineButton("删除", { deleteDraftCount = null; deleting = account }, danger = true)
+                    }
+                }
+            }
         }
     }
     deleting?.let {account ->

@@ -80,7 +80,7 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
             Atmosphere(dockBackdrop)
             val dockHeight = maxOf(DockButtonSize, 32.dp + with(LocalDensity.current) { 14.sp.toDp() })
             val dockClearance = if (showDock) dockHeight + DockBottomInset + 8.dp else 0.dp
-            BackHandler(s.editor!=null||s.paneOpen||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ARCHIVE||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||(s.page==UiPage.LOGIN&&s.accountId!=null)) {
+            BackHandler(s.editor!=null||s.paneOpen||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ARCHIVE||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||(s.page==UiPage.LOGIN&&vm.canLeaveLogin)) {
                 if(imeVisible)keyboard?.hide() else vm.back()
             }
             val audio by vm.audio.state.collectAsStateWithLifecycle()
@@ -88,7 +88,7 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
             Box(Modifier.fillMaxSize().safeDrawingPadding().testTag("navigationShell")) {
                 Column(Modifier.fillMaxSize().padding(bottom = dockClearance)) {
                     if(s.page==UiPage.LOGIN) {
-                        LoginPage(s,onConnect,if(s.accountId!=null)({vm.back()})else null,Modifier.weight(1f),
+                        LoginPage(s,onConnect,if(vm.canLeaveLogin)({vm.back()})else null,Modifier.weight(1f),
                             onPasswordConnect,onMethodChange={vm.loginError(null)})
                     } else if(s.page==UiPage.ACCOUNTS&&s.editor==null) {
                         AccountsPage(vm,Modifier.weight(1f))

@@ -119,17 +119,17 @@ class MemaoRepository(
         return value
     }
 
-    suspend fun connect(server: String, token: String): Account = withContext(Dispatchers.IO) {
+    suspend fun connect(server: String, token: String, activate: Boolean = true): Account = withContext(Dispatchers.IO) {
         initialized.await()
         val origin = DomainRules.normalizeServer(server)
         val credential = token.trim()
         val info = inspectAccount(origin, credential)
         val value = localLock.withLock { saveConnection(origin, info, credential, savedAccounts()) }
-        selectAccount(value.id)
+        if (activate) selectAccount(value.id)
         value
     }
 
-    suspend fun connectWithPassword(server: String, username: String, password: String, editingId: String?): Account =
+    suspend fun connectWithPassword(server: String, username: String, password: String, editingId: String?, activate: Boolean = true): Account =
         withContext(Dispatchers.IO) {
             initialized.await()
             val origin = DomainRules.normalizeServer(server)
@@ -149,7 +149,7 @@ class MemaoRepository(
                     saveConnection(origin, info, connection.refreshToken, accounts, passwordLogin = true)
                 }
             }
-            if (previous == null) selectAccount(value.id)
+            if (previous == null && activate) selectAccount(value.id)
             value
         }
 

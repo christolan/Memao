@@ -83,7 +83,7 @@ class SettingsPresentationTest {
 
     @Test fun storageAndAppInformationStayReadOnlyWhileClearIsAnExplicitAction() {
         start()
-        for (label in listOf("普通缓存", "受保护的草稿及附件", "Memao", "记录生活里的小事")) {
+        for (label in listOf("普通缓存", "受保护的草稿及附件", "Memao")) {
             compose.onNodeWithText(label).assertExists().assertHasNoClickAction()
         }
         compose.onNodeWithTag("settingsOrdinaryValue").assertTextEquals("128.0 MB").assertHasNoClickAction()
@@ -92,7 +92,7 @@ class SettingsPresentationTest {
         compose.onNodeWithTag("clearCache").performScrollTo().assertIsEnabled().assertHasClickAction()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
         assertTouchTarget("clearCache")
-        compose.onNodeWithText("保留所有未发送草稿及其图片、音频。").assertExists().assertHasNoClickAction()
+        compose.onNodeWithText("草稿及附件会保留").assertExists().assertHasNoClickAction()
         saveScreenshot("settings-compact-storage.png")
         compose.onNodeWithText("Memao").performScrollTo().assertIsDisplayed()
         saveScreenshot("settings-brand-light.png")
@@ -149,7 +149,7 @@ class SettingsPresentationTest {
         }
         compose.onNodeWithTag("settingsOrdinaryValue").assertTextEquals("0 B")
         compose.onNodeWithTag("settingsProtectedValue").assertTextEquals("24.0 MB")
-        compose.onNodeWithText("暂无可清理缓存").assertExists()
+        compose.onNodeWithText("已清理 128.0 MB").assertExists()
         clear.assertIsNotEnabled().performTouchInput { click() }
         compose.runOnIdle { assertEquals(2, clears) }
         saveScreenshot("settings-cache-cleared.png")
@@ -270,7 +270,7 @@ class SettingsPresentationTest {
         onAccounts: () -> Unit = {},
         onLoadCache: () -> Unit = {},
         onClearCache: () -> Unit = {},
-        appUpdate: @Composable () -> Unit = {},
+        appUpdate: (@Composable () -> Unit)? = null,
     ) {
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale.value)) {

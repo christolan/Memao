@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
@@ -86,12 +87,13 @@ fun MmField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     inputModifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null,
+    shape: Shape = RoundedCornerShape(8.dp),
 ) {
     val c = LocalMemaoColors.current
     var focused by remember { mutableStateOf(false) }
     Column(modifier) {
         if(label.isNotBlank()){Text(label,color=c.secondary,style=MaterialTheme.typography.bodySmall);Spacer(Modifier.height(8.dp))}
-        Row(Modifier.fillMaxWidth().border(1.dp,if(error!=null)c.danger else if(focused)c.ink else c.divider,RoundedCornerShape(8.dp)).padding(start=if(leading==null)12.dp else 4.dp,end=4.dp),verticalAlignment=Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().border(1.dp,if(error!=null)c.danger else if(focused)c.ink else c.divider,shape).padding(start=if(leading==null)12.dp else 4.dp,end=4.dp),verticalAlignment=Alignment.CenterVertically) {
             leading?.invoke()
             BasicTextField(value,onValueChange,modifier=Modifier.weight(1f).heightIn(min=54.dp).then(if(inputTag!=null)Modifier.testTag(inputTag)else Modifier).then(inputModifier).onFocusChanged {focused=it.isFocused}.padding(vertical=14.dp),
                 textStyle=MaterialTheme.typography.bodyLarge.copy(color=c.ink),singleLine=singleLine,enabled=enabled,visualTransformation=visualTransformation,keyboardOptions=keyboardOptions,keyboardActions=keyboardActions,cursorBrush=SolidColor(c.ink),
@@ -161,24 +163,24 @@ fun MmGlassIcon(icon: MmIcon, label: String, modifier: Modifier = Modifier, enab
 fun MmTopBar(
     title: String,
     onBack: (() -> Unit)? = null,
+    compact: Boolean = onBack == null,
     titleAction: @Composable RowScope.() -> Unit = {},
     floatingAction: @Composable BoxScope.() -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = LocalMemaoColors.current
-    val floatingTitle = onBack == null
-    val height = if (floatingTitle) TabBarControlHeight else 52.dp
-    Column(Modifier.fillMaxWidth().padding(top = if (floatingTitle) 4.dp else 10.dp).testTag("pageTopBar")) {
+    val height = if (compact) TabBarControlHeight else 52.dp
+    Column(Modifier.fillMaxWidth().padding(top = if (compact) 4.dp else 10.dp).testTag("pageTopBar")) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = if (floatingTitle) TabHorizontalInset else 16.dp),
+            Modifier.fillMaxWidth().padding(horizontal = if (compact) TabHorizontalInset else 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(if (floatingTitle) 8.dp else 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 10.dp),
         ) {
-            if (onBack != null) MmGlassIcon(MmIcon.BACK, "返回", onClick = onBack)
+            if (onBack != null) MmGlassIcon(MmIcon.BACK, "返回", size = height, onClick = onBack)
             Row(
-                (if (floatingTitle) Modifier else Modifier.weight(1f)).heightIn(min = height)
+                (if (compact) Modifier else Modifier.weight(1f)).heightIn(min = height)
                     .memaoFloatingGlass(CircleShape)
-                    .padding(start = if (floatingTitle) 12.dp else 14.dp, end = if (floatingTitle) 12.dp else 16.dp),
+                    .padding(start = if (compact) 12.dp else 14.dp, end = if (compact) 12.dp else 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (onBack == null) {
@@ -192,16 +194,16 @@ fun MmTopBar(
                 }
                 Text(
                     title,
-                    (if (floatingTitle) Modifier else Modifier.weight(1f)).testTag("pageTitle"),
+                    (if (compact) Modifier else Modifier.weight(1f)).testTag("pageTitle"),
                     color = colors.ink,
-                    fontSize = if (floatingTitle) 16.sp else 17.sp,
+                    fontSize = if (compact) 16.sp else 17.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 titleAction()
             }
-            if (floatingTitle) Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd, content = floatingAction)
+            if (compact) Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd, content = floatingAction)
             actions()
         }
     }

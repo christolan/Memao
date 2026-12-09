@@ -61,7 +61,7 @@ class MemaoViewModel(
             cacheReadError=cache.readError,cacheClearError=cache.clearError,
         )},
         onCleared={notifyCurrentSession->shellState=shellState.copy(
-            files=emptyMap(),message=if(notifyCurrentSession)"已清理普通缓存，草稿及附件完整保留。" else shellState.message,
+            files=emptyMap(),message=if(notifyCurrentSession&&shellState.page!=UiPage.SETTINGS)"已清理普通缓存，草稿及附件完整保留。" else shellState.message,
         )},
     )
     // The shell survives configuration changes and owns the page ViewModels' lifetime.
@@ -122,7 +122,8 @@ class MemaoViewModel(
     private val editPreparationMutex=Mutex()
     private val mediaJobs=mutableMapOf<String,Job>()
     private var importTarget:Pair<String,String>?=null
-    private var accountEditSource=UiPage.ACCOUNTS
+    private var accountEditSource=UiPage.LOGIN
+    internal val canLeaveLogin: Boolean get() = state.accountId != null || accountEditSource == UiPage.ACCOUNTS
     private val connection=context.applicationContext.getSystemService(ConnectivityManager::class.java)
     private val networkCallback=object:ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network:Network){viewModelScope.launch {
@@ -143,6 +144,8 @@ class MemaoViewModel(
         viewModelScope.launch {
             repository.activeAccountId.collectLatest {id ->
                 if(id!=state.accountId) {
+                    val managingAccounts = shellState.page == UiPage.ACCOUNTS ||
+                        (shellState.page == UiPage.LOGIN && accountEditSource == UiPage.ACCOUNTS)
                     cancelMemoRequest()
                     cacheSettings.reset()
                     clearEditor()
@@ -151,27 +154,30 @@ class MemaoViewModel(
                     shellState=shellState.copy(
                         accountId=id,editor=null,draftDetail=null,
                         memos=emptyList(),drafts=emptyList(),tags=emptyList(),cache=null,
-                        hasMore=false,loading=false,refreshing=false,paneOpen=false,busy=false,sending=false,importing=false,saving=false,
+                        hasMore=false,loading=false,refreshing=false,paneOpen=false,busy=managingAccounts&&shellState.busy,sending=false,importing=false,saving=false,
                         files=emptyMap(),loadingFiles=emptySet(),error=null,saveError=null,message=null,
                         preview=false,editorNew=false,gallery=null,
                     )
                     search.close()
                     notes.bindAccount(id);archive.bindAccount(id);drafts.bindAccount(id)
                     if(id!=null) {
-                        shellState=shellState.copy(page=UiPage.NOTES)
-                        notes.ensureLoaded()
-                    } else shellState=shellState.copy(page=UiPage.LOGIN,paneOpen=false)
+                        if (!managingAccounts) {
+                            shellState=shellState.copy(page=UiPage.NOTES)
+                            notes.ensureLoaded()
+                        }
+                    } else if (!managingAccounts) shellState=shellState.copy(page=UiPage.LOGIN,paneOpen=false)
                 }
             }
         }
     }
     private fun query()=currentList?.query?:notes.query
     fun connect(server:String,token:String) = authenticate { editing ->
-        if(editing!=null)repository.editAccount(editing.id,server,token) else repository.connect(server,token)
+        if(editing!=null)repository.editAccount(editing.id,server,token)
+        else repository.connect(server,token,activate=accountEditSource!=UiPage.ACCOUNTS||state.accountId==null)
     }
 
     fun connectWithPassword(server:String,username:String,password:String) = authenticate { editing ->
-        repository.connectWithPassword(server,username,password,editing?.id)
+        repository.connectWithPassword(server,username,password,editing?.id,activate=accountEditSource!=UiPage.ACCOUNTS||state.accountId==null)
     }
 
     private fun authenticate(connect:suspend (Account?)->Account) {
@@ -184,9 +190,9 @@ class MemaoViewModel(
                 val previousAccount=state.accountId
                 val account=connect(editing)
                 repository.requestSync()
-                if(editing!=null) {
+                if(editing!=null||accountEditSource==UiPage.ACCOUNTS) {
                     shellState=shellState.copy(pendingAuthentication=null,page=accountEditSource,loginError=null,
-                        message=if(account.id==editing.id)"账号已保存" else "已新增服务器账号")
+                        message=if(account.id==editing?.id)"账号已保存" else "已新增服务器账号")
                     return@launch
                 }
                 cancelMemoRequest()
@@ -201,7 +207,7 @@ class MemaoViewModel(
     fun loginError(message:String?){shellState=shellState.copy(loginError=message)}
     fun showLogin(account:Account?=null) {leaveEditor {
         if(shellState.page==UiPage.SEARCH)search.close()
-        if(account!=null)accountEditSource=shellState.page
+        accountEditSource=shellState.page
         shellState=shellState.copy(page=UiPage.LOGIN,pendingAuthentication=account,loginError=null,loading=false,refreshing=false)
     }}
     fun navigate(page:UiPage) {
@@ -486,7 +492,7 @@ class MemaoViewModel(
         }
     }
     fun back() {
-        if(state.page==UiPage.LOGIN&&state.pendingAuthentication!=null) {
+        if(state.page==UiPage.LOGIN&&(state.pendingAuthentication!=null||accountEditSource==UiPage.ACCOUNTS)) {
             if(!state.busy)shellState=shellState.copy(page=accountEditSource,pendingAuthentication=null,loginError=null)
             return
         }
@@ -495,7 +501,12 @@ class MemaoViewModel(
         if(state.editor!=null)leaveEditor {shellState=shellState.copy(paneOpen=false,draftDetail=null)}
         else if(state.page==UiPage.SEARCH) {if(!preparing)closeSearch()}
         else if(state.page==UiPage.ARCHIVE&&!state.paneOpen&&!preparing)navigate(UiPage.SETTINGS)
-        else if(state.page==UiPage.LOGIN||state.page==UiPage.ACCOUNTS||state.page==UiPage.SYNC)navigate(if(state.accountId==null)UiPage.LOGIN else UiPage.SETTINGS)
+        else if(state.page==UiPage.LOGIN||state.page==UiPage.ACCOUNTS||state.page==UiPage.SYNC) {
+            if (state.accountId == null) {
+                accountEditSource = UiPage.LOGIN
+                navigate(UiPage.LOGIN)
+            } else navigate(UiPage.SETTINGS)
+        }
         else shellState=shellState.copy(paneOpen=false,draftDetail=null)
     }
     suspend fun prepareAttachmentImport():Boolean {
