@@ -55,17 +55,23 @@ fun MmButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     val c = LocalMemaoColors.current
     val shape = MmCorner.control
     val surface = when {
-        selected -> Modifier.background(c.action.selected).border(1.dp, c.action.floatingEdge, shape)
+        selected -> Modifier.background(c.action.selected)
         primary -> Modifier.background(c.action.fill)
-        else -> Modifier
+        danger -> Modifier.background(c.dangerFill)
+        else -> Modifier.background(c.soft).border(1.dp, c.divider, shape)
     }
     Row(modifier.heightIn(min=48.dp).alpha(if(enabled)1f else .4f).clip(shape)
         .then(surface)
         .clickable(enabled=enabled,role=Role.Button,onClick=onClick).padding(horizontal=14.dp,vertical=10.dp),
         horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
-        val color=if(primary||selected)c.action.content else if(danger)c.danger else c.ink
+        val color=when {
+            selected -> c.action.selectedContent
+            primary -> c.action.content
+            danger -> c.onDanger
+            else -> c.ink
+        }
         if(icon!=null){LineIcon(icon,tint=color);if(label.isNotBlank())Spacer(Modifier.width(8.dp))}
-        if(label.isNotBlank())Text(label,color=color,fontSize=13.sp)
+        if(label.isNotBlank())Text(label,color=color,fontSize=14.sp,fontWeight=if(primary||selected||danger)FontWeight.SemiBold else FontWeight.Medium)
     }
 }
 
@@ -92,13 +98,11 @@ fun MmField(
     var focused by remember { mutableStateOf(false) }
     Column(modifier) {
         if(label.isNotBlank()){Text(label,color=c.secondary,style=MaterialTheme.typography.bodySmall);Spacer(Modifier.height(8.dp))}
-        Row(Modifier.fillMaxWidth().border(1.dp,if(error!=null)c.danger else if(focused)c.ink else c.divider,shape).padding(start=if(leading==null)12.dp else 4.dp,end=4.dp),verticalAlignment=Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().border(1.dp,if(error!=null)c.danger else if(focused)c.action.focus else c.divider,shape).padding(start=if(leading==null)12.dp else 4.dp,end=4.dp),verticalAlignment=Alignment.CenterVertically) {
             leading?.invoke()
-            BasicTextField(value,onValueChange,modifier=Modifier.weight(1f).heightIn(min=54.dp).then(if(inputTag!=null)Modifier.testTag(inputTag)else Modifier).then(inputModifier).onFocusChanged {focused=it.isFocused}.padding(vertical=14.dp),
-                textStyle=MaterialTheme.typography.bodyLarge.copy(color=c.ink),singleLine=singleLine,enabled=enabled,visualTransformation=visualTransformation,keyboardOptions=keyboardOptions,keyboardActions=keyboardActions,cursorBrush=SolidColor(c.ink),
-                // The caret is shorter than bodyLarge's 30.sp line and would otherwise
-                // sit against the top of the field. Center it with the placeholder.
-                decorationBox={inner -> Box(contentAlignment=Alignment.CenterStart) {if(value.isEmpty())Text(placeholder,color=c.secondary,fontSize=13.sp);inner()}})
+            BasicTextField(value,onValueChange,modifier=Modifier.weight(1f).heightIn(min=46.dp).then(if(inputTag!=null)Modifier.testTag(inputTag)else Modifier).then(inputModifier).onFocusChanged {focused=it.isFocused}.padding(vertical=10.dp),
+                textStyle=MaterialTheme.typography.bodyMedium.copy(color=c.ink),singleLine=singleLine,enabled=enabled,visualTransformation=visualTransformation,keyboardOptions=keyboardOptions,keyboardActions=keyboardActions,cursorBrush=SolidColor(c.ink),
+                decorationBox={inner -> Box(contentAlignment=Alignment.CenterStart) {if(value.isEmpty())Text(placeholder,color=c.secondary,fontSize=14.sp);inner()}})
             trailing?.invoke()
         }
         if(error!=null){Spacer(Modifier.height(6.dp));Text(error,color=c.danger,style=MaterialTheme.typography.bodySmall)}

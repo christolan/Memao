@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -49,14 +50,14 @@ fun displayTime(raw:String):String=runCatching {DateTimeFormatter.ofPattern("yyy
 fun displayTime(raw:Long):String=displayTime(Instant.ofEpochMilli(raw).toString())
 fun visibilityLabel(value:String):String=when(value){"PUBLIC"->"公开";"PROTECTED"->"受保护";else->"私密"}
 fun visibilityIcon(value:String):MmIcon=when(value){"PUBLIC"->MmIcon.PUBLIC;"PROTECTED"->MmIcon.PROTECTED;else->MmIcon.LOCK}
-internal val MemoCardSpacing = 8.dp
+internal val MemoCardSpacing = 10.dp
 internal val MemoListContentPadding = memoListContentPadding()
 
 private fun memoListContentPadding(bottomClearance: Dp = 0.dp) =
     PaddingValues(start = TabHorizontalInset, end = TabHorizontalInset, bottom = 8.dp + bottomClearance)
 
 private val MemoCardShape = MmCorner.card
-private val MemoCardPadding = PaddingValues(start = 12.dp, top = 9.dp, end = 12.dp, bottom = 10.dp)
+private val MemoCardPadding = PaddingValues(14.dp)
 private val MemoHeaderHeight = 22.dp
 
 @Composable
@@ -166,7 +167,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                         MemoRow(memo,shared.editor?.memoName==memo.name,audio,vm,onGallery,compact)
                     }
                     if(s.hasMore)item {Box(Modifier.fillMaxWidth().padding(top=12.dp),contentAlignment=Alignment.Center){MmButton(if(s.loading&&!s.refreshing)"正在加载…" else "加载更多",page::loadMore,enabled=!s.loading)}}
-                    else if(s.memos.isNotEmpty())item {Text(if(shared.offline)"以上为已缓存内容" else "已显示全部记录",Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),color=c.secondary,fontSize=13.sp,textAlign=TextAlign.Center)}
+                    else if(s.memos.isNotEmpty())item {Text(if(shared.offline)"以上为已缓存内容" else "已显示全部记录",Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),color=c.secondary,fontSize=12.sp,textAlign=TextAlign.Center)}
                 }
                 PullToRefreshDefaults.Indicator(
                     state=refreshState,isRefreshing=s.refreshing,
@@ -187,7 +188,7 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
     var deleting by remember {mutableStateOf(false)}
     val edit={if(!shared.busy)vm.editMemo(memo)}
     val noteTextStyle = memoBodyTextStyle()
-    val headerTextStyle = MaterialTheme.typography.bodySmall
+    val headerTextStyle = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium)
     Column(
         Modifier.fillMaxWidth().testTag("memoCard:${memo.name}")
             .memaoGlass(MemoCardShape, content = true)

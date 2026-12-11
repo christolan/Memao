@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -63,9 +64,9 @@ fun LoginPage(
         ) {
             Column(Modifier.widthIn(max = 460.dp).fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (!managed) {
-                    Text("m.",color=c.ink,fontSize=34.sp)
-                    Spacer(Modifier.height(8.dp))
-                    Text("连接你的 Memos",color=c.ink,style=MaterialTheme.typography.headlineLarge)
+                    Text("m.",color=c.ink,fontSize=40.sp,fontWeight=FontWeight.SemiBold)
+                    Spacer(Modifier.height(10.dp))
+                    Text("连接你的 Memos",color=c.ink,style=MaterialTheme.typography.headlineLarge.copy(fontSize=30.sp,fontWeight=FontWeight.SemiBold))
                 }
                 if(onPasswordConnect!=null) {
                     SettingsOptions(
@@ -171,16 +172,23 @@ fun AccountsPage(vm:MemaoViewModel,modifier:Modifier=Modifier) {
                 }
             }
             s.accounts.forEach { account ->
-                SettingsPanel {
+                Column(
+                    Modifier.fillMaxWidth().memaoGlass(MmCorner.card, content = true).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.size(40.dp).background(c.soft, MmCorner.circle), contentAlignment = Alignment.Center) {
-                            Text(account.displayName.take(1), color = c.ink)
+                        Box(Modifier.size(40.dp).background(c.action.selected, MmCorner.circle), contentAlignment = Alignment.Center) {
+                            Text(account.displayName.take(1), color = c.action.selectedContent)
                         }
                         Column(Modifier.weight(1f)) {
                             Text(account.displayName, color = c.ink, style = MaterialTheme.typography.titleMedium)
                             Text(account.serverUrl, color = c.secondary, style = MaterialTheme.typography.bodySmall)
                         }
-                        if (account.id == s.accountId) Text("当前账号", color = c.secondary, style = MaterialTheme.typography.bodySmall)
+                        if (account.id == s.accountId) {
+                            Box(Modifier.background(c.action.selected, MmCorner.circle).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                                Text("当前账号", color = c.action.selectedContent, fontSize = 11.sp)
+                            }
+                        }
                     }
                     if (account.needsAuthentication) {
                         Text(

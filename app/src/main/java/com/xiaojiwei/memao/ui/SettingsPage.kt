@@ -143,8 +143,8 @@ fun SettingsContent(
                 SettingsStorage(s, onLoadCache, onClearCache)
 
                 Column(
-                    Modifier.fillMaxWidth().memaoGlass(MmCorner.panel, content = true)
-                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                    Modifier.fillMaxWidth().memaoGlass(MmCorner.row, content = true)
+                        .padding(horizontal = 16.dp, vertical = 16.dp),
                 ) {
                     if (appUpdate == null) SettingsAppIdentity() else appUpdate()
                 }
@@ -345,7 +345,7 @@ internal fun <T> SettingsOptions(
 @Composable
 private fun SettingsThemeOption(label:String,tag:String,selected:Boolean,horizontal:Boolean,enabled:Boolean,style:TextStyle,onClick:()->Unit,modifier:Modifier) {
     val c=LocalMemaoColors.current
-    val foreground = if (selected) c.action.content else c.secondary
+    val foreground = if (selected) c.action.selectedContent else c.secondary
     val shape = MmCorner.row
     Box(
         modifier.heightIn(min = 48.dp).testTag(tag)
@@ -354,18 +354,18 @@ private fun SettingsThemeOption(label:String,tag:String,selected:Boolean,horizon
     ) {
         Box(
             Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(shape)
-                .then(if (selected) Modifier.background(c.action.selected).border(1.dp, c.action.floatingEdge, shape) else Modifier)
+                .then(if (selected) Modifier.background(c.action.selected) else Modifier)
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             contentAlignment = if (horizontal) Alignment.Center else Alignment.CenterStart,
         ) {
-            Text(label, color = foreground, style = style.copy(fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal))
+            Text(label, color = foreground, style = style.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal))
         }
     }
 }
 
 @Composable
 private fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().memaoGlass(MmCorner.panel).padding(8.dp), content = content)
+    Column(Modifier.fillMaxWidth().memaoGlass(MmCorner.row).padding(8.dp), content = content)
 }
 
 @Composable

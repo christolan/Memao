@@ -123,16 +123,16 @@ private fun NoteTagOption(label: String, count: Int, selected: Boolean, testTag:
     val colors = LocalMemaoColors.current
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(MmCorner.control)
-            .background(if (selected) colors.ink.copy(alpha = .08f) else Color.Transparent)
+            .background(if (selected) colors.action.selected else Color.Transparent)
             .selectable(selected, role = Role.RadioButton, onClick = onClick).testTag(testTag)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(16.dp)) {
-            if (selected) LineIcon(MmIcon.CHECK, Modifier.size(16.dp))
+            if (selected) LineIcon(MmIcon.CHECK, Modifier.size(16.dp), colors.action.selectedContent)
         }
-        Text(label, Modifier.weight(1f), color = colors.ink)
-        Text(count.toString(), color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+        Text(label, Modifier.weight(1f), color = if (selected) colors.action.selectedContent else colors.ink)
+        Text(count.toString(), color = if (selected) colors.action.selectedContent.copy(alpha = .7f) else colors.secondary, style = MaterialTheme.typography.bodySmall)
     }
 }

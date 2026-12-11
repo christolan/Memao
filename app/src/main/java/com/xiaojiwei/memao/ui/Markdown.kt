@@ -12,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
@@ -35,7 +34,6 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
@@ -83,7 +81,7 @@ private data class MemoTextBlock(
     val rule: Boolean = false,
 )
 
-private fun memoTextBlocks(root: Node, lines: List<String>, color: Color, compact: Boolean, tags: List<String>): List<MemoTextBlock> {
+private fun memoTextBlocks(root: Node, lines: List<String>, color: Color, compact: Boolean, tags: List<String>, tagColor: Color): List<MemoTextBlock> {
     val result=mutableListOf<MemoTextBlock>()
     fun visit(node: Node, indents: List<MemoIndent>, gap: Int) {
         fun add(text: AnnotatedString, heading: Boolean=false, secondary: Boolean=false, rule: Boolean=false) {
@@ -104,9 +102,9 @@ private fun memoTextBlocks(root: Node, lines: List<String>, color: Color, compac
             is Heading -> {
                 val raw=source(node,lines)
                 if(raw.lines().drop(1).any {it.trim().matches(Regex("=+|-+"))})add(AnnotatedString(raw))
-                else add(inlineText(node,color,nativeLinks=false,tags=tags),heading=true)
+                else add(inlineText(node,color,nativeLinks=false,tags=tags,tagColor=tagColor),heading=true)
             }
-            is Paragraph -> add(inlineText(node,color,nativeLinks=false,tags=tags))
+            is Paragraph -> add(inlineText(node,color,nativeLinks=false,tags=tags,tagColor=tagColor))
             is BlockQuote -> children(node,indents+MemoIndent(quote=true),8)
             is BulletList, is OrderedList -> {
                 var item=node.firstChild
@@ -141,19 +139,19 @@ private fun memoTextBlocks(root: Node, lines: List<String>, color: Color, compac
 
 @Composable
 internal fun memoBodyTextStyle(): TextStyle = MaterialTheme.typography.bodyMedium.copy(
-    fontSize = 16.sp,
-    lineHeight = 22.5.sp,
+    fontSize = 15.sp,
+    lineHeight = 24.sp,
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
 )
 
 private data class MemoTagBounds(val tag: String, val bounds: Rect)
 
-/** Drawing and hit testing share the whole visible capsule, including its padded sides. */
 private fun visibleTagBounds(
     layout: TextLayoutResult,
     tags: List<AnnotatedString.Range<String>>,
     inset: Float,
-    strokeWidth: Float,
+    topOffset: Float,
+    height: Float,
 ): List<MemoTagBounds> = buildList {
     tags.forEach { tag ->
         for (line in 0 until layout.lineCount) {
@@ -161,15 +159,10 @@ private fun visibleTagBounds(
             val end = minOf(tag.end, layout.getLineEnd(line, visibleEnd = true))
             if (start < end) {
                 val boxes = (start until end).map { layout.getBoundingBox(it) }
-                val left = boxes.minOf { it.left }.coerceAtLeast(0f)
-                val right = boxes.maxOf { it.right }.coerceAtMost(layout.size.width.toFloat())
-                val top = layout.getLineTop(line) + inset
-                val height = (layout.getLineBottom(line) - layout.getLineTop(line) - inset * 2).coerceAtLeast(1f)
-                if (right > left) {
-                    val x = left + strokeWidth / 2
-                    val width = (right - left - strokeWidth).coerceAtLeast(1f)
-                    add(MemoTagBounds(tag.item, Rect(x, top, x + width, top + height)))
-                }
+                val left = (boxes.minOf { it.left } - inset).coerceAtLeast(0f)
+                val right = (boxes.maxOf { it.right } + inset).coerceAtMost(layout.size.width.toFloat())
+                val top = layout.getLineTop(line) + topOffset
+                if (right > left) add(MemoTagBounds(tag.item, Rect(left, top, right, top + height)))
             }
         }
     }
@@ -193,7 +186,10 @@ internal fun MemoMarkdown(
     val latestTagClick by rememberUpdatedState(onTagClick)
     val body=memoBodyTextStyle()
     val heading=body.copy(fontSize=17.sp,fontWeight=FontWeight.Medium)
-    val blocks=remember(content,c.ink,compact,tags) {memoTextBlocks(markdownParser.parse(content),content.lines(),c.ink,compact,tags)}
+    val blocks=remember(content,c.ink,c.secondary,compact,tags) {memoTextBlocks(markdownParser.parse(content),content.lines(),c.ink,compact,tags,c.secondary)}
+    val tagInset=with(density){7.dp.toPx()}
+    val tagTop=with(density){0.dp.toPx()}
+    val tagHeight=with(density){body.lineHeight.toDp().toPx()}
     val iconSize=with(density) {body.fontSize.toDp()}.coerceAtLeast(MmIconSize.Toolbar)
     val markerLineHeight=with(density) {body.lineHeight.toDp()}.coerceAtLeast(iconSize)
     fun indentWidth(indent:MemoIndent)=when {
@@ -224,17 +220,15 @@ internal fun MemoMarkdown(
                     val style = if (block.heading) heading else body
                     Text(block.text,Modifier.weight(1f).testTag("memoLineText").drawBehind {
                         val layout=textLayout ?: return@drawBehind
-                        // Paint inside the existing line box: decoration never changes line metrics.
-                        visibleTagBounds(layout,tagLinks,2.dp.toPx(),1.dp.toPx()).forEach {tag->
+                        visibleTagBounds(layout,tagLinks,tagInset,tagTop,tagHeight).forEach {tag->
                             val bounds=tag.bounds
-                            drawRoundRect(c.secondary.copy(alpha=0.6f),bounds.topLeft,bounds.size,
-                                CornerRadius(bounds.height/2),style=Stroke(1.dp.toPx()))
+                            drawRoundRect(c.tagFill,bounds.topLeft,bounds.size,CornerRadius(bounds.height/2))
                         }
                     }.pointerInput(block.text,links,tagLinks) {
                         detectTapGestures(
                             onTap={point->
                                 val layout=textLayout ?: return@detectTapGestures
-                                val tag=visibleTagBounds(layout,tagLinks,with(density){2.dp.toPx()},with(density){1.dp.toPx()})
+                                val tag=visibleTagBounds(layout,tagLinks,tagInset,tagTop,tagHeight)
                                     .firstOrNull {capsule->capsule.bounds.contains(point)}
                                 if(tag!=null) {
                                     latestTagClick(tag.tag)
@@ -334,7 +328,7 @@ private fun Children(node: Node, lines: List<String>, compact: Boolean) {
     while(child!=null) { MarkdownBlock(child,lines,compact);child=child.next }
 }
 
-private fun inlineText(node: Node, color: Color, nativeLinks: Boolean = true, tags: List<String> = emptyList()): AnnotatedString {
+private fun inlineText(node: Node, color: Color, nativeLinks: Boolean = true, tags: List<String> = emptyList(), tagColor: Color = color): AnnotatedString {
     val builder=AnnotatedString.Builder()
     val knownTags=tags.filter {it.isNotBlank()}.distinct().sortedByDescending {it.length}
     // Only plain text may contain tags. Link labels, code and HTML stay literal.
@@ -345,9 +339,8 @@ private fun inlineText(node: Node, color: Color, nativeLinks: Boolean = true, ta
         pattern.findAll(value).forEach {match->
             builder.append(value.substring(cursor,match.range.first))
             builder.pushStringAnnotation("tag",match.groupValues[1])
-            builder.pushStyle(SpanStyle(fontSize=0.9.em))
-            // Match the title capsule's roomy sides while scaling with text, without changing line height.
-            builder.append("\u00a0\u00a0\u00a0"+match.value+"\u00a0\u00a0\u00a0")
+            builder.pushStyle(SpanStyle(color=tagColor,fontWeight=FontWeight.Medium))
+            builder.append(match.value)
             builder.pop();builder.pop()
             cursor=match.range.last+1
         }

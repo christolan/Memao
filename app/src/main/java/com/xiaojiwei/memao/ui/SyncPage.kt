@@ -199,10 +199,10 @@ private fun SyncConflictPage(operation: SyncOperation, acting: Boolean, error: S
                     ) {
                         val shape = MmCorner.circle
                         val indicator = if (choice == option) {
-                            Modifier.background(colors.action.selected, shape).border(1.dp, colors.action.floatingEdge, shape)
+                            Modifier.background(colors.action.selected, shape)
                         } else Modifier.background(colors.soft, shape)
                         Box(Modifier.size(24.dp).then(indicator), contentAlignment = Alignment.Center) {
-                            if (choice == option) LineIcon(MmIcon.CHECK, Modifier.size(16.dp), colors.action.content)
+                            if (choice == option) LineIcon(MmIcon.CHECK, Modifier.size(16.dp), colors.action.selectedContent)
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {

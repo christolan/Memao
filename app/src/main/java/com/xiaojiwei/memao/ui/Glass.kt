@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -35,15 +34,14 @@ import com.xiaojiwei.memao.ui.theme.MemaoColors
 fun Modifier.memaoGlass(shape: Shape, content: Boolean = false): Modifier {
     val colors = LocalMemaoColors.current
     val top = if (content) colors.glassContent else colors.glass
-    val bottom = top.copy(alpha = top.alpha * if (content) .70f else .54f)
+    val bottom = if (content) colors.glassContentBottom else colors.glassBottom
     return glassSurface(shape, top, bottom)
 }
 
 @Composable
 internal fun Modifier.memaoFloatingGlass(shape: Shape): Modifier {
     val colors = LocalMemaoColors.current
-    val tint = colors.glass.compositeOver(colors.field)
-    return glassSurface(shape, tint.copy(alpha = .995f), tint.copy(alpha = .99f))
+    return glassSurface(shape, colors.glassFloating, colors.glassFloating)
 }
 
 @Composable
@@ -54,7 +52,7 @@ internal fun Modifier.memaoDockGlass(shape: Shape, backdrop: GlassBackdrop, acti
         val border = if (tint.floatingEdge == Color.Transparent) colors.glassBorder else tint.floatingEdge
         return glassSurface(shape, tint.floatingTop.copy(alpha = .78f), tint.floatingBottom.copy(alpha = .66f), border, backdrop)
     }
-    return glassSurface(shape, colors.glass, colors.glass.copy(alpha = colors.glass.alpha * .72f), backdrop = backdrop)
+    return glassSurface(shape, colors.glassFloating, colors.glassFloating, backdrop = backdrop)
 }
 
 @Composable
@@ -100,7 +98,7 @@ internal class GlassBackdrop(private val content: GraphicsLayer, private val blu
     fun source(): Modifier = Modifier
         .onGloballyPositioned { origin = it.positionInRoot() }
         .drawWithCache {
-            val radius = 18.dp.toPx()
+            val radius = 24.dp.toPx()
             blurred.renderEffect = BlurEffect(radius, radius, TileMode.Clamp)
             onDrawWithContent {
                 content.record { this@onDrawWithContent.drawContent() }

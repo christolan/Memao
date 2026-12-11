@@ -173,7 +173,7 @@ private fun PhoneDock(s: MemaoUiState, vm: MemaoViewModel, height: Dp, backdrop:
         }
         Box(
             Modifier.size(DockButtonSize).alpha(if(enabled)1f else .4f)
-                .memaoDockGlass(MmCorner.circle, backdrop, action = true)
+                .memaoFloatingAction(MmCorner.circle)
                 .clickable(enabled=enabled,role=Role.Button,onClick=vm::newDraft)
                 .testTag("newMemo").semantics {contentDescription="记录"},
             contentAlignment=Alignment.Center,
@@ -186,10 +186,10 @@ private fun PhoneDock(s: MemaoUiState, vm: MemaoViewModel, height: Dp, backdrop:
 @Composable
 private fun RowScope.DockDestination(label: String, icon: MmIcon, tag: String, selected: Boolean, onClick: () -> Unit) {
     val colors = LocalMemaoColors.current
-    val tint = if (selected) colors.action.content else colors.secondary
+    val tint = if (selected) colors.action.selectedContent else colors.secondary
     Column(
         Modifier.weight(1f).fillMaxHeight().clip(MmCorner.circle)
-            .then(if (selected) Modifier.background(colors.action.selected).border(1.dp, colors.action.floatingEdge, MmCorner.circle) else Modifier)
+            .then(if (selected) Modifier.background(colors.action.selected) else Modifier)
             .clickable(role = Role.Tab, onClick = onClick).semantics { this.selected = selected }.testTag(tag)
             .padding(vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
