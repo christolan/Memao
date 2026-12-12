@@ -41,7 +41,7 @@ private fun DraftDetail(vm:MemaoViewModel,draft:Draft,audio:AudioState,onGallery
             }
         }) { topInset ->
             Column(
-                Modifier.fillMaxSize().verticalScroll(scroll)
+                Modifier.fillMaxSize().memaoEdgeFade(topInset, 0.dp, rememberTopFade(scroll)).verticalScroll(scroll)
                     .padding(start = 28.dp, top = topInset + 28.dp, end = 28.dp, bottom = 28.dp),
                 verticalArrangement=Arrangement.spacedBy(20.dp),
             ) {

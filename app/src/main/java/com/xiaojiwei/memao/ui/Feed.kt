@@ -51,10 +51,8 @@ fun displayTime(raw:Long):String=displayTime(Instant.ofEpochMilli(raw).toString(
 fun visibilityLabel(value:String):String=when(value){"PUBLIC"->"公开";"PROTECTED"->"受保护";else->"私密"}
 fun visibilityIcon(value:String):MmIcon=when(value){"PUBLIC"->MmIcon.PUBLIC;"PROTECTED"->MmIcon.PROTECTED;else->MmIcon.LOCK}
 internal val MemoCardSpacing = 10.dp
-internal val MemoListContentPadding = memoListContentPadding()
-
-private fun memoListContentPadding(bottomClearance: Dp = 0.dp) =
-    PaddingValues(start = TabHorizontalInset, end = TabHorizontalInset, bottom = 8.dp + bottomClearance)
+internal fun memoListContentPadding(bottomClearance: Dp = 0.dp, top: Dp = 0.dp) =
+    PaddingValues(start = TabHorizontalInset, end = TabHorizontalInset, top = top, bottom = 8.dp + bottomClearance)
 
 private val MemoCardShape = MmCorner.card
 private val MemoCardPadding = PaddingValues(14.dp)
@@ -88,10 +86,12 @@ fun DraftsPage(vm:MemaoViewModel,page:DraftsViewModel,compact:Boolean,bottomClea
     val c=LocalMemaoColors.current
     key(page.accountId) {
         TrackPageScroll(page)
+        val topFade = rememberTopFade(page.listState)
         FloatingTopLayout(Modifier.fillMaxSize().testTag("feedPage"), topBar = { MmTopBar("草稿") }) { topInset ->
             if(!page.state.cacheReady)Box(Modifier.fillMaxSize())
-            else LazyColumn(Modifier.fillMaxSize().padding(top = topInset + 8.dp).testTag("feedList"),state=page.listState,
-                contentPadding=memoListContentPadding(bottomClearance),
+            else LazyColumn(Modifier.fillMaxSize().testTag("feedList")
+                .memaoEdgeFade(topInset, dockFadeInset(bottomClearance), topFade),state=page.listState,
+                contentPadding=memoListContentPadding(bottomClearance, topInset + 8.dp),
                 verticalArrangement=Arrangement.spacedBy(MemoCardSpacing)) {
                 item(key="header") {
                     FeedCaption("草稿保存在这台设备")
@@ -126,6 +126,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
             }
         }
         val refreshState=rememberPullToRefreshState()
+        val topFade = rememberTopFade(page.listState)
         FloatingTopLayout(Modifier.fillMaxSize().testTag("feedPage"), topBar = {
             MmTopBar(page.page.title, onBack = if (notes) null else vm::back, compact = true, floatingAction = {
                 if (notes) NoteTagFilter(s, vm::setTag, { vm.setUntagged(true) })
@@ -133,18 +134,19 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                 if(notes)MmGlassIcon(MmIcon.SEARCH,"搜索",Modifier.testTag("openSearch"),size=TabBarControlHeight,onClick=vm::openSearch)
             }
         }) { topInset ->
-            Box(Modifier.fillMaxSize().padding(top = topInset + 8.dp).clipToBounds().pullToRefresh(
+            Box(Modifier.fillMaxSize().clipToBounds().pullToRefresh(
                 state=refreshState,isRefreshing=s.refreshing,enabled=!s.loading,onRefresh=page::pullRefresh,
             )) {
+                Box(Modifier.fillMaxSize().memaoEdgeFade(topInset, dockFadeInset(bottomClearance), topFade)) {
                 if(!s.cacheReady)Column(
-                    Modifier.fillMaxSize().padding(MemoListContentPadding),
+                    Modifier.fillMaxSize().padding(memoListContentPadding(top = topInset + 8.dp)),
                     verticalArrangement = Arrangement.spacedBy(MemoCardSpacing),
                 ) {
                     repeat(3) {SkeletonRow()}
                 }
                 else LazyColumn(Modifier.fillMaxSize().testTag("feedList").semantics {
                     if(!s.loading)customActions=listOf(CustomAccessibilityAction(if(notes)"刷新笔记" else "刷新归档") {page.pullRefresh();true})
-                },state=page.listState,contentPadding=memoListContentPadding(bottomClearance),
+                },state=page.listState,contentPadding=memoListContentPadding(bottomClearance, topInset + 8.dp),
                     verticalArrangement = Arrangement.spacedBy(MemoCardSpacing)) {
                     shared.error?.let {error->item(key="error") {
                         Column(Modifier.padding(vertical=12.dp)) {
@@ -169,9 +171,10 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                     if(s.hasMore)item {Box(Modifier.fillMaxWidth().padding(top=12.dp),contentAlignment=Alignment.Center){MmButton(if(s.loading&&!s.refreshing)"正在加载…" else "加载更多",page::loadMore,enabled=!s.loading)}}
                     else if(s.memos.isNotEmpty())item {Text(if(shared.offline)"以上为已缓存内容" else "已显示全部记录",Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),color=c.secondary,fontSize=12.sp,textAlign=TextAlign.Center)}
                 }
+                }
                 PullToRefreshDefaults.Indicator(
                     state=refreshState,isRefreshing=s.refreshing,
-                    modifier=Modifier.align(Alignment.TopCenter).testTag("feedRefreshIndicator"),
+                    modifier=Modifier.align(Alignment.TopCenter).padding(top = topInset + 8.dp).testTag("feedRefreshIndicator"),
                     containerColor=c.background,color=c.ink,
                 )
             }

@@ -105,7 +105,7 @@ fun SearchPage(
                     vm.closeSearch()
                 }
                 Row(
-                    Modifier.weight(1f).height(52.dp).memaoFloatingGlass(MmCorner.circle).padding(start = 4.dp, end = 4.dp),
+                    Modifier.weight(1f).height(52.dp).memaoFloatingGlass(MmCorner.circle, GlassFade.Bottom).padding(start = 4.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
@@ -216,21 +216,21 @@ private fun SearchResults(
     val offline = state.offline || shared.offline
     val error = state.error ?: shared.error
     val refreshState = rememberPullToRefreshState()
-    Box(Modifier.fillMaxSize().padding(top = topInset + 14.dp).clipToBounds().pullToRefresh(
+    Box(Modifier.fillMaxSize().clipToBounds().pullToRefresh(
         state = refreshState,
         isRefreshing = state.refreshing,
         enabled = !state.loading,
         onRefresh = page::pullRefresh,
     )) {
         LazyColumn(
-            Modifier.fillMaxSize().testTag("searchResults").semantics {
+            Modifier.fillMaxSize().testTag("searchResults").memaoEdgeFade(topInset, 0.dp, rememberTopFade(page.listState)).semantics {
                 if (!state.loading) customActions = listOf(CustomAccessibilityAction("刷新搜索结果") {
                     page.pullRefresh()
                     true
                 })
             },
             state = page.listState,
-            contentPadding = MemoListContentPadding,
+            contentPadding = memoListContentPadding(top = topInset + 14.dp),
             verticalArrangement = Arrangement.spacedBy(MemoCardSpacing),
         ) {
             if (state.memos.isNotEmpty() || showExpandedScope) {
@@ -297,7 +297,7 @@ private fun SearchResults(
         PullToRefreshDefaults.Indicator(
             state = refreshState,
             isRefreshing = state.refreshing,
-            modifier = Modifier.align(Alignment.TopCenter),
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = topInset + 14.dp),
             containerColor = colors.background,
             color = colors.ink,
         )

@@ -41,6 +41,7 @@ data class MemaoColors(
     val glassBottom: Color = glass.copy(alpha = glass.alpha * 0.86f),
     val glassContentBottom: Color = glassContent.copy(alpha = glassContent.alpha * 0.94f),
     val glassFloating: Color = glassContent,
+    val glassFade: Color = glassFloating.copy(alpha = .35f),
     val dangerFill: Color = danger,
     val onDanger: Color = Color.White,
 )

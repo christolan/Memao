@@ -101,10 +101,12 @@ fun SettingsContent(
     appUpdate:(@Composable ()->Unit)?=null,
 ) {
     FloatingTopLayout(modifier.fillMaxSize(), topBar = { MmTopBar("设置") }) { topInset ->
-        Box(Modifier.fillMaxSize().padding(top = topInset + 8.dp).verticalScroll(rememberScrollState()),contentAlignment=Alignment.TopCenter) {
+        val scroll = rememberScrollState()
+        val topFade = rememberTopFade(scroll)
+        Box(Modifier.fillMaxSize().memaoEdgeFade(topInset, dockFadeInset(bottomClearance), topFade).verticalScroll(scroll),contentAlignment=Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 640.dp).fillMaxWidth().testTag("settingsBody")
-                    .padding(start = TabHorizontalInset, end = TabHorizontalInset, bottom = 8.dp + bottomClearance),
+                    .padding(start = TabHorizontalInset, top = topInset + 8.dp, end = TabHorizontalInset, bottom = 8.dp + bottomClearance),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 SettingsHeading("外观")
@@ -448,12 +450,14 @@ internal fun SettingsOutlineButton(
 
 @Composable
 internal fun SettingsDetailContent(topInset: Dp, content: @Composable ColumnScope.() -> Unit) {
+    val scroll = rememberScrollState()
+    val topFade = rememberTopFade(scroll)
     Box(
-        Modifier.fillMaxSize().padding(top = topInset + 8.dp).verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().memaoEdgeFade(topInset, 0.dp, topFade).verticalScroll(scroll),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
-            Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = TabHorizontalInset).padding(bottom = 12.dp),
+            Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = TabHorizontalInset).padding(top = topInset + 8.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )

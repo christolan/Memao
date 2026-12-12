@@ -96,7 +96,7 @@ fun EditorPage(
                     },
                 ) {
                     val canSave = editable && !draft.empty
-                    val saveSurface = if (canSave) Modifier.memaoFloatingAction(MmCorner.circle) else Modifier.memaoFloatingGlass(MmCorner.circle)
+                    val saveSurface = if (canSave) Modifier.memaoFloatingAction(MmCorner.circle) else Modifier.memaoFloatingGlass(MmCorner.circle, GlassFade.Bottom)
                     Box(
                         Modifier.heightIn(min = 52.dp).then(saveSurface)
                             .clickable(enabled = canSave, role = Role.Button) {
@@ -118,7 +118,7 @@ fun EditorPage(
                 val scrollKey="editor:${draft.id}:${s.preview}"
                 val scroll=rememberScrollState(vm.scroll(scrollKey).second)
                 LaunchedEffect(scroll){snapshotFlow {scroll.value}.distinctUntilChanged().collect {vm.saveScroll(scrollKey,0,it)}}
-                Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(top = topInset)) {
+                Column(Modifier.fillMaxSize().memaoEdgeFade(topInset, 0.dp, rememberTopFade(scroll)).verticalScroll(scroll).padding(top = topInset)) {
                     Column(
                         Modifier.fillMaxWidth().padding(start = 16.dp, top = 14.dp, end = 16.dp)
                             .heightIn(min = sheetMinHeight).memaoGlass(MmCorner.panel, content = true)
@@ -197,7 +197,7 @@ fun EditorPage(
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
-                .memaoFloatingGlass(MmCorner.circle).heightIn(min = 56.dp).padding(start = 6.dp, end = 10.dp)
+                .memaoFloatingGlass(MmCorner.circle, GlassFade.Top).heightIn(min = 56.dp).padding(start = 6.dp, end = 10.dp)
                 .testTag("editorToolbar"),
             verticalAlignment = Alignment.CenterVertically,
         ) {

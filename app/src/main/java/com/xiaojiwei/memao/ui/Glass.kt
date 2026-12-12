@@ -1,8 +1,11 @@
 package com.xiaojiwei.memao.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -11,21 +14,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 import com.xiaojiwei.memao.ui.theme.MemaoColors
@@ -38,10 +47,12 @@ fun Modifier.memaoGlass(shape: Shape, content: Boolean = false): Modifier {
     return glassSurface(shape, top, bottom)
 }
 
+internal enum class GlassFade { None, Top, Bottom }
+
 @Composable
-internal fun Modifier.memaoFloatingGlass(shape: Shape): Modifier {
+internal fun Modifier.memaoFloatingGlass(shape: Shape, fade: GlassFade = GlassFade.None): Modifier {
     val colors = LocalMemaoColors.current
-    return glassSurface(shape, colors.glassFloating, colors.glassFloating)
+    return glassSurface(shape, colors.glassFloating, colors.glassFloating, fade = fade)
 }
 
 @Composable
@@ -52,7 +63,7 @@ internal fun Modifier.memaoDockGlass(shape: Shape, backdrop: GlassBackdrop, acti
         val border = if (tint.floatingEdge == Color.Transparent) colors.glassBorder else tint.floatingEdge
         return glassSurface(shape, tint.floatingTop.copy(alpha = .78f), tint.floatingBottom.copy(alpha = .66f), border, backdrop)
     }
-    return glassSurface(shape, colors.glassFloating, colors.glassFloating, backdrop = backdrop)
+    return glassSurface(shape, colors.glassFloating, colors.glassFloating, backdrop = backdrop, fade = GlassFade.Top)
 }
 
 @Composable
@@ -62,15 +73,99 @@ private fun Modifier.glassSurface(
     bottom: Color,
     border: Color = LocalMemaoColors.current.glassBorder,
     backdrop: GlassBackdrop? = null,
+    fade: GlassFade = GlassFade.None,
 ): Modifier {
     val colors = LocalMemaoColors.current
     val edge = colors.ink.copy(alpha = 0.10f)
+    val fadeColor = colors.glassFade
+    val fill = when (fade) {
+        GlassFade.None -> Brush.verticalGradient(listOf(top, bottom))
+        GlassFade.Bottom -> Brush.verticalGradient(0f to top, .5f to top, 1f to fadeColor)
+        GlassFade.Top -> Brush.verticalGradient(0f to fadeColor, .5f to bottom, 1f to bottom)
+    }
+    val rim = when (fade) {
+        GlassFade.None -> null
+        GlassFade.Bottom -> Brush.verticalGradient(0f to border, .5f to border, 1f to Color.Transparent)
+        GlassFade.Top -> Brush.verticalGradient(0f to Color.Transparent, .5f to border, 1f to border)
+    }
     return shadow(10.dp, shape, clip = false, ambientColor = edge, spotColor = edge)
         .clip(shape)
         .then(if (backdrop == null) Modifier else backdrop.surface())
-        .background(Brush.verticalGradient(listOf(top, bottom)))
-        .border(1.dp, border, shape)
+        .background(fill)
+        .then(if (rim == null) Modifier.border(1.dp, border, shape) else Modifier.border(1.dp, rim, shape))
 }
+
+@Composable
+internal fun rememberTopFade(listState: LazyListState): Float {
+    val distance = with(LocalDensity.current) { TopFadeDistance.toPx() }
+    return remember(listState, distance) {
+        derivedStateOf {
+            val offset = if (listState.firstVisibleItemIndex > 0) distance else listState.firstVisibleItemScrollOffset.toFloat()
+            (offset / distance).coerceIn(0f, 1f)
+        }
+    }.value
+}
+
+@Composable
+internal fun rememberTopFade(scroll: ScrollState): Float {
+    val distance = with(LocalDensity.current) { TopFadeDistance.toPx() }
+    return remember(scroll, distance) {
+        derivedStateOf { (scroll.value / distance).coerceIn(0f, 1f) }
+    }.value
+}
+
+@Composable
+internal fun Modifier.memaoEdgeFade(topBar: Dp, bottomBar: Dp = 0.dp, topReveal: Float = 1f): Modifier {
+    val density = LocalDensity.current
+    val top = with(density) { topBar.toPx() }
+    val bottom = with(density) { bottomBar.toPx() }
+    val band = with(density) { EdgeFadeBand.toPx() }
+    val reveal = topReveal.coerceIn(0f, 1f)
+    return graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        val height = size.height
+        if (height <= 0f) return@drawWithContent
+        val rest = 1f - (1f - EdgeFadeRest) * reveal
+        val edge = 1f - reveal
+        val stops = ArrayList<Pair<Float, Float>>(8)
+        stops.add(0f to edge)
+        if (top > 0f) {
+            val zone = top.coerceAtMost(height)
+            stops.add((zone * .4f / height) to edge)
+            stops.add((zone / height) to rest)
+            stops.add(((zone + band * reveal) / height).coerceAtMost(1f) to 1f)
+        }
+        if (bottom > 0f) {
+            val zone = bottom.coerceAtMost(height)
+            stops.add(((height - zone - band) / height).coerceAtLeast(0f) to 1f)
+            stops.add(((height - zone) / height) to EdgeFadeRest)
+            stops.add(1f to 0f)
+        } else {
+            stops.add(1f to 1f)
+        }
+        val ordered = stops.sortedBy { it.first }
+        val positions = ArrayList<Float>(ordered.size)
+        val colors = ArrayList<Color>(ordered.size)
+        for ((position, alpha) in ordered) {
+            val clamped = position.coerceIn(0f, 1f).coerceAtLeast(positions.lastOrNull() ?: 0f)
+            if (positions.isNotEmpty() && clamped == positions.last()) {
+                colors[colors.lastIndex] = Color.Black.copy(alpha = alpha)
+            } else {
+                positions.add(clamped)
+                colors.add(Color.Black.copy(alpha = alpha))
+            }
+        }
+        drawRect(Brush.verticalGradient(*positions.zip(colors).toTypedArray()), blendMode = BlendMode.DstIn)
+    }
+}
+
+private val TopFadeDistance = 48.dp
+internal val EdgeFadeBand = 36.dp
+internal val EdgeFadeRest = .3f
+
+internal fun dockFadeInset(bottomClearance: Dp): Dp =
+    if (bottomClearance > 0.dp) bottomClearance - EdgeFadeBand - 8.dp else 0.dp
+
 
 @Composable
 internal fun Modifier.memaoFloatingAction(shape: Shape): Modifier {

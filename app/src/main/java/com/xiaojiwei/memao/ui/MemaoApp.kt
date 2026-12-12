@@ -78,7 +78,7 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
                 s.page in setOf(UiPage.NOTES, UiPage.DRAFTS, UiPage.SETTINGS)
             val dockBackdrop = if (showDock) rememberGlassBackdrop() else null
             val dockHeight = maxOf(DockButtonSize, 32.dp + with(LocalDensity.current) { 14.sp.toDp() })
-            val dockClearance = if (showDock) dockHeight + DockBottomInset + 8.dp else 0.dp
+            val dockClearance = if (showDock) dockHeight + DockBottomInset + EdgeFadeBand + 8.dp else 0.dp
             BackHandler(s.editor!=null||s.paneOpen||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ARCHIVE||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||(s.page==UiPage.LOGIN&&vm.canLeaveLogin)) {
                 if(imeVisible)keyboard?.hide() else vm.back()
             }
