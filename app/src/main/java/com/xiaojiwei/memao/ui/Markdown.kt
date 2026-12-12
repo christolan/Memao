@@ -3,15 +3,14 @@ package com.xiaojiwei.memao.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
@@ -20,11 +19,14 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextLayoutResult
@@ -37,6 +39,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
+import com.xiaojiwei.memao.ui.theme.MmCorner
 import org.commonmark.ext.task.list.items.TaskListItemMarker
 import org.commonmark.ext.task.list.items.TaskListItemsExtension
 import org.commonmark.node.*
@@ -144,27 +147,14 @@ internal fun memoBodyTextStyle(): TextStyle = MaterialTheme.typography.bodyMediu
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
 )
 
-private data class MemoTagBounds(val tag: String, val bounds: Rect)
+private val MemoTagHeight = 22.sp
+private val MemoTagPadding = 7.sp
 
-private fun visibleTagBounds(
-    layout: TextLayoutResult,
-    tags: List<AnnotatedString.Range<String>>,
-    inset: Float,
-    topOffset: Float,
-    height: Float,
-): List<MemoTagBounds> = buildList {
-    tags.forEach { tag ->
-        for (line in 0 until layout.lineCount) {
-            val start = maxOf(tag.start, layout.getLineStart(line))
-            val end = minOf(tag.end, layout.getLineEnd(line, visibleEnd = true))
-            if (start < end) {
-                val boxes = (start until end).map { layout.getBoundingBox(it) }
-                val left = (boxes.minOf { it.left } - inset).coerceAtLeast(0f)
-                val right = (boxes.maxOf { it.right } + inset).coerceAtMost(layout.size.width.toFloat())
-                val top = layout.getLineTop(line) + topOffset
-                if (right > left) add(MemoTagBounds(tag.item, Rect(left, top, right, top + height)))
-            }
-        }
+@Composable
+private fun MemoTag(text: String, style: TextStyle) {
+    val c = LocalMemaoColors.current
+    Box(Modifier.fillMaxSize().clearAndSetSemantics { }.background(c.tagFill, MmCorner.circle), contentAlignment = Alignment.Center) {
+        Text(text, color = c.secondary, style = style, maxLines = 1)
     }
 }
 
@@ -187,9 +177,12 @@ internal fun MemoMarkdown(
     val body=memoBodyTextStyle()
     val heading=body.copy(fontSize=17.sp,fontWeight=FontWeight.Medium)
     val blocks=remember(content,c.ink,c.secondary,compact,tags) {memoTextBlocks(markdownParser.parse(content),content.lines(),c.ink,compact,tags,c.secondary)}
-    val tagInset=with(density){7.dp.toPx()}
-    val tagTop=with(density){0.dp.toPx()}
-    val tagHeight=with(density){body.lineHeight.toDp().toPx()}
+    val tagStyle=body.copy(fontWeight=FontWeight.Medium,lineHeight=MemoTagHeight)
+    val tagContent=mutableMapOf<String,InlineTextContent>()
+    for(tag in tags.filter {it.isNotBlank()}.distinct()) {
+        val width=with(density) {(measurer.measure(AnnotatedString("#"+tag),tagStyle).size.width+MemoTagPadding.roundToPx()*2).toSp()}
+        tagContent[tag]=InlineTextContent(Placeholder(width,MemoTagHeight,PlaceholderVerticalAlign.TextCenter)) {MemoTag(it,tagStyle)}
+    }
     val iconSize=with(density) {body.fontSize.toDp()}.coerceAtLeast(MmIconSize.Toolbar)
     val markerLineHeight=with(density) {body.lineHeight.toDp()}.coerceAtLeast(iconSize)
     fun indentWidth(indent:MemoIndent)=when {
@@ -215,23 +208,17 @@ internal fun MemoMarkdown(
                 if(block.rule)Box(Modifier.weight(1f)){MmRule()}
                 else {
                     var textLayout by remember(block.text) {mutableStateOf<TextLayoutResult?>(null)}
+                    val overflowTags=remember(block.text) {mutableStateListOf<String>()}
                     val links=block.text.getStringAnnotations("url",0,block.text.length)
                     val tagLinks=block.text.getStringAnnotations("tag",0,block.text.length)
                     val style = if (block.heading) heading else body
-                    Text(block.text,Modifier.weight(1f).testTag("memoLineText").drawBehind {
-                        val layout=textLayout ?: return@drawBehind
-                        visibleTagBounds(layout,tagLinks,tagInset,tagTop,tagHeight).forEach {tag->
-                            val bounds=tag.bounds
-                            drawRoundRect(c.tagFill,bounds.topLeft,bounds.size,CornerRadius(bounds.height/2))
-                        }
-                    }.pointerInput(block.text,links,tagLinks) {
+                    Text(block.text,Modifier.weight(1f).testTag("memoLineText").pointerInput(block.text,links,tagLinks) {
                         detectTapGestures(
                             onTap={point->
                                 val layout=textLayout ?: return@detectTapGestures
-                                val tag=visibleTagBounds(layout,tagLinks,tagInset,tagTop,tagHeight)
-                                    .firstOrNull {capsule->capsule.bounds.contains(point)}
+                                val tag=tagLinks.firstOrNull {tag->(tag.start until tag.end).any {at->layout.getBoundingBox(at).contains(point)}}
                                 if(tag!=null) {
-                                    latestTagClick(tag.tag)
+                                    latestTagClick(tag.item)
                                     return@detectTapGestures
                                 }
                                 val offset=layout.getOffsetForPosition(point)
@@ -249,7 +236,11 @@ internal fun MemoMarkdown(
                         customActions=links.map {link->CustomAccessibilityAction("打开链接："+block.text.text.substring(link.start,link.end)) {runCatching {uriHandler.openUri(link.item)}.isSuccess}}+
                             tagLinks.map {tag->CustomAccessibilityAction("筛选标签：#"+tag.item) {latestTagClick(tag.item);true}}
                     },color=if(block.secondary)c.secondary else c.ink,style=style,
-                        onTextLayout={textLayout=it})
+                        inlineContent=if(overflowTags.isEmpty()) tagContent else tagContent.filterKeys {it !in overflowTags},
+                        onTextLayout={
+                            textLayout=it
+                            tagLinks.forEach {tag->if(tag.item !in overflowTags&&it.getBoundingBox(tag.start).right>it.size.width)overflowTags.add(tag.item)}
+                        })
                 }
             }
         }
@@ -340,7 +331,7 @@ private fun inlineText(node: Node, color: Color, nativeLinks: Boolean = true, ta
             builder.append(value.substring(cursor,match.range.first))
             builder.pushStringAnnotation("tag",match.groupValues[1])
             builder.pushStyle(SpanStyle(color=tagColor,fontWeight=FontWeight.Medium))
-            builder.append(match.value)
+            builder.appendInlineContent(match.groupValues[1],match.value)
             builder.pop();builder.pop()
             cursor=match.range.last+1
         }
