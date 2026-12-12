@@ -152,7 +152,7 @@ internal val TabHorizontalInset = 12.dp
 fun MmGlassIcon(icon: MmIcon, label: String, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false, size: Dp = 52.dp, onClick: () -> Unit) {
     val colors = LocalMemaoColors.current
     Box(
-        modifier.size(size).memaoFloatingGlass(MmCorner.circle, GlassFade.Bottom)
+        modifier.size(size).memaoFloatingGlass(MmCorner.circle)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
@@ -182,7 +182,7 @@ fun MmTopBar(
             if (onBack != null) MmGlassIcon(MmIcon.BACK, "返回", size = height, onClick = onBack)
             Row(
                 (if (compact) Modifier else Modifier.weight(1f)).heightIn(min = height)
-                    .memaoFloatingGlass(MmCorner.circle, GlassFade.Bottom)
+                    .memaoFloatingGlass(MmCorner.circle)
                     .padding(start = if (compact) 12.dp else 14.dp, end = if (compact) 12.dp else 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

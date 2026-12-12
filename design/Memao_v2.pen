@@ -286,29 +286,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -325,11 +303,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -392,29 +366,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -431,11 +383,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -481,29 +429,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -520,11 +446,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -1459,54 +1381,10 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "#ffffff00",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
-                  "fill": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassFloating",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassFloating",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "fill": "$glassFloating",
                   "cornerRadius": 26,
                   "gap": 4,
                   "padding": 5,
@@ -1901,29 +1779,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -1940,11 +1796,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -2231,54 +2083,10 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "#ffffff00",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
-                  "fill": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassFloating",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassFloating",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "fill": "$glassFloating",
                   "cornerRadius": 26,
                   "gap": 4,
                   "padding": 5,
@@ -2673,29 +2481,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -2712,11 +2498,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -3653,54 +3435,10 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "#ffffff00",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
-                  "fill": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassFloating",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassFloating",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "fill": "$glassFloating",
                   "cornerRadius": 26,
                   "gap": 4,
                   "padding": 5,
@@ -4096,29 +3834,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -4135,11 +3851,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -4182,29 +3894,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -4221,11 +3911,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -4414,54 +4100,10 @@
                   "blur": 28
                 }
               ],
-              "stroke": {
-                "type": "gradient",
-                "gradientType": "linear",
-                "enabled": true,
-                "rotation": 0,
-                "size": {
-                  "height": 1
-                },
-                "colors": [
-                  {
-                    "color": "#ffffff00",
-                    "position": 0
-                  },
-                  {
-                    "color": "$glassEdge",
-                    "position": 0.5
-                  },
-                  {
-                    "color": "$glassEdge",
-                    "position": 1
-                  }
-                ]
-              },
+              "stroke": "$glassEdge",
               "strokeWidth": 1,
               "strokeAlignment": "inner",
-              "fill": {
-                "type": "gradient",
-                "gradientType": "linear",
-                "enabled": true,
-                "rotation": 0,
-                "size": {
-                  "height": 1
-                },
-                "colors": [
-                  {
-                    "color": "$glassFloating",
-                    "position": 0
-                  },
-                  {
-                    "color": "$glassFloating",
-                    "position": 0.5
-                  },
-                  {
-                    "color": "$glassFadeTop",
-                    "position": 1
-                  }
-                ]
-              },
+              "fill": "$glassFloating",
               "cornerRadius": 26,
               "gap": 18,
               "padding": [
@@ -4778,29 +4420,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -4817,11 +4437,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -4864,29 +4480,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -4903,11 +4497,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -5458,29 +5048,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -5497,11 +5065,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -5544,29 +5108,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -5583,11 +5125,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -6143,29 +5681,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -6182,11 +5698,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -6229,29 +5741,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -6268,11 +5758,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -6319,29 +5805,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -6358,11 +5822,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -6879,29 +6339,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -6918,11 +6356,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -6965,29 +6399,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -7004,11 +6416,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -8951,29 +8359,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -8990,11 +8376,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -9037,29 +8419,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -9076,11 +8436,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -9814,29 +9170,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -9853,11 +9187,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -9920,29 +9250,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -9959,11 +9267,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -10009,29 +9313,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -10048,11 +9330,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -10987,54 +10265,10 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "#ffffff00",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
-                  "fill": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassFloating",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassFloating",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "fill": "$glassFloating",
                   "cornerRadius": 26,
                   "gap": 4,
                   "padding": 5,
@@ -13197,29 +12431,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -13236,11 +12448,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -13303,29 +12511,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -13342,11 +12528,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -13392,29 +12574,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -13431,11 +12591,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -13491,54 +12647,10 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "#ffffff00",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
-                  "fill": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassFloating",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassFloating",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "fill": "$glassFloating",
                   "cornerRadius": 26,
                   "gap": 4,
                   "padding": 5,
@@ -13974,29 +13086,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -14013,11 +13103,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -14080,29 +13166,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -14119,11 +13183,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -14169,29 +13229,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -14208,11 +13246,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -15147,54 +14181,10 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "#ffffff00",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
-                  "fill": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassFloating",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassFloating",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "fill": "$glassFloating",
                   "cornerRadius": 26,
                   "gap": 4,
                   "padding": 5,
@@ -15589,29 +14579,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -15628,11 +14596,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -16569,54 +15533,10 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "#ffffff00",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
-                  "fill": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassFloating",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassFloating",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "fill": "$glassFloating",
                   "cornerRadius": 26,
                   "gap": 4,
                   "padding": 5,
@@ -17012,29 +15932,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -17051,11 +15949,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -17098,29 +15992,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -17137,11 +16009,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -17330,54 +16198,10 @@
                   "blur": 28
                 }
               ],
-              "stroke": {
-                "type": "gradient",
-                "gradientType": "linear",
-                "enabled": true,
-                "rotation": 0,
-                "size": {
-                  "height": 1
-                },
-                "colors": [
-                  {
-                    "color": "#ffffff00",
-                    "position": 0
-                  },
-                  {
-                    "color": "$glassEdge",
-                    "position": 0.5
-                  },
-                  {
-                    "color": "$glassEdge",
-                    "position": 1
-                  }
-                ]
-              },
+              "stroke": "$glassEdge",
               "strokeWidth": 1,
               "strokeAlignment": "inner",
-              "fill": {
-                "type": "gradient",
-                "gradientType": "linear",
-                "enabled": true,
-                "rotation": 0,
-                "size": {
-                  "height": 1
-                },
-                "colors": [
-                  {
-                    "color": "$glassFloating",
-                    "position": 0
-                  },
-                  {
-                    "color": "$glassFloating",
-                    "position": 0.5
-                  },
-                  {
-                    "color": "$glassFadeTop",
-                    "position": 1
-                  }
-                ]
-              },
+              "fill": "$glassFloating",
               "cornerRadius": 26,
               "gap": 18,
               "padding": [
@@ -17693,29 +16517,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -17732,11 +16534,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -17799,29 +16597,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -17838,11 +16614,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -17888,29 +16660,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -17927,11 +16677,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -18866,54 +17612,10 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "#ffffff00",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
-                  "fill": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassFloating",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassFloating",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "fill": "$glassFloating",
                   "cornerRadius": 26,
                   "gap": 4,
                   "padding": 5,
@@ -21076,29 +19778,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -21115,11 +19795,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -21182,29 +19858,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -21221,11 +19875,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -21271,29 +19921,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -21310,11 +19938,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -21369,54 +19993,10 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "#ffffff00",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
-                  "fill": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassFloating",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassFloating",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "fill": "$glassFloating",
                   "cornerRadius": 26,
                   "gap": 4,
                   "padding": 5,
@@ -21852,29 +20432,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -21891,11 +20449,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -21958,29 +20512,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -21997,11 +20529,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -22047,29 +20575,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -22086,11 +20592,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -23025,54 +21527,10 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "#ffffff00",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
-                  "fill": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassFloating",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassFloating",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "fill": "$glassFloating",
                   "cornerRadius": 26,
                   "gap": 4,
                   "padding": 5,
@@ -23467,29 +21925,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -23506,11 +21942,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -23573,29 +22005,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -23612,11 +22022,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -23662,29 +22068,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -23701,11 +22085,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -24640,54 +23020,10 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "#ffffff00",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
-                  "fill": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassFloating",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassFloating",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "fill": "$glassFloating",
                   "cornerRadius": 26,
                   "gap": 4,
                   "padding": 5,
@@ -25082,29 +23418,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -25121,11 +23435,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -25188,29 +23498,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -25227,11 +23515,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -25277,29 +23561,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -25316,11 +23578,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -26255,54 +24513,10 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "#ffffff00",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
-                  "fill": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassFloating",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassFloating",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "fill": "$glassFloating",
                   "cornerRadius": 26,
                   "gap": 4,
                   "padding": 5,
@@ -26697,29 +24911,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -26736,11 +24928,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -26803,29 +24991,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -26842,11 +25008,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -26892,29 +25054,7 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 180,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassEdge",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "#ffffff00",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
                   "fill": {
@@ -26931,11 +25071,7 @@
                         "position": 0
                       },
                       {
-                        "color": "$glassTop",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
+                        "color": "$glassBottom",
                         "position": 1
                       }
                     ]
@@ -27870,54 +26006,10 @@
                       "blur": 28
                     }
                   ],
-                  "stroke": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "#ffffff00",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassEdge",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "stroke": "$glassEdge",
                   "strokeWidth": 1,
                   "strokeAlignment": "inner",
-                  "fill": {
-                    "type": "gradient",
-                    "gradientType": "linear",
-                    "enabled": true,
-                    "rotation": 0,
-                    "size": {
-                      "height": 1
-                    },
-                    "colors": [
-                      {
-                        "color": "$glassFloating",
-                        "position": 0
-                      },
-                      {
-                        "color": "$glassFloating",
-                        "position": 0.5
-                      },
-                      {
-                        "color": "$glassFadeTop",
-                        "position": 1
-                      }
-                    ]
-                  },
+                  "fill": "$glassFloating",
                   "cornerRadius": 26,
                   "gap": 4,
                   "padding": 5,
@@ -29852,54 +27944,10 @@
                                   "blur": 28
                                 }
                               ],
-                              "stroke": {
-                                "type": "gradient",
-                                "gradientType": "linear",
-                                "enabled": true,
-                                "rotation": 0,
-                                "size": {
-                                  "height": 1
-                                },
-                                "colors": [
-                                  {
-                                    "color": "#ffffff00",
-                                    "position": 0
-                                  },
-                                  {
-                                    "color": "$glassEdge",
-                                    "position": 0.5
-                                  },
-                                  {
-                                    "color": "$glassEdge",
-                                    "position": 1
-                                  }
-                                ]
-                              },
+                              "stroke": "$glassEdge",
                               "strokeWidth": 1,
                               "strokeAlignment": "inner",
-                              "fill": {
-                                "type": "gradient",
-                                "gradientType": "linear",
-                                "enabled": true,
-                                "rotation": 0,
-                                "size": {
-                                  "height": 1
-                                },
-                                "colors": [
-                                  {
-                                    "color": "$glassFloating",
-                                    "position": 0
-                                  },
-                                  {
-                                    "color": "$glassFloating",
-                                    "position": 0.5
-                                  },
-                                  {
-                                    "color": "$glassFadeTop",
-                                    "position": 1
-                                  }
-                                ]
-                              },
+                              "fill": "$glassFloating",
                               "cornerRadius": 26,
                               "gap": 4,
                               "padding": 5,
@@ -30100,54 +28148,10 @@
                                   "blur": 28
                                 }
                               ],
-                              "stroke": {
-                                "type": "gradient",
-                                "gradientType": "linear",
-                                "enabled": true,
-                                "rotation": 0,
-                                "size": {
-                                  "height": 1
-                                },
-                                "colors": [
-                                  {
-                                    "color": "#ffffff00",
-                                    "position": 0
-                                  },
-                                  {
-                                    "color": "$glassEdge",
-                                    "position": 0.5
-                                  },
-                                  {
-                                    "color": "$glassEdge",
-                                    "position": 1
-                                  }
-                                ]
-                              },
+                              "stroke": "$glassEdge",
                               "strokeWidth": 1,
                               "strokeAlignment": "inner",
-                              "fill": {
-                                "type": "gradient",
-                                "gradientType": "linear",
-                                "enabled": true,
-                                "rotation": 0,
-                                "size": {
-                                  "height": 1
-                                },
-                                "colors": [
-                                  {
-                                    "color": "$glassFloating",
-                                    "position": 0
-                                  },
-                                  {
-                                    "color": "$glassFloating",
-                                    "position": 0.5
-                                  },
-                                  {
-                                    "color": "$glassFadeTop",
-                                    "position": 1
-                                  }
-                                ]
-                              },
+                              "fill": "$glassFloating",
                               "cornerRadius": 26,
                               "gap": 4,
                               "padding": 5,
@@ -30348,54 +28352,10 @@
                                   "blur": 28
                                 }
                               ],
-                              "stroke": {
-                                "type": "gradient",
-                                "gradientType": "linear",
-                                "enabled": true,
-                                "rotation": 0,
-                                "size": {
-                                  "height": 1
-                                },
-                                "colors": [
-                                  {
-                                    "color": "#ffffff00",
-                                    "position": 0
-                                  },
-                                  {
-                                    "color": "$glassEdge",
-                                    "position": 0.5
-                                  },
-                                  {
-                                    "color": "$glassEdge",
-                                    "position": 1
-                                  }
-                                ]
-                              },
+                              "stroke": "$glassEdge",
                               "strokeWidth": 1,
                               "strokeAlignment": "inner",
-                              "fill": {
-                                "type": "gradient",
-                                "gradientType": "linear",
-                                "enabled": true,
-                                "rotation": 0,
-                                "size": {
-                                  "height": 1
-                                },
-                                "colors": [
-                                  {
-                                    "color": "$glassFloating",
-                                    "position": 0
-                                  },
-                                  {
-                                    "color": "$glassFloating",
-                                    "position": 0.5
-                                  },
-                                  {
-                                    "color": "$glassFadeTop",
-                                    "position": 1
-                                  }
-                                ]
-                              },
+                              "fill": "$glassFloating",
                               "cornerRadius": 26,
                               "gap": 4,
                               "padding": 5,
@@ -34858,7 +32818,7 @@
                       "fontFamily": "Noto Sans SC",
                       "fontSize": 12,
                       "fontWeight": "normal",
-                      "content": "26 blur · 内侧半高渐隐 · 内容 30% 透出"
+                      "content": "26 blur · 顶栏内侧半高渐隐 · 内容 30% 透出"
                     },
                     {
                       "type": "frame",
@@ -34996,29 +32956,7 @@
                               "blur": 24
                             }
                           ],
-                          "stroke": {
-                            "type": "gradient",
-                            "gradientType": "linear",
-                            "enabled": true,
-                            "rotation": 180,
-                            "size": {
-                              "height": 1
-                            },
-                            "colors": [
-                              {
-                                "color": "$glassEdge",
-                                "position": 0
-                              },
-                              {
-                                "color": "$glassEdge",
-                                "position": 0.5
-                              },
-                              {
-                                "color": "#ffffff00",
-                                "position": 1
-                              }
-                            ]
-                          },
+                          "stroke": "$glassEdge",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
                           "fill": {
@@ -35035,11 +32973,7 @@
                                 "position": 0
                               },
                               {
-                                "color": "$glassTop",
-                                "position": 0.5
-                              },
-                              {
-                                "color": "$glassFadeTop",
+                                "color": "$glassBottom",
                                 "position": 1
                               }
                             ]
@@ -35173,54 +33107,10 @@
                               "blur": 24
                             }
                           ],
-                          "stroke": {
-                            "type": "gradient",
-                            "gradientType": "linear",
-                            "enabled": true,
-                            "rotation": 0,
-                            "size": {
-                              "height": 1
-                            },
-                            "colors": [
-                              {
-                                "color": "#ffffff00",
-                                "position": 0
-                              },
-                              {
-                                "color": "$glassEdge",
-                                "position": 0.5
-                              },
-                              {
-                                "color": "$glassEdge",
-                                "position": 1
-                              }
-                            ]
-                          },
+                          "stroke": "$glassEdge",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
-                          "fill": {
-                            "type": "gradient",
-                            "gradientType": "linear",
-                            "enabled": true,
-                            "rotation": 0,
-                            "size": {
-                              "height": 1
-                            },
-                            "colors": [
-                              {
-                                "color": "$glassFloating",
-                                "position": 0
-                              },
-                              {
-                                "color": "$glassFloating",
-                                "position": 0.5
-                              },
-                              {
-                                "color": "$glassFadeTop",
-                                "position": 1
-                              }
-                            ]
-                          },
+                          "fill": "$glassFloating",
                           "cornerRadius": 26,
                           "gap": 4,
                           "padding": 5,
@@ -36338,29 +34228,7 @@
                                       "blur": 28
                                     }
                                   ],
-                                  "stroke": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 180,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "$glassEdge",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "$glassEdge",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#ffffff00",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
+                                  "stroke": "$glassEdge",
                                   "strokeWidth": 1,
                                   "strokeAlignment": "inner",
                                   "fill": {
@@ -36377,11 +34245,7 @@
                                         "position": 0
                                       },
                                       {
-                                        "color": "$glassTop",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "$glassFadeTop",
+                                        "color": "$glassBottom",
                                         "position": 1
                                       }
                                     ]
@@ -36444,29 +34308,7 @@
                                       "blur": 28
                                     }
                                   ],
-                                  "stroke": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 180,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "$glassEdge",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "$glassEdge",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#ffffff00",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
+                                  "stroke": "$glassEdge",
                                   "strokeWidth": 1,
                                   "strokeAlignment": "inner",
                                   "fill": {
@@ -36483,11 +34325,7 @@
                                         "position": 0
                                       },
                                       {
-                                        "color": "$glassTop",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "$glassFadeTop",
+                                        "color": "$glassBottom",
                                         "position": 1
                                       }
                                     ]
@@ -36533,29 +34371,7 @@
                                       "blur": 28
                                     }
                                   ],
-                                  "stroke": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 180,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "$glassEdge",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "$glassEdge",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#ffffff00",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
+                                  "stroke": "$glassEdge",
                                   "strokeWidth": 1,
                                   "strokeAlignment": "inner",
                                   "fill": {
@@ -36572,11 +34388,7 @@
                                         "position": 0
                                       },
                                       {
-                                        "color": "$glassTop",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "$glassFadeTop",
+                                        "color": "$glassBottom",
                                         "position": 1
                                       }
                                     ]
@@ -37202,54 +35014,10 @@
                                       "blur": 28
                                     }
                                   ],
-                                  "stroke": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 0,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#ffffff00",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "$glassEdge",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "$glassEdge",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
+                                  "stroke": "$glassEdge",
                                   "strokeWidth": 1,
                                   "strokeAlignment": "inner",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 0,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "$glassFloating",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "$glassFloating",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "$glassFadeTop",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
+                                  "fill": "$glassFloating",
                                   "cornerRadius": 26,
                                   "gap": 4,
                                   "padding": 5,
@@ -37675,7 +35443,7 @@
                               "fontFamily": "Noto Sans SC",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "内容溶进氛围，玻璃内侧半高渐隐"
+                              "content": "内容溶进氛围，顶栏内侧半高渐隐"
                             }
                           ]
                         },
@@ -37759,7 +35527,7 @@
                               "fontFamily": "Noto Sans SC",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "栏内侧半高渐隐，内容以 30% 透出"
+                              "content": "顶栏内侧半高渐隐，控件保持不透明"
                             }
                           ]
                         },
@@ -37794,7 +35562,7 @@
                         {
                           "type": "frame",
                           "id": "S68vm",
-                          "name": "Rule 范围",
+                          "name": "Rule Range",
                           "gap": 12,
                           "children": [
                             {
@@ -37820,6 +35588,974 @@
                           ]
                         }
                       ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Fhwpg",
+              "name": "Boundary Section",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 18,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ZPNF5",
+                  "name": "Boundary Head",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "sOg0V",
+                      "name": "Boundary Title",
+                      "fill": "$text",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 20,
+                      "fontWeight": "600",
+                      "content": "Boundary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "FLPuf",
+                      "name": "Boundary Note",
+                      "fill": "$textMuted",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "A 外层深描边 + 内层高光 · B 阴影收紧"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Rzhzi",
+                  "name": "Boundary Light",
+                  "theme": {
+                    "mode": "light"
+                  },
+                  "width": "fill_container",
+                  "height": 150,
+                  "stroke": "$borderSubtle",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": "$canvas",
+                  "cornerRadius": 24,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "Uu5Dj",
+                      "x": -60,
+                      "y": -90,
+                      "name": "Warm Orb",
+                      "width": 420,
+                      "height": 300,
+                      "effect": {
+                        "type": "blur",
+                        "radius": 60
+                      },
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "radial",
+                        "enabled": true,
+                        "rotation": 0,
+                        "size": {
+                          "width": 1,
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "$orbWarm",
+                            "position": 0
+                          },
+                          {
+                            "color": "#00000000",
+                            "position": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "PMA2z",
+                      "x": 1100,
+                      "y": -70,
+                      "name": "Cool Orb",
+                      "width": 460,
+                      "height": 280,
+                      "effect": {
+                        "type": "blur",
+                        "radius": 60
+                      },
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "radial",
+                        "enabled": true,
+                        "rotation": 0,
+                        "size": {
+                          "width": 1,
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "$orbCool",
+                            "position": 0
+                          },
+                          {
+                            "color": "#00000000",
+                            "position": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "r1L9GO",
+                      "x": 520,
+                      "y": 40,
+                      "name": "Mist Orb",
+                      "width": 420,
+                      "height": 240,
+                      "effect": {
+                        "type": "blur",
+                        "radius": 60
+                      },
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "radial",
+                        "enabled": true,
+                        "rotation": 0,
+                        "size": {
+                          "width": 1,
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "$orbMist",
+                            "position": 0
+                          },
+                          {
+                            "color": "#00000000",
+                            "position": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "aqNpV",
+                      "x": 96,
+                      "y": 28,
+                      "name": "Pill Now",
+                      "width": 180,
+                      "height": 44,
+                      "effect": [
+                        {
+                          "type": "background_blur",
+                          "radius": 26
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "$shadow",
+                          "offset": {
+                            "x": 0,
+                            "y": 10
+                          },
+                          "blur": 28
+                        }
+                      ],
+                      "stroke": "$glassEdge",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "$glassTop",
+                            "position": 0
+                          },
+                          {
+                            "color": "$glassBottom",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 22,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "R0mvY",
+                          "name": "Pill Title",
+                          "fill": "$text",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "M 笔记"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "x5AKL",
+                      "x": 468,
+                      "y": 28,
+                      "name": "Pill A",
+                      "width": 180,
+                      "height": 44,
+                      "effect": [
+                        {
+                          "type": "background_blur",
+                          "radius": 26
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "$shadow",
+                          "offset": {
+                            "x": 0,
+                            "y": 10
+                          },
+                          "blur": 28
+                        }
+                      ],
+                      "stroke": "#21201C14",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "$glassTop",
+                            "position": 0
+                          },
+                          {
+                            "color": "$glassBottom",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 22,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "o4Hbd6",
+                          "x": 1,
+                          "y": 1,
+                          "name": "Inner Highlight",
+                          "layoutPosition": "absolute",
+                          "width": 178,
+                          "height": 42,
+                          "stroke": "$glassEdge",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "#00000000",
+                          "cornerRadius": 21
+                        },
+                        {
+                          "type": "text",
+                          "id": "pRxIR",
+                          "name": "Pill Title",
+                          "fill": "$text",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "M 笔记"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "eRWEy",
+                      "x": 840,
+                      "y": 28,
+                      "name": "Pill B",
+                      "width": 180,
+                      "height": 44,
+                      "effect": [
+                        {
+                          "type": "background_blur",
+                          "radius": 26
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "$shadow",
+                          "offset": {
+                            "x": 0,
+                            "y": 2
+                          },
+                          "blur": 6
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "$shadow",
+                          "offset": {
+                            "x": 0,
+                            "y": 8
+                          },
+                          "blur": 18
+                        }
+                      ],
+                      "stroke": "$glassEdge",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "$glassTop",
+                            "position": 0
+                          },
+                          {
+                            "color": "$glassBottom",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 22,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "s7V8y1",
+                          "name": "Pill Title",
+                          "fill": "$text",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "M 笔记"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mRq05",
+                      "x": 1212,
+                      "y": 28,
+                      "name": "Pill AB",
+                      "width": 180,
+                      "height": 44,
+                      "effect": [
+                        {
+                          "type": "background_blur",
+                          "radius": 26
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "$shadow",
+                          "offset": {
+                            "x": 0,
+                            "y": 2
+                          },
+                          "blur": 6
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "$shadow",
+                          "offset": {
+                            "x": 0,
+                            "y": 8
+                          },
+                          "blur": 18
+                        }
+                      ],
+                      "stroke": "#21201C14",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "$glassTop",
+                            "position": 0
+                          },
+                          {
+                            "color": "$glassBottom",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 22,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "a1IaNS",
+                          "x": 1,
+                          "y": 1,
+                          "name": "Inner Highlight",
+                          "layoutPosition": "absolute",
+                          "width": 178,
+                          "height": 42,
+                          "stroke": "$glassEdge",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "#00000000",
+                          "cornerRadius": 21
+                        },
+                        {
+                          "type": "text",
+                          "id": "tTP39",
+                          "name": "Pill Title",
+                          "fill": "$text",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "M 笔记"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "jI8SW",
+                      "x": 172,
+                      "y": 86,
+                      "name": "Variant 现状",
+                      "fill": "$textMuted",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "现状"
+                    },
+                    {
+                      "type": "text",
+                      "id": "OWUwS",
+                      "x": 544,
+                      "y": 86,
+                      "name": "Variant A 描边",
+                      "fill": "$textMuted",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "A 描边"
+                    },
+                    {
+                      "type": "text",
+                      "id": "svcjh",
+                      "x": 916,
+                      "y": 86,
+                      "name": "Variant B 阴影",
+                      "fill": "$textMuted",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "B 阴影"
+                    },
+                    {
+                      "type": "text",
+                      "id": "HmoOS",
+                      "x": 1288,
+                      "y": 86,
+                      "name": "Variant A + B",
+                      "fill": "$textMuted",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "A + B"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xeGrm",
+                  "name": "Boundary Dark",
+                  "theme": {
+                    "mode": "dark"
+                  },
+                  "width": "fill_container",
+                  "height": 150,
+                  "stroke": "$borderSubtle",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": "$canvas",
+                  "cornerRadius": 24,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "NC6gF",
+                      "x": -60,
+                      "y": -90,
+                      "name": "Warm Orb",
+                      "width": 420,
+                      "height": 300,
+                      "effect": {
+                        "type": "blur",
+                        "radius": 60
+                      },
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "radial",
+                        "enabled": true,
+                        "rotation": 0,
+                        "size": {
+                          "width": 1,
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "$orbWarm",
+                            "position": 0
+                          },
+                          {
+                            "color": "#00000000",
+                            "position": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "fXhRN",
+                      "x": 1100,
+                      "y": -70,
+                      "name": "Cool Orb",
+                      "width": 460,
+                      "height": 280,
+                      "effect": {
+                        "type": "blur",
+                        "radius": 60
+                      },
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "radial",
+                        "enabled": true,
+                        "rotation": 0,
+                        "size": {
+                          "width": 1,
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "$orbCool",
+                            "position": 0
+                          },
+                          {
+                            "color": "#00000000",
+                            "position": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "C6ybQj",
+                      "x": 520,
+                      "y": 40,
+                      "name": "Mist Orb",
+                      "width": 420,
+                      "height": 240,
+                      "effect": {
+                        "type": "blur",
+                        "radius": 60
+                      },
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "radial",
+                        "enabled": true,
+                        "rotation": 0,
+                        "size": {
+                          "width": 1,
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "$orbMist",
+                            "position": 0
+                          },
+                          {
+                            "color": "#00000000",
+                            "position": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "IisUt",
+                      "x": 96,
+                      "y": 28,
+                      "name": "Pill Now",
+                      "width": 180,
+                      "height": 44,
+                      "effect": [
+                        {
+                          "type": "background_blur",
+                          "radius": 26
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "$shadow",
+                          "offset": {
+                            "x": 0,
+                            "y": 10
+                          },
+                          "blur": 28
+                        }
+                      ],
+                      "stroke": "$glassEdge",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "$glassTop",
+                            "position": 0
+                          },
+                          {
+                            "color": "$glassBottom",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 22,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "g8cXBf",
+                          "name": "Pill Title",
+                          "fill": "$text",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "M 笔记"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "bRyLW",
+                      "x": 468,
+                      "y": 28,
+                      "name": "Pill A",
+                      "width": 180,
+                      "height": 44,
+                      "effect": [
+                        {
+                          "type": "background_blur",
+                          "radius": 26
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "$shadow",
+                          "offset": {
+                            "x": 0,
+                            "y": 10
+                          },
+                          "blur": 28
+                        }
+                      ],
+                      "stroke": "#FFFFFF24",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "$glassTop",
+                            "position": 0
+                          },
+                          {
+                            "color": "$glassBottom",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 22,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "TWO8B",
+                          "x": 1,
+                          "y": 1,
+                          "name": "Inner Highlight",
+                          "layoutPosition": "absolute",
+                          "width": 178,
+                          "height": 42,
+                          "stroke": "$glassEdge",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "#00000000",
+                          "cornerRadius": 21
+                        },
+                        {
+                          "type": "text",
+                          "id": "hM63k",
+                          "name": "Pill Title",
+                          "fill": "$text",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "M 笔记"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "C07v5e",
+                      "x": 840,
+                      "y": 28,
+                      "name": "Pill B",
+                      "width": 180,
+                      "height": 44,
+                      "effect": [
+                        {
+                          "type": "background_blur",
+                          "radius": 26
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "$shadow",
+                          "offset": {
+                            "x": 0,
+                            "y": 2
+                          },
+                          "blur": 6
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "$shadow",
+                          "offset": {
+                            "x": 0,
+                            "y": 8
+                          },
+                          "blur": 18
+                        }
+                      ],
+                      "stroke": "$glassEdge",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "$glassTop",
+                            "position": 0
+                          },
+                          {
+                            "color": "$glassBottom",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 22,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "M7VLeI",
+                          "name": "Pill Title",
+                          "fill": "$text",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "M 笔记"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "XtkVY",
+                      "x": 1212,
+                      "y": 28,
+                      "name": "Pill AB",
+                      "width": 180,
+                      "height": 44,
+                      "effect": [
+                        {
+                          "type": "background_blur",
+                          "radius": 26
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "$shadow",
+                          "offset": {
+                            "x": 0,
+                            "y": 2
+                          },
+                          "blur": 6
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "$shadow",
+                          "offset": {
+                            "x": 0,
+                            "y": 8
+                          },
+                          "blur": 18
+                        }
+                      ],
+                      "stroke": "#FFFFFF24",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "$glassTop",
+                            "position": 0
+                          },
+                          {
+                            "color": "$glassBottom",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 22,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "DiClt",
+                          "x": 1,
+                          "y": 1,
+                          "name": "Inner Highlight",
+                          "layoutPosition": "absolute",
+                          "width": 178,
+                          "height": 42,
+                          "stroke": "$glassEdge",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "#00000000",
+                          "cornerRadius": 21
+                        },
+                        {
+                          "type": "text",
+                          "id": "xsUGJ",
+                          "name": "Pill Title",
+                          "fill": "$text",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "M 笔记"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "Rn0Ra",
+                      "x": 172,
+                      "y": 86,
+                      "name": "Variant 现状",
+                      "fill": "$textMuted",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "现状"
+                    },
+                    {
+                      "type": "text",
+                      "id": "oaCqu",
+                      "x": 544,
+                      "y": 86,
+                      "name": "Variant A 描边",
+                      "fill": "$textMuted",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "A 描边"
+                    },
+                    {
+                      "type": "text",
+                      "id": "sZTE5",
+                      "x": 916,
+                      "y": 86,
+                      "name": "Variant B 阴影",
+                      "fill": "$textMuted",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "B 阴影"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Z4msD",
+                      "x": 1288,
+                      "y": 86,
+                      "name": "Variant A + B",
+                      "fill": "$textMuted",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "A + B"
                     }
                   ]
                 }

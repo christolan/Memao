@@ -96,7 +96,7 @@ fun EditorPage(
                     },
                 ) {
                     val canSave = editable && !draft.empty
-                    val saveSurface = if (canSave) Modifier.memaoFloatingAction(MmCorner.circle) else Modifier.memaoFloatingGlass(MmCorner.circle, GlassFade.Bottom)
+                    val saveSurface = if (canSave) Modifier.memaoFloatingAction(MmCorner.circle) else Modifier.memaoFloatingGlass(MmCorner.circle)
                     Box(
                         Modifier.heightIn(min = 52.dp).then(saveSurface)
                             .clickable(enabled = canSave, role = Role.Button) {
@@ -197,7 +197,7 @@ fun EditorPage(
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
-                .memaoFloatingGlass(MmCorner.circle, GlassFade.Top).heightIn(min = 56.dp).padding(start = 6.dp, end = 10.dp)
+                .memaoFloatingGlass(MmCorner.circle).heightIn(min = 56.dp).padding(start = 6.dp, end = 10.dp)
                 .testTag("editorToolbar"),
             verticalAlignment = Alignment.CenterVertically,
         ) {

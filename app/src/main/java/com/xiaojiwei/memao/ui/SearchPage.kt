@@ -105,7 +105,7 @@ fun SearchPage(
                     vm.closeSearch()
                 }
                 Row(
-                    Modifier.weight(1f).height(52.dp).memaoFloatingGlass(MmCorner.circle, GlassFade.Bottom).padding(start = 4.dp, end = 4.dp),
+                    Modifier.weight(1f).height(52.dp).memaoFloatingGlass(MmCorner.circle).padding(start = 4.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
