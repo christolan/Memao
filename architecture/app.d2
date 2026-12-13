@@ -1,0 +1,335 @@
+vars: {
+  d2-config: {
+    layout-engine: tala
+    theme: "Neutral Grey"
+    title: "Memao 架构"
+    description: "Local-first 的 Memos 客户端：表现层只读写本地仓库，后台同步引擎通过网关与 Memos 服务器增量同步。"
+  }
+}
+
+direction: right
+
+classes: {
+  entry: {
+    style: {
+      fill: "#f4f5f7"
+      stroke: "#c2cad6"
+      border-radius: 8
+      font-size: 15
+    }
+  }
+  ui: {
+    style: {
+      fill: "#f4f7fd"
+      stroke: "#bfd0ec"
+      border-radius: 8
+      font-size: 15
+    }
+  }
+  domain: {
+    style: {
+      fill: "#fdf5f1"
+      stroke: "#bf4520"
+      stroke-width: 2
+      border-radius: 8
+      font-size: 15
+    }
+  }
+  data: {
+    style: {
+      fill: "#f3faf6"
+      stroke: "#b3ddc8"
+      border-radius: 8
+      font-size: 15
+    }
+  }
+  capability: {
+    style: {
+      fill: "#fdf9ef"
+      stroke: "#e8d5a8"
+      border-radius: 8
+      font-size: 15
+    }
+  }
+  platform: {
+    style: {
+      fill: "#f5f6f8"
+      stroke: "#b7c0cd"
+      stroke-dash: 4
+      border-radius: 10
+      font-size: 15
+    }
+  }
+  external: {
+    style: {
+      fill: "#f2f4f7"
+      stroke: "#9aa3b1"
+      stroke-dash: 4
+      border-radius: 8
+      font-size: 15
+    }
+  }
+  component: {
+    style: {
+      fill: "#ffffff"
+      stroke: "#c9d0da"
+      border-radius: 6
+      font-size: 14
+    }
+  }
+  store: {
+    shape: cylinder
+    style: {
+      fill: "#eaf7f1"
+      stroke: "#7bbf9c"
+      font-size: 14
+    }
+  }
+}
+
+title: "Memao · Local-first 架构" {
+  shape: text
+  near: top-center
+  style: {
+    font-size: 26
+    font-color: "#1f2937"
+  }
+}
+
+user: "用户" {
+  shape: person
+  style: {
+    fill: "#f2f3f5"
+    stroke: "#9aa3b1"
+  }
+}
+
+device: "Android 设备 · minSdk 33 · targetSdk 37" {
+  direction: down
+  style: {
+    fill: "#f8f9fb"
+    stroke: "#cfd6e1"
+    stroke-dash: 4
+    border-radius: 14
+  }
+
+  client: "Memao 客户端 · Kotlin · Jetpack Compose" {
+    direction: down
+    style: {
+      fill: "#ffffff"
+      stroke: "#c2cad6"
+      border-radius: 12
+    }
+
+    entry: "入口与后台\nMainActivity · MemaoApplication · MemoSyncWorker" {
+      class: entry
+    }
+
+    ui: "表现层 · Jetpack Compose\nMemaoApp · 页面 · MemaoViewModel · 分页 ViewModel" {
+      class: ui
+      link: layers.ui
+    }
+
+    domain: "领域层 · Local-first\nMemaoRepository（唯一数据源） · SyncEngine · DomainRules" {
+      class: domain
+      link: layers.sync
+    }
+
+    data: "数据层\nRoom · ModelCodec · TokenVault · OkHttpMemosGateway · Protocol · Auth" {
+      class: data
+      link: layers.data
+    }
+
+    capabilities: "独立能力\n缓存管理 · 版本更新 · 音频播放" {
+      class: capability
+    }
+  }
+
+  platform: "Android 平台\nWorkManager（15 分钟周期同步） · Keystore · SharedPreferences · 私有文件 · ExoPlayer · PackageInstaller" {
+    class: platform
+  }
+}
+
+memos: "Memos 服务器\n26.11.3 · Connect / REST" {
+  shape: cloud
+  class: external
+}
+
+github: "GitHub Releases\n签名 APK · 更新清单" {
+  shape: cloud
+  class: external
+}
+
+user -> device.client.ui: "记录与整理"
+
+device.client.entry -> device.client.ui: "启动界面"
+device.client.ui -> device.client.domain: "读写本地"
+device.client.domain -> device.client.data: "事务读写"
+device.client.ui -> device.client.capabilities: "调用独立能力"
+
+device.client -> memos: "笔记与附件 API（经网关）" {
+  style.stroke: "#5c6f85"
+}
+device.client.capabilities -> github: "检查 · 下载" {
+  style.stroke: "#5c6f85"
+}
+
+device.client.data -> device.platform: "令牌 · 文件"
+device.client.capabilities -> device.platform: "安装 · 播放"
+
+layers: {
+  ui: "界面结构" {
+    direction: down
+
+    shell: "MemaoApp\n应用外壳" {
+      class: component
+    }
+    pages: "页面\n笔记 · 详情 · 编辑 · 搜索\n归档 · 草稿 · 设置 · 账号" {
+      class: component
+    }
+    shell_vm: "MemaoViewModel\n外壳状态与动作" {
+      class: component
+    }
+    page_vms: "分页 ViewModel\nNotes · Search · Archive · Drafts" {
+      class: component
+    }
+    repository: "MemaoRepository\n本地唯一数据源" {
+      class: component
+      style.stroke: "#bf4520"
+      style.stroke-width: 2
+    }
+
+    user: "用户" {
+      shape: person
+    }
+    user -> shell: "记录与整理"
+    shell -> pages: "组合"
+    shell -> shell_vm: "状态与动作"
+    pages -> shell_vm: "编辑 · 发送 · 媒体"
+    pages -> page_vms: "列表状态"
+    shell_vm -> page_vms: "持有"
+    shell_vm -> repository: "读写本地"
+    page_vms -> repository: "读写本地"
+  }
+
+  data: "数据层细节" {
+    direction: right
+
+    repository: "MemaoRepository\n本地唯一数据源" {
+      class: component
+      style.stroke: "#bf4520"
+      style.stroke-width: 2
+    }
+
+    local: "本地存储" {
+      direction: down
+      style: {
+        fill: "#f3faf6"
+        stroke: "#b3ddc8"
+        border-radius: 10
+      }
+      database: "MemaoDatabase\nRoom · 7 张表" {
+        class: store
+      }
+      codec: "ModelCodec\nJSON 快照" {
+        class: component
+      }
+      vault: "TokenVault\nAES-GCM" {
+        class: component
+      }
+    }
+
+    remote: "远端访问" {
+      direction: down
+      style: {
+        fill: "#f4f7fd"
+        stroke: "#bfd0ec"
+        border-radius: 10
+      }
+      gateway: "OkHttpMemosGateway\nBearer · 分页 · 分块" {
+        class: component
+      }
+      protocol: "MemosProtocol\n过滤 · 解析" {
+        class: component
+      }
+      auth: "MemosPasswordAuth\n登录 · 刷新" {
+        class: component
+      }
+    }
+
+    platform: "Android 存储" {
+      direction: down
+      style: {
+        fill: "#f5f6f8"
+        stroke: "#b7c0cd"
+        stroke-dash: 4
+        border-radius: 10
+      }
+      keystore: "Android Keystore" {
+        class: component
+      }
+      prefs: "SharedPreferences" {
+        class: component
+      }
+      files: "应用私有文件" {
+        class: component
+      }
+    }
+
+    memos: "Memos 服务器" {
+      shape: cloud
+      class: external
+    }
+
+    repository -> local: "事务读写"
+    repository -> remote: "拉取 · 提交"
+    remote.gateway -> memos: "HTTPS · JSON"
+    local.database -> local.codec: "快照"
+    remote.gateway -> remote.protocol: "构造 · 解析"
+    remote.gateway -> remote.auth: "登录 · 刷新"
+    local.vault -> platform.keystore: "密钥"
+    local.vault -> platform.prefs: "加密令牌"
+    repository -> platform.files: "附件 · 缓存"
+  }
+
+  sync: "领域与同步" {
+    direction: down
+
+    workmanager: "WorkManager\n周期调度" {
+      class: component
+    }
+    worker: "MemoSyncWorker" {
+      class: component
+    }
+    repository: "MemaoRepository\n本地唯一数据源" {
+      class: component
+      style.stroke: "#bf4520"
+      style.stroke-width: 2
+    }
+    sync_engine: "SyncEngine\n三方合并 · 冲突保留" {
+      class: component
+    }
+    rules: "DomainRules\n地址 · 标签 · 范围" {
+      class: component
+    }
+    database: "MemaoDatabase" {
+      class: store
+    }
+    gateway: "OkHttpMemosGateway" {
+      class: component
+    }
+    memos: "Memos 服务器" {
+      shape: cloud
+      class: external
+    }
+
+    workmanager -> worker: "15 分钟周期"
+    worker -> repository: "synchronize(retry = true)"
+    repository -> gateway: "inspect · 拉取"
+    repository -> sync_engine: "顺序推送 sync_operations"
+    sync_engine -> gateway: "读取 base · 写回"
+    sync_engine -> rules: "三方合并"
+    repository -> database: "事务落库"
+    gateway -> memos: "HTTPS"
+  }
+}
