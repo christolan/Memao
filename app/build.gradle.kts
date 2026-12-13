@@ -4,6 +4,14 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+val acceptanceCredentials = providers.fileContents(
+    rootProject.layout.projectDirectory.file(".ai/memos-acceptance.local.env"),
+).asText.orNull
+    ?.lines()
+    ?.filter { it.contains('=') && !it.trimStart().startsWith('#') }
+    ?.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
+    .orEmpty()
+
 android {
     namespace = "com.xiaojiwei.memao"
     compileSdk {
@@ -14,10 +22,17 @@ android {
         applicationId = "com.xiaojiwei.memao"
         minSdk = 33
         targetSdk = 37
-        versionCode = 63
-        versionName = "0.9.3"
+        versionCode = 64
+        versionName = "0.9.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunnerArguments.putAll(
+            mapOf(
+                "memaoServer" to acceptanceCredentials["MEMOS_SERVER_URL"].orEmpty(),
+                "memaoUsername" to acceptanceCredentials["MEMOS_USERNAME"].orEmpty(),
+                "memaoPassword" to acceptanceCredentials["MEMOS_PASSWORD"].orEmpty(),
+            ),
+        )
     }
 
     buildTypes {

@@ -3990,7 +3990,7 @@
               "y": 110,
               "name": "Editor Sheet",
               "width": 388,
-              "height": 656,
+              "height": 742,
               "effect": [
                 {
                   "type": "background_blur",
@@ -4073,101 +4073,141 @@
                     ]
                   },
                   "cornerRadius": 12
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "Yubd6",
-              "x": 12,
-              "y": 800,
-              "name": "Editor Toolbar",
-              "width": 388,
-              "height": 52,
-              "effect": [
-                {
-                  "type": "background_blur",
-                  "radius": 26
-                },
-                {
-                  "type": "shadow",
-                  "shadowType": "outer",
-                  "color": "$shadow",
-                  "offset": {
-                    "x": 0,
-                    "y": 10
-                  },
-                  "blur": 28
-                }
-              ],
-              "stroke": "$glassEdge",
-              "strokeWidth": 1,
-              "strokeAlignment": "inner",
-              "fill": "$glassFloating",
-              "cornerRadius": 26,
-              "gap": 18,
-              "padding": [
-                0,
-                16
-              ],
-              "alignItems": "center",
-              "children": [
-                {
-                  "type": "text",
-                  "id": "A30s3",
-                  "name": "Hash Tool",
-                  "fill": "$text",
-                  "fontFamily": "Noto Sans SC",
-                  "fontSize": 16,
-                  "fontWeight": "500",
-                  "content": "#"
-                },
-                {
-                  "type": "text",
-                  "id": "cGfyV",
-                  "name": "List Tool",
-                  "fill": "$text",
-                  "fontFamily": "Noto Sans SC",
-                  "fontSize": 16,
-                  "fontWeight": "500",
-                  "content": "-"
-                },
-                {
-                  "type": "icon",
-                  "id": "O5BxsX",
-                  "name": "Image Tool",
-                  "width": 20,
-                  "height": 20,
-                  "library": "Material Symbols Rounded",
-                  "icon": "image",
-                  "fill": "$text"
-                },
-                {
-                  "type": "icon",
-                  "id": "eI0Ht",
-                  "name": "More Tool",
-                  "width": 20,
-                  "height": 20,
-                  "library": "Material Symbols Rounded",
-                  "icon": "more_horiz",
-                  "fill": "$text"
                 },
                 {
                   "type": "frame",
-                  "id": "A1kG6",
-                  "name": "Toolbar Spacer",
+                  "id": "N5GJqN",
+                  "name": "Sheet Spacer",
                   "width": "fill_container",
-                  "height": 1
+                  "height": "fill_container"
                 },
                 {
-                  "type": "text",
-                  "id": "WLP9I",
-                  "name": "Draft Status",
-                  "fill": "$textMuted",
-                  "fontFamily": "Noto Sans SC",
-                  "fontSize": 11,
-                  "fontWeight": "normal",
-                  "content": "草稿已保存到本机"
+                  "type": "frame",
+                  "id": "PJo1p",
+                  "name": "Editor Footer",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "kop2V",
+                      "name": "Footer Divider",
+                      "width": "fill_container",
+                      "height": 1,
+                      "fill": "$borderSubtle"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n4kn5x",
+                      "name": "Editor Toolbar",
+                      "width": "fill_container",
+                      "height": 44,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "aNFf9",
+                          "name": "Hash Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "YV1Oy",
+                              "name": "Hash Icon",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 16,
+                              "fontWeight": "500",
+                              "content": "#"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "wjCkp",
+                          "name": "List Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ht8xs",
+                              "name": "List Icon",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 16,
+                              "fontWeight": "500",
+                              "content": "-"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "eXvYv",
+                          "name": "Image Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "RacYd",
+                              "name": "Image Icon",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "image",
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "W87w1",
+                          "name": "More Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "wSPhU",
+                              "name": "More Icon",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "more_horiz",
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "l1O0DW",
+                          "name": "Toolbar Spacer",
+                          "width": "fill_container",
+                          "height": 1
+                        },
+                        {
+                          "type": "text",
+                          "id": "dFtTK",
+                          "name": "Draft Status",
+                          "fill": "$textMuted",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "草稿已保存到本机"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -12798,6 +12838,1001 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "Pttra",
+          "x": 944,
+          "y": 3035,
+          "name": "编辑器工具 · Light",
+          "theme": {
+            "mode": "light",
+            "palette": "default"
+          },
+          "width": 412,
+          "height": 915,
+          "fill": "$canvas",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "ellipse",
+              "id": "xRF3b",
+              "x": -150,
+              "y": -130,
+              "name": "Warm Orb",
+              "width": 440,
+              "height": 380,
+              "effect": {
+                "type": "blur",
+                "radius": 60
+              },
+              "fill": {
+                "type": "gradient",
+                "gradientType": "radial",
+                "enabled": true,
+                "rotation": 0,
+                "size": {
+                  "width": 1,
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$orbWarm",
+                    "position": 0
+                  },
+                  {
+                    "color": "#00000000",
+                    "position": 1
+                  }
+                ]
+              }
+            },
+            {
+              "type": "ellipse",
+              "id": "ZthT0",
+              "x": 240,
+              "y": -120,
+              "name": "Cool Orb",
+              "width": 400,
+              "height": 360,
+              "effect": {
+                "type": "blur",
+                "radius": 60
+              },
+              "fill": {
+                "type": "gradient",
+                "gradientType": "radial",
+                "enabled": true,
+                "rotation": 0,
+                "size": {
+                  "width": 1,
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$orbCool",
+                    "position": 0
+                  },
+                  {
+                    "color": "#00000000",
+                    "position": 1
+                  }
+                ]
+              }
+            },
+            {
+              "type": "ellipse",
+              "id": "e3hgj",
+              "x": -110,
+              "y": 380,
+              "name": "Mist Orb",
+              "width": 360,
+              "height": 340,
+              "effect": {
+                "type": "blur",
+                "radius": 70
+              },
+              "fill": {
+                "type": "gradient",
+                "gradientType": "radial",
+                "enabled": true,
+                "rotation": 0,
+                "size": {
+                  "width": 1,
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$orbMist",
+                    "position": 0
+                  },
+                  {
+                    "color": "#00000000",
+                    "position": 1
+                  }
+                ]
+              }
+            },
+            {
+              "type": "ellipse",
+              "id": "UCFLA",
+              "x": 170,
+              "y": 620,
+              "name": "Warm Bottom Orb",
+              "width": 400,
+              "height": 340,
+              "effect": {
+                "type": "blur",
+                "radius": 80
+              },
+              "fill": {
+                "type": "gradient",
+                "gradientType": "radial",
+                "enabled": true,
+                "rotation": 0,
+                "size": {
+                  "width": 1,
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$orbWarm",
+                    "position": 0
+                  },
+                  {
+                    "color": "#00000000",
+                    "position": 1
+                  }
+                ]
+              }
+            },
+            {
+              "type": "frame",
+              "id": "p67M1W",
+              "x": 0,
+              "y": 14,
+              "name": "Status Bar",
+              "width": 412,
+              "height": 20,
+              "padding": [
+                0,
+                24
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ZwmvN",
+                  "name": "Status Time",
+                  "fill": "$text",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 12,
+                  "fontWeight": "600",
+                  "content": "10:03"
+                },
+                {
+                  "type": "frame",
+                  "id": "X0lVgK",
+                  "name": "Status Icons",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "v6nYk",
+                      "name": "Signal Icon",
+                      "width": 14,
+                      "height": 14,
+                      "library": "Material Symbols Rounded",
+                      "icon": "signal_cellular_alt",
+                      "fill": "$text"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "znkNB",
+                      "name": "Wifi Icon",
+                      "width": 14,
+                      "height": 14,
+                      "library": "Material Symbols Rounded",
+                      "icon": "wifi",
+                      "fill": "$text"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "nm23u",
+                      "name": "Battery Icon",
+                      "width": 14,
+                      "height": 14,
+                      "library": "Material Symbols Rounded",
+                      "icon": "battery_full",
+                      "fill": "$text"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "WFnTa",
+              "x": 12,
+              "y": 48,
+              "name": "Editor Top Bar",
+              "width": 388,
+              "height": 44,
+              "gap": 8,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "a8IHJH",
+                  "name": "Back Button",
+                  "width": 44,
+                  "height": 44,
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "$shadow",
+                      "offset": {
+                        "x": 0,
+                        "y": 10
+                      },
+                      "blur": 28
+                    }
+                  ],
+                  "stroke": "$glassEdge",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 180,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "$glassTop",
+                        "position": 0
+                      },
+                      {
+                        "color": "$glassBottom",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "cornerRadius": 22,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "LcD4V",
+                      "name": "Back Icon",
+                      "width": 20,
+                      "height": 20,
+                      "library": "Material Symbols Rounded",
+                      "icon": "arrow_back",
+                      "fill": "$text"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "rfCsn",
+                  "name": "Editor Title Pill",
+                  "width": "fill_container",
+                  "height": 44,
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "$shadow",
+                      "offset": {
+                        "x": 0,
+                        "y": 10
+                      },
+                      "blur": 28
+                    }
+                  ],
+                  "stroke": "$glassEdge",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 180,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "$glassTop",
+                        "position": 0
+                      },
+                      {
+                        "color": "$glassBottom",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "cornerRadius": 22,
+                  "padding": [
+                    0,
+                    16
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "hFElC",
+                      "name": "Editor Title",
+                      "fill": "$text",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 17,
+                      "fontWeight": "600",
+                      "content": "新的记录"
+                    },
+                    {
+                      "type": "text",
+                      "id": "uNcw4",
+                      "name": "Preview Action",
+                      "fill": "$textMuted",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "content": "预览"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "b25Mu",
+                  "name": "Save Button",
+                  "height": 44,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$shadowStrong",
+                    "offset": {
+                      "x": 0,
+                      "y": 8
+                    },
+                    "blur": 20
+                  },
+                  "fill": "$solid",
+                  "cornerRadius": 22,
+                  "padding": [
+                    0,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "gOYRx",
+                      "name": "Save Text",
+                      "fill": "$onSolid",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                      "content": "保存"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "F1G7c",
+              "x": 12,
+              "y": 110,
+              "name": "Editor Sheet",
+              "width": 388,
+              "height": 742,
+              "effect": [
+                {
+                  "type": "background_blur",
+                  "radius": 26
+                },
+                {
+                  "type": "shadow",
+                  "shadowType": "outer",
+                  "color": "$shadow",
+                  "offset": {
+                    "x": 0,
+                    "y": 10
+                  },
+                  "blur": 28
+                }
+              ],
+              "stroke": "$glassEdge",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$glassTop",
+                    "position": 0
+                  },
+                  {
+                    "color": "$glassBottom",
+                    "position": 1
+                  }
+                ]
+              },
+              "cornerRadius": 28,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "LCa7R",
+                  "name": "Editor Body",
+                  "width": "fill_container",
+                  "fill": "$text",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.75,
+                  "content": "把今天的光留下来。\n\n杯子在 #窗台 左边，影子比上午短了一点。",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "cbIi9",
+                  "name": "Editor Photo",
+                  "width": "fill_container",
+                  "height": 150,
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 135,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "$photoWarmA",
+                        "position": 0
+                      },
+                      {
+                        "color": "$photoWarmB",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "cornerRadius": 12
+                },
+                {
+                  "type": "frame",
+                  "id": "RPAs8",
+                  "name": "Sheet Spacer",
+                  "width": "fill_container",
+                  "height": "fill_container"
+                },
+                {
+                  "type": "frame",
+                  "id": "k3JHQ2",
+                  "name": "Tool Tray",
+                  "width": "fill_container",
+                  "fill": "$surfaceRaised",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 2,
+                  "padding": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "mDHTe",
+                      "name": "Tool Row",
+                      "width": "fill_container",
+                      "height": 44,
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "PHkEN",
+                          "name": "粗体 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "SJxQp",
+                              "name": "粗体 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "format_bold",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zymA5",
+                              "name": "粗体 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "粗体"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "XDGEU",
+                          "name": "斜体 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "fif5o",
+                              "name": "斜体 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "format_italic",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "RQJI7",
+                              "name": "斜体 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "斜体"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yaClX",
+                          "name": "有序列表 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "WHlSe",
+                              "name": "有序列表 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "format_list_numbered",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "loL6f",
+                              "name": "有序列表 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "有序列表"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FTIcE",
+                      "name": "Tool Row",
+                      "width": "fill_container",
+                      "height": 44,
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "crXCk",
+                          "name": "引用 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "b4mE8",
+                              "name": "引用 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "format_quote",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Z18G3Q",
+                              "name": "引用 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "引用"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "w4ZfC",
+                          "name": "链接 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Fkx8u",
+                              "name": "链接 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "link",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "RjPh6",
+                              "name": "链接 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "链接"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Bouzt",
+                          "name": "待办列表 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "B8cgSJ",
+                              "name": "待办列表 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "checklist",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "e03cw3",
+                              "name": "待办列表 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "待办列表"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sE1dV",
+                      "name": "Tool Row",
+                      "width": "fill_container",
+                      "height": 44,
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "jWETa",
+                          "name": "音频 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Bz5vG",
+                              "name": "音频 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "graphic_eq",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "REkAu",
+                              "name": "音频 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "音频"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "h3X2zh",
+                          "name": "粘贴图片 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "fDdfp",
+                              "name": "粘贴图片 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "content_paste",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "D1nxQD",
+                              "name": "粘贴图片 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "粘贴图片"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jXlnA",
+                          "name": "标签 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ssZNl",
+                              "name": "标签 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "tag",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "tae8G",
+                              "name": "标签 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "标签"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jPHju",
+                  "name": "Editor Footer",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "vWJUj",
+                      "name": "Footer Divider",
+                      "width": "fill_container",
+                      "height": 1,
+                      "fill": "$borderSubtle"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZHgHY",
+                      "name": "Editor Toolbar",
+                      "width": "fill_container",
+                      "height": 44,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "HvGWO",
+                          "name": "Hash Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JNUiy",
+                              "name": "Hash Icon",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 16,
+                              "fontWeight": "500",
+                              "content": "#"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jq0LY",
+                          "name": "List Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lySCW",
+                              "name": "List Icon",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 16,
+                              "fontWeight": "500",
+                              "content": "-"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "f8sKvy",
+                          "name": "Image Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "iWI2U",
+                              "name": "Image Icon",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "image",
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ThDwe",
+                          "name": "More Button",
+                          "width": 44,
+                          "height": 44,
+                          "fill": "$surfaceRaised",
+                          "cornerRadius": 22,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "XQUOG",
+                              "name": "More Icon",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "keyboard_arrow_down",
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Drdl9",
+                          "name": "Toolbar Spacer",
+                          "width": "fill_container",
+                          "height": 1
+                        },
+                        {
+                          "type": "text",
+                          "id": "TpjYE",
+                          "name": "Draft Status",
+                          "fill": "$textMuted",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "草稿已保存到本机"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -16088,7 +17123,7 @@
               "y": 110,
               "name": "Editor Sheet",
               "width": 388,
-              "height": 656,
+              "height": 742,
               "effect": [
                 {
                   "type": "background_blur",
@@ -16171,101 +17206,141 @@
                     ]
                   },
                   "cornerRadius": 12
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "VnYCJ",
-              "x": 12,
-              "y": 800,
-              "name": "Editor Toolbar",
-              "width": 388,
-              "height": 52,
-              "effect": [
-                {
-                  "type": "background_blur",
-                  "radius": 26
-                },
-                {
-                  "type": "shadow",
-                  "shadowType": "outer",
-                  "color": "$shadow",
-                  "offset": {
-                    "x": 0,
-                    "y": 10
-                  },
-                  "blur": 28
-                }
-              ],
-              "stroke": "$glassEdge",
-              "strokeWidth": 1,
-              "strokeAlignment": "inner",
-              "fill": "$glassFloating",
-              "cornerRadius": 26,
-              "gap": 18,
-              "padding": [
-                0,
-                16
-              ],
-              "alignItems": "center",
-              "children": [
-                {
-                  "type": "text",
-                  "id": "S9BXq",
-                  "name": "Hash Tool",
-                  "fill": "$text",
-                  "fontFamily": "Noto Sans SC",
-                  "fontSize": 16,
-                  "fontWeight": "500",
-                  "content": "#"
-                },
-                {
-                  "type": "text",
-                  "id": "VccVp",
-                  "name": "List Tool",
-                  "fill": "$text",
-                  "fontFamily": "Noto Sans SC",
-                  "fontSize": 16,
-                  "fontWeight": "500",
-                  "content": "-"
-                },
-                {
-                  "type": "icon",
-                  "id": "QFpN7",
-                  "name": "Image Tool",
-                  "width": 20,
-                  "height": 20,
-                  "library": "Material Symbols Rounded",
-                  "icon": "image",
-                  "fill": "$text"
-                },
-                {
-                  "type": "icon",
-                  "id": "SVnGO",
-                  "name": "More Tool",
-                  "width": 20,
-                  "height": 20,
-                  "library": "Material Symbols Rounded",
-                  "icon": "more_horiz",
-                  "fill": "$text"
                 },
                 {
                   "type": "frame",
-                  "id": "zodgP",
-                  "name": "Toolbar Spacer",
+                  "id": "rd7HB",
+                  "name": "Sheet Spacer",
                   "width": "fill_container",
-                  "height": 1
+                  "height": "fill_container"
                 },
                 {
-                  "type": "text",
-                  "id": "xWxMb",
-                  "name": "Draft Status",
-                  "fill": "$textMuted",
-                  "fontFamily": "Noto Sans SC",
-                  "fontSize": 11,
-                  "fontWeight": "normal",
-                  "content": "草稿已保存到本机"
+                  "type": "frame",
+                  "id": "VRPPb",
+                  "name": "Editor Footer",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "O3BG7K",
+                      "name": "Footer Divider",
+                      "width": "fill_container",
+                      "height": 1,
+                      "fill": "$borderSubtle"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "CIwai",
+                      "name": "Editor Toolbar",
+                      "width": "fill_container",
+                      "height": 44,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "X8UcW",
+                          "name": "Hash Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Euy7m",
+                              "name": "Hash Icon",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 16,
+                              "fontWeight": "500",
+                              "content": "#"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Pzzvl",
+                          "name": "List Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "M52Afg",
+                              "name": "List Icon",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 16,
+                              "fontWeight": "500",
+                              "content": "-"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "l4RKb",
+                          "name": "Image Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "oCJla",
+                              "name": "Image Icon",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "image",
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "FzcEd",
+                          "name": "More Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "T8vrho",
+                              "name": "More Icon",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "more_horiz",
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "sXLKq",
+                          "name": "Toolbar Spacer",
+                          "width": "fill_container",
+                          "height": 1
+                        },
+                        {
+                          "type": "text",
+                          "id": "i1g49x",
+                          "name": "Draft Status",
+                          "fill": "$textMuted",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "草稿已保存到本机"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -20138,6 +21213,1001 @@
                       "library": "Material Symbols Rounded",
                       "icon": "add",
                       "fill": "$onSolid"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "cgjpA",
+          "x": 472,
+          "y": 1105,
+          "name": "编辑器工具 · Dark",
+          "theme": {
+            "mode": "dark",
+            "palette": "default"
+          },
+          "width": 412,
+          "height": 915,
+          "fill": "$canvas",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "ellipse",
+              "id": "ddC4g",
+              "x": -150,
+              "y": -130,
+              "name": "Warm Orb",
+              "width": 440,
+              "height": 380,
+              "effect": {
+                "type": "blur",
+                "radius": 60
+              },
+              "fill": {
+                "type": "gradient",
+                "gradientType": "radial",
+                "enabled": true,
+                "rotation": 0,
+                "size": {
+                  "width": 1,
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$orbWarm",
+                    "position": 0
+                  },
+                  {
+                    "color": "#00000000",
+                    "position": 1
+                  }
+                ]
+              }
+            },
+            {
+              "type": "ellipse",
+              "id": "A9j8q8",
+              "x": 240,
+              "y": -120,
+              "name": "Cool Orb",
+              "width": 400,
+              "height": 360,
+              "effect": {
+                "type": "blur",
+                "radius": 60
+              },
+              "fill": {
+                "type": "gradient",
+                "gradientType": "radial",
+                "enabled": true,
+                "rotation": 0,
+                "size": {
+                  "width": 1,
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$orbCool",
+                    "position": 0
+                  },
+                  {
+                    "color": "#00000000",
+                    "position": 1
+                  }
+                ]
+              }
+            },
+            {
+              "type": "ellipse",
+              "id": "oXTK1",
+              "x": -110,
+              "y": 380,
+              "name": "Mist Orb",
+              "width": 360,
+              "height": 340,
+              "effect": {
+                "type": "blur",
+                "radius": 70
+              },
+              "fill": {
+                "type": "gradient",
+                "gradientType": "radial",
+                "enabled": true,
+                "rotation": 0,
+                "size": {
+                  "width": 1,
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$orbMist",
+                    "position": 0
+                  },
+                  {
+                    "color": "#00000000",
+                    "position": 1
+                  }
+                ]
+              }
+            },
+            {
+              "type": "ellipse",
+              "id": "h01Ee9",
+              "x": 170,
+              "y": 620,
+              "name": "Warm Bottom Orb",
+              "width": 400,
+              "height": 340,
+              "effect": {
+                "type": "blur",
+                "radius": 80
+              },
+              "fill": {
+                "type": "gradient",
+                "gradientType": "radial",
+                "enabled": true,
+                "rotation": 0,
+                "size": {
+                  "width": 1,
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$orbWarm",
+                    "position": 0
+                  },
+                  {
+                    "color": "#00000000",
+                    "position": 1
+                  }
+                ]
+              }
+            },
+            {
+              "type": "frame",
+              "id": "EKBh8",
+              "x": 0,
+              "y": 14,
+              "name": "Status Bar",
+              "width": 412,
+              "height": 20,
+              "padding": [
+                0,
+                24
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "H8PbW",
+                  "name": "Status Time",
+                  "fill": "$text",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 12,
+                  "fontWeight": "600",
+                  "content": "10:03"
+                },
+                {
+                  "type": "frame",
+                  "id": "gXdZO",
+                  "name": "Status Icons",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "VH3Qd",
+                      "name": "Signal Icon",
+                      "width": 14,
+                      "height": 14,
+                      "library": "Material Symbols Rounded",
+                      "icon": "signal_cellular_alt",
+                      "fill": "$text"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "ps3yp",
+                      "name": "Wifi Icon",
+                      "width": 14,
+                      "height": 14,
+                      "library": "Material Symbols Rounded",
+                      "icon": "wifi",
+                      "fill": "$text"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "u3DWFq",
+                      "name": "Battery Icon",
+                      "width": 14,
+                      "height": 14,
+                      "library": "Material Symbols Rounded",
+                      "icon": "battery_full",
+                      "fill": "$text"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "HLciW",
+              "x": 12,
+              "y": 48,
+              "name": "Editor Top Bar",
+              "width": 388,
+              "height": 44,
+              "gap": 8,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "JEOzf",
+                  "name": "Back Button",
+                  "width": 44,
+                  "height": 44,
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "$shadow",
+                      "offset": {
+                        "x": 0,
+                        "y": 10
+                      },
+                      "blur": 28
+                    }
+                  ],
+                  "stroke": "$glassEdge",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 180,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "$glassTop",
+                        "position": 0
+                      },
+                      {
+                        "color": "$glassBottom",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "cornerRadius": 22,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "i138s4",
+                      "name": "Back Icon",
+                      "width": 20,
+                      "height": 20,
+                      "library": "Material Symbols Rounded",
+                      "icon": "arrow_back",
+                      "fill": "$text"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "i7qEG",
+                  "name": "Editor Title Pill",
+                  "width": "fill_container",
+                  "height": 44,
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "$shadow",
+                      "offset": {
+                        "x": 0,
+                        "y": 10
+                      },
+                      "blur": 28
+                    }
+                  ],
+                  "stroke": "$glassEdge",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 180,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "$glassTop",
+                        "position": 0
+                      },
+                      {
+                        "color": "$glassBottom",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "cornerRadius": 22,
+                  "padding": [
+                    0,
+                    16
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "KiqAa",
+                      "name": "Editor Title",
+                      "fill": "$text",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 17,
+                      "fontWeight": "600",
+                      "content": "新的记录"
+                    },
+                    {
+                      "type": "text",
+                      "id": "bkj0a",
+                      "name": "Preview Action",
+                      "fill": "$textMuted",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "content": "预览"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "g2Ptw",
+                  "name": "Save Button",
+                  "height": 44,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$shadowStrong",
+                    "offset": {
+                      "x": 0,
+                      "y": 8
+                    },
+                    "blur": 20
+                  },
+                  "fill": "$solid",
+                  "cornerRadius": 22,
+                  "padding": [
+                    0,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "MBElC",
+                      "name": "Save Text",
+                      "fill": "$onSolid",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                      "content": "保存"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "LPK9p",
+              "x": 12,
+              "y": 110,
+              "name": "Editor Sheet",
+              "width": 388,
+              "height": 742,
+              "effect": [
+                {
+                  "type": "background_blur",
+                  "radius": 26
+                },
+                {
+                  "type": "shadow",
+                  "shadowType": "outer",
+                  "color": "$shadow",
+                  "offset": {
+                    "x": 0,
+                    "y": 10
+                  },
+                  "blur": 28
+                }
+              ],
+              "stroke": "$glassEdge",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$glassTop",
+                    "position": 0
+                  },
+                  {
+                    "color": "$glassBottom",
+                    "position": 1
+                  }
+                ]
+              },
+              "cornerRadius": 28,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "I5jr9B",
+                  "name": "Editor Body",
+                  "width": "fill_container",
+                  "fill": "$text",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.75,
+                  "content": "把今天的光留下来。\n\n杯子在 #窗台 左边，影子比上午短了一点。",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "BCKUA",
+                  "name": "Editor Photo",
+                  "width": "fill_container",
+                  "height": 150,
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 135,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "$photoWarmA",
+                        "position": 0
+                      },
+                      {
+                        "color": "$photoWarmB",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "cornerRadius": 12
+                },
+                {
+                  "type": "frame",
+                  "id": "UqbEh",
+                  "name": "Sheet Spacer",
+                  "width": "fill_container",
+                  "height": "fill_container"
+                },
+                {
+                  "type": "frame",
+                  "id": "crTr0",
+                  "name": "Tool Tray",
+                  "width": "fill_container",
+                  "fill": "$surfaceRaised",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 2,
+                  "padding": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "qQG2t",
+                      "name": "Tool Row",
+                      "width": "fill_container",
+                      "height": 44,
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "vybwn",
+                          "name": "粗体 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "X8LIY8",
+                              "name": "粗体 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "format_bold",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "o2PPp",
+                              "name": "粗体 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "粗体"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "R6YmsK",
+                          "name": "斜体 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "DUenS",
+                              "name": "斜体 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "format_italic",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "EEbfM",
+                              "name": "斜体 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "斜体"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Iw541",
+                          "name": "有序列表 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ycnZv",
+                              "name": "有序列表 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "format_list_numbered",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "V51TmP",
+                              "name": "有序列表 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "有序列表"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "e4sEm",
+                      "name": "Tool Row",
+                      "width": "fill_container",
+                      "height": 44,
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Y8764",
+                          "name": "引用 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "OYNyg",
+                              "name": "引用 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "format_quote",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "rRleI",
+                              "name": "引用 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "引用"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "LAD5y",
+                          "name": "链接 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "cJpzw",
+                              "name": "链接 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "link",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "uS7oq",
+                              "name": "链接 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "链接"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hQIqZ",
+                          "name": "待办列表 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "a68Jqu",
+                              "name": "待办列表 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "checklist",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "TzrEO",
+                              "name": "待办列表 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "待办列表"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "C4WoF",
+                      "name": "Tool Row",
+                      "width": "fill_container",
+                      "height": 44,
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "VU4kO",
+                          "name": "音频 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ft9bJ",
+                              "name": "音频 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "graphic_eq",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "fWveu",
+                              "name": "音频 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "音频"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Fbhuo",
+                          "name": "粘贴图片 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "JH9RO",
+                              "name": "粘贴图片 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "content_paste",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "oqNeC",
+                              "name": "粘贴图片 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "粘贴图片"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "UNE89",
+                          "name": "标签 Tile",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 16,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "iiLQL",
+                              "name": "标签 Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "Material Symbols Rounded",
+                              "icon": "tag",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "BWK59",
+                              "name": "标签 Label",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "标签"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "QRyGA",
+                  "name": "Editor Footer",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "mL3T5",
+                      "name": "Footer Divider",
+                      "width": "fill_container",
+                      "height": 1,
+                      "fill": "$borderSubtle"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "o5Qy1r",
+                      "name": "Editor Toolbar",
+                      "width": "fill_container",
+                      "height": 44,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "vCmyA",
+                          "name": "Hash Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JLz01",
+                              "name": "Hash Icon",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 16,
+                              "fontWeight": "500",
+                              "content": "#"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jHWat",
+                          "name": "List Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "rY0Er",
+                              "name": "List Icon",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 16,
+                              "fontWeight": "500",
+                              "content": "-"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yWP77",
+                          "name": "Image Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "rKLbh",
+                              "name": "Image Icon",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "image",
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cmZTw",
+                          "name": "More Button",
+                          "width": 44,
+                          "height": 44,
+                          "fill": "$surfaceRaised",
+                          "cornerRadius": 22,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "r4geC",
+                              "name": "More Icon",
+                              "width": 20,
+                              "height": 20,
+                              "library": "Material Symbols Rounded",
+                              "icon": "keyboard_arrow_down",
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gETZG",
+                          "name": "Toolbar Spacer",
+                          "width": "fill_container",
+                          "height": 1
+                        },
+                        {
+                          "type": "text",
+                          "id": "QIxdO",
+                          "name": "Draft Status",
+                          "fill": "$textMuted",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "草稿已保存到本机"
+                        }
+                      ]
                     }
                   ]
                 }

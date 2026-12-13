@@ -32,7 +32,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.media.AudioState
@@ -40,6 +43,8 @@ import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 import com.xiaojiwei.memao.ui.theme.MmCorner
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+
+private val EditorBarButtonSize = 44.dp
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -64,8 +69,7 @@ fun EditorPage(
     var removing by remember {mutableStateOf<MediaDisplay?>(null)}
     val editable=!s.sending&&!s.importing
     val toolColumns = if (maxWidth >= 360.dp && LocalDensity.current.fontScale <= 1.15f) 3 else 2
-    val toolPanelMaxHeight = maxHeight / 2
-    val sheetMinHeight = maxHeight * .58f
+    val toolTrayMaxHeight = maxHeight / 2
     val writingStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 28.sp)
     BackHandler(enabled = moreToolsExpanded && !WindowInsets.isImeVisible) { moreToolsExpanded = false }
 
@@ -118,10 +122,13 @@ fun EditorPage(
                 val scrollKey="editor:${draft.id}:${s.preview}"
                 val scroll=rememberScrollState(vm.scroll(scrollKey).second)
                 LaunchedEffect(scroll){snapshotFlow {scroll.value}.distinctUntilChanged().collect {vm.saveScroll(scrollKey,0,it)}}
-                Column(Modifier.fillMaxSize().memaoEdgeFade(topInset, 0.dp, rememberTopFade(scroll)).verticalScroll(scroll).padding(top = topInset)) {
+                Column(
+                    Modifier.fillMaxSize().padding(top = topInset)
+                        .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 10.dp)
+                        .memaoGlass(MmCorner.panel, content = true),
+                ) {
                     Column(
-                        Modifier.fillMaxWidth().padding(start = 16.dp, top = 14.dp, end = 16.dp)
-                            .heightIn(min = sheetMinHeight).memaoGlass(MmCorner.panel, content = true)
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)
                             .padding(horizontal = 16.dp, vertical = 18.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -147,6 +154,62 @@ fun EditorPage(
                                 onRemove = if (editable) ({ item -> removing = item }) else null)
                         }
                     }
+                    if (moreToolsExpanded) {
+                        EditorToolTray(
+                            preview = s.preview,
+                            editable = editable,
+                            columns = toolColumns,
+                            maxHeight = toolTrayMaxHeight,
+                            onShortcut = { format(it.prefix, it.suffix) },
+                            onAudio = {
+                                moreToolsExpanded = false
+                                scope.launch {
+                                    if (vm.prepareAttachmentImport()) audioPicker.launch(arrayOf("audio/*"))
+                                }
+                            },
+                            onPaste = {
+                                moreToolsExpanded = false
+                                val clipboard = context.getSystemService(ClipboardManager::class.java)
+                                val clip = clipboard.primaryClip
+                                val uris = if (clip == null) emptyList() else (0 until clip.itemCount).mapNotNull { index ->
+                                    clip.getItemAt(index).uri
+                                }.filter { uri ->
+                                    runCatching { context.contentResolver.getType(uri)?.startsWith("image/") == true }.getOrDefault(false)
+                                }
+                                if (uris.isEmpty()) vm.notify("剪贴板中没有可读取的图片。")
+                                else scope.launch { if (vm.prepareAttachmentImport()) vm.importFiles(uris) }
+                            },
+                            onTag = {
+                                moreToolsExpanded = false
+                                addTag = true
+                            },
+                        )
+                    }
+                    EditorToolbar(
+                        preview = s.preview,
+                        editable = editable,
+                        moreExpanded = moreToolsExpanded,
+                        status = when {
+                            s.sending -> "保存中…"
+                            s.importing -> "正在保存附件…"
+                            s.saveError != null -> "草稿保存失败"
+                            s.saving -> "正在保存草稿…"
+                            draft.empty -> "尚无内容"
+                            s.editorUnchanged -> "未修改"
+                            else -> "草稿已保存到本机"
+                        },
+                        statusError = s.saveError != null,
+                        onFormat = { prefix, suffix -> format(prefix, suffix) },
+                        onImage = {
+                            moreToolsExpanded = false
+                            scope.launch {
+                                if (vm.prepareAttachmentImport()) {
+                                    images.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                }
+                            }
+                        },
+                        onToggleMore = { moreToolsExpanded = !moreToolsExpanded },
+                    )
                 }
             }
         }
@@ -154,87 +217,6 @@ fun EditorPage(
             StateBanner(it, error = true, action = {
                 MmButton("重试保存", vm::retrySave, Modifier.testTag("retryEditorSave"), enabled = editable)
             })
-        }
-        if (moreToolsExpanded) {
-            MmRule()
-            FlowRow(
-                modifier = Modifier.fillMaxWidth().heightIn(max = toolPanelMaxHeight)
-                    .background(c.soft).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 7.dp)
-                    .testTag("editorMoreTools"),
-                maxItemsInEachRow = toolColumns,
-            ) {
-                if (!s.preview) {
-                    for (shortcut in foldedMarkdownTools) {
-                        MmButton(
-                            shortcut.label, { format(shortcut.prefix, shortcut.suffix) },
-                            Modifier.weight(1f), enabled = editable, icon = shortcut.icon,
-                        )
-                    }
-                }
-                MmButton("音频", {
-                    moreToolsExpanded = false
-                    scope.launch {
-                        if (vm.prepareAttachmentImport()) audioPicker.launch(arrayOf("audio/*"))
-                    }
-                }, Modifier.weight(1f), enabled = editable, icon = MmIcon.AUDIO)
-                MmButton("粘贴图片", {
-                    moreToolsExpanded = false
-                    val clipboard = context.getSystemService(ClipboardManager::class.java)
-                    val clip = clipboard.primaryClip
-                    val uris = if (clip == null) emptyList() else (0 until clip.itemCount).mapNotNull { index ->
-                        clip.getItemAt(index).uri
-                    }.filter { uri ->
-                        runCatching { context.contentResolver.getType(uri)?.startsWith("image/") == true }.getOrDefault(false)
-                    }
-                    if (uris.isEmpty()) vm.notify("剪贴板中没有可读取的图片。")
-                    else scope.launch { if (vm.prepareAttachmentImport()) vm.importFiles(uris) }
-                }, Modifier.weight(1f), enabled = editable, icon = MmIcon.PASTE)
-                MmButton("标签", {
-                    moreToolsExpanded = false
-                    addTag = true
-                }, Modifier.weight(1f), enabled = editable, icon = MmIcon.TAG)
-            }
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
-                .memaoFloatingGlass(MmCorner.circle).heightIn(min = 56.dp).padding(start = 6.dp, end = 10.dp)
-                .testTag("editorToolbar"),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (!s.preview) {
-                EditorSymbolButton("#", "标题", editable) { format("# ") }
-                EditorSymbolButton("-", "无序列表", editable) { format("- ") }
-            }
-            MmIconButton(MmIcon.IMAGE, "添加图片", enabled = editable) {
-                moreToolsExpanded = false
-                scope.launch {
-                    if (vm.prepareAttachmentImport()) {
-                        images.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    }
-                }
-            }
-            MmIconButton(
-                if (moreToolsExpanded) MmIcon.DOWN else MmIcon.MORE,
-                if (moreToolsExpanded) "收起更多工具" else "更多工具",
-                modifier = if (moreToolsExpanded) Modifier.background(c.soft, MmCorner.circle) else Modifier,
-            ) { moreToolsExpanded = !moreToolsExpanded }
-            Column(Modifier.weight(1f).padding(start = 6.dp), horizontalAlignment = Alignment.End) {
-                Text(
-                    when {
-                        s.sending -> "保存中…"
-                        s.importing -> "正在保存附件…"
-                        s.saveError != null -> "草稿保存失败"
-                        s.saving -> "正在保存草稿…"
-                        draft.empty -> "尚无内容"
-                        s.editorUnchanged -> "未修改"
-                        else -> "草稿已保存到本机"
-                    },
-                    modifier = Modifier.testTag("editorSaveStatus").semantics { liveRegion = LiveRegionMode.Polite },
-                    color = if (s.saveError != null) c.danger else c.secondary,
-                    style = MaterialTheme.typography.labelSmall,
-                    textAlign = TextAlign.End,
-                )
-            }
         }
     }
     if (addTag) {
@@ -253,9 +235,128 @@ fun EditorPage(
 }
 
 @Composable
+private fun EditorToolbar(
+    preview: Boolean,
+    editable: Boolean,
+    moreExpanded: Boolean,
+    status: String,
+    statusError: Boolean,
+    onFormat: (String, String) -> Unit,
+    onImage: () -> Unit,
+    onToggleMore: () -> Unit,
+) {
+    val c = LocalMemaoColors.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).testTag("editorToolbar")) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.divider))
+        Row(Modifier.fillMaxWidth().height(EditorBarButtonSize), verticalAlignment = Alignment.CenterVertically) {
+            if (!preview) {
+                EditorSymbolButton("#", "标题", editable) { onFormat("# ", "") }
+                EditorSymbolButton("-", "无序列表", editable) { onFormat("- ", "") }
+            }
+            EditorToolButton(MmIcon.IMAGE, "添加图片", editable, onClick = onImage)
+            EditorToolButton(
+                if (moreExpanded) MmIcon.DOWN else MmIcon.MORE,
+                if (moreExpanded) "收起更多工具" else "更多工具",
+                editable,
+                selected = moreExpanded,
+                onClick = onToggleMore,
+            )
+            Text(
+                status,
+                Modifier.weight(1f).padding(start = 8.dp).testTag("editorSaveStatus")
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                color = if (statusError) c.danger else c.secondary,
+                style = MaterialTheme.typography.labelSmall,
+                textAlign = TextAlign.End,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun EditorToolTray(
+    preview: Boolean,
+    editable: Boolean,
+    columns: Int,
+    maxHeight: Dp,
+    onShortcut: (MarkdownShortcut) -> Unit,
+    onAudio: () -> Unit,
+    onPaste: () -> Unit,
+    onTag: () -> Unit,
+) {
+    val c = LocalMemaoColors.current
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+            .clip(MmCorner.row).background(c.soft).heightIn(max = maxHeight)
+            .verticalScroll(rememberScrollState()).padding(6.dp)
+            .testTag("editorMoreTools"),
+    ) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            maxItemsInEachRow = columns,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            if (!preview) {
+                for (shortcut in foldedMarkdownTools) {
+                    EditorToolTile(shortcut.icon, shortcut.label, editable, Modifier.weight(1f)) {
+                        onShortcut(shortcut)
+                    }
+                }
+            }
+            EditorToolTile(MmIcon.AUDIO, "音频", editable, Modifier.weight(1f), onClick = onAudio)
+            EditorToolTile(MmIcon.PASTE, "粘贴图片", editable, Modifier.weight(1f), onClick = onPaste)
+            EditorToolTile(MmIcon.TAG, "标签", editable, Modifier.weight(1f), onClick = onTag)
+        }
+    }
+}
+
+@Composable
+private fun EditorToolTile(
+    icon: MmIcon,
+    label: String,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val c = LocalMemaoColors.current
+    Row(
+        modifier.heightIn(min = EditorBarButtonSize).alpha(if (enabled) 1f else .4f).clip(MmCorner.widget)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LineIcon(icon, Modifier.size(18.dp), tint = c.ink)
+        Text(label, color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun EditorToolButton(
+    icon: MmIcon,
+    label: String,
+    enabled: Boolean,
+    selected: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val c = LocalMemaoColors.current
+    Box(
+        Modifier.size(EditorBarButtonSize).alpha(if (enabled) 1f else .35f).clip(MmCorner.circle)
+            .then(if (selected) Modifier.background(c.soft) else Modifier)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        LineIcon(icon, tint = c.ink)
+    }
+}
+
+@Composable
 private fun EditorSymbolButton(symbol: String, label: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.size(48.dp).alpha(if (enabled) 1f else .35f).clip(MmCorner.circle)
+        Modifier.size(EditorBarButtonSize).alpha(if (enabled) 1f else .35f).clip(MmCorner.circle)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,

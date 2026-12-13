@@ -22,23 +22,15 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
-import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.xiaojiwei.memao.data.local.MemaoDatabase
-import com.xiaojiwei.memao.data.local.TokenVault
-import com.xiaojiwei.memao.domain.MemaoRepository
 import com.xiaojiwei.memao.media.AudioState
-import com.xiaojiwei.memao.model.*
+import com.xiaojiwei.memao.model.ThemeMode
+import com.xiaojiwei.memao.model.newUid
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 import com.xiaojiwei.memao.ui.theme.MemaoTheme
 import java.io.File
-import java.util.UUID
-import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -50,20 +42,12 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class LucideUiTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
-    private var repository: MemaoRepository? = null
-    private var store: ViewModelStore? = null
-    private var fixtureFiles: File? = null
-    private var preferences: String? = null
+    private val store = ViewModelStore()
+    private var environment: RealTestEnvironment? = null
 
     @After fun cleanFixture() {
-        compose.runOnUiThread { store?.clear() }
-        runBlocking { repository?.close() }
-        fixtureFiles?.deleteRecursively()
-        preferences?.let { name ->
-            val context = ApplicationProvider.getApplicationContext<Context>()
-            context.deleteSharedPreferences(name)
-            context.deleteSharedPreferences(name + "_tokens")
-        }
+        compose.runOnUiThread { store.clear() }
+        environment?.cleanup()
     }
 
     @Test fun tokenVisibilityChangesDisplayedTextAndActionWithoutChangingValue() {
@@ -72,7 +56,6 @@ class LucideUiTest {
         token.performTextInput("fixture-only-token")
         token.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
         compose.onNodeWithContentDescription("显示访问令牌").performScrollTo().performClick()
-        // Password keyboard type keeps password semantics even when the glyphs are visible.
         val visibleLayout = mutableListOf<TextLayoutResult>()
         token.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(visibleLayout) }
         assertEquals("fixture-only-token", visibleLayout.single().layoutInput.text.text)
@@ -162,11 +145,11 @@ class LucideUiTest {
     }
 
     @Test fun editorToolbarFoldsToolsWithoutMovingTheBarAndShortcutsStillFormatSelection() {
-        val gateway = FixtureGateway()
-        val vm = createViewModel(gateway)
+        val env = RealTestEnvironment(ApplicationProvider.getApplicationContext<Context>()).also { environment = it }
+        val vm = compose.runOnUiThread { env.viewModel(store) }
         compose.runOnUiThread { compose.activity.enableEdgeToEdge() }
         compose.setContent { MemaoTheme { EditorPage(vm, AudioState(), { _, _ -> }) } }
-        compose.waitUntil(10_000) { vm.state.accountId != null }
+        compose.waitUntil(10_000) { vm.state.accountId == env.account.id }
         compose.runOnIdle { vm.openDraft(vm.repository.newDraft(vm.state.accountId!!), newEditor = true) }
         fun keyboardHeight() = compose.runOnIdle {
             ViewCompat.getRootWindowInsets(compose.activity.window.decorView)
@@ -176,11 +159,13 @@ class LucideUiTest {
         val collapse = compose.onNodeWithContentDescription("收起更多工具")
         val panel = compose.onNodeWithTag("editorMoreTools")
         val toolbar = compose.onNodeWithTag("editorToolbar")
+        val toolbarClearance = with(compose.density) { 24.dp.toPx() }
         compose.waitUntil(10_000) {
             val imeHeight = keyboardHeight()
             val rootBottom = compose.onRoot().fetchSemanticsNode().boundsInRoot.bottom
             val toolbarBottom = toolbar.fetchSemanticsNode().boundsInRoot.bottom
-            imeHeight > 0 && abs(rootBottom - toolbarBottom - imeHeight) <= 1f
+            val gap = rootBottom - imeHeight - toolbarBottom
+            imeHeight > 0 && gap >= 0f && gap <= toolbarClearance
         }
         compose.onNodeWithText("私密笔记").assertDoesNotExist()
         compose.onNodeWithContentDescription("添加图片").assertIsDisplayed().assertHasClickAction()
@@ -208,7 +193,7 @@ class LucideUiTest {
             }
             if (label == "标题" || label == "无序列表") {
                 compose.onNodeWithContentDescription(label)
-                    .assertWidthIsEqualTo(48.dp).assertHeightIsEqualTo(48.dp).performClick()
+                    .assertWidthIsEqualTo(44.dp).assertHeightIsEqualTo(44.dp).performClick()
             } else {
                 more.performClick()
                 compose.onNodeWithText(label).performScrollTo().performClick()
@@ -229,20 +214,19 @@ class LucideUiTest {
         compose.onNodeWithText("粗体").assertDoesNotExist()
         compose.onNodeWithText("编辑").performClick()
         panel.assertDoesNotExist()
-        compose.runOnIdle { assertEquals(0, gateway.publishes) }
         saveScreenshot("lucide-editor.png")
     }
 
     @Test fun restoreArchivedMemoUsesRestoreActionAndReturnsItToNotes() {
-        val archived = Memo("memos/lucidefixture", "记录一段日常\n\n- [ ] 看看窗外\n- [x] 留住想法", "users/1",
-            createTime = "2026-10-27T00:00:00Z", updateTime = "2026-10-27T00:00:00Z", state = "ARCHIVED")
-        val gateway = FixtureGateway(archived)
-        val vm = createViewModel(gateway)
+        val env = RealTestEnvironment(ApplicationProvider.getApplicationContext<Context>()).also { environment = it }
+        val marker = "real-${newUid().take(8)}"
+        val archived = env.archiveMemo(env.createMemo("$marker 记录一段日常\n\n- [ ] 看看窗外\n- [x] 留住想法").name)
+        val vm = compose.runOnUiThread { env.viewModel(store) }
         val width = mutableStateOf(420.dp)
         compose.setContent { Box(Modifier.requiredWidth(width.value).fillMaxHeight().testTag("app-fixture")) { MemaoApp(vm) { _, _ -> } } }
-        compose.waitUntil(10_000) { vm.state.accountId != null }
+        compose.waitUntil(20_000) { vm.state.accountId == env.account.id }
         compose.runOnIdle { vm.navigate(UiPage.ARCHIVE) }
-        compose.waitUntil(10_000) { vm.state.memos.any { it.name == archived.name } }
+        compose.waitUntil(20_000) { vm.state.memos.any { it.name == archived.name } }
         compose.onNodeWithTag("memoActions:${archived.name}").performClick()
         compose.onNodeWithText("取消归档").assertIsEnabled()
         saveScreenshot("lucide-menu-compact-light.png", "app-fixture")
@@ -250,57 +234,17 @@ class LucideUiTest {
         compose.waitUntil(10_000) { vm.state.settings.theme == ThemeMode.DARK }
         saveScreenshot("lucide-menu-expanded-dark.png", "app-fixture")
         compose.onNodeWithText("取消归档").performClick()
-        compose.waitUntil(10_000) { vm.state.message == "已恢复到笔记列表" }
-        compose.onNodeWithTag("navNotes").performClick()
-        compose.waitUntil(10_000) { vm.state.memos.any { it.name == archived.name } }
+        compose.waitUntil(20_000) { vm.state.message == "已恢复到笔记列表" }
+        compose.runOnIdle { vm.navigate(UiPage.NOTES) }
+        compose.waitUntil(20_000) { vm.state.memos.any { it.name == archived.name } }
         compose.onNodeWithTag("memo:${archived.name}").assertExists()
         runBlocking { vm.repository.synchronize(retry = true) }
-        assertEquals("NORMAL", gateway.memo?.state)
-        assertEquals(listOf(UpdateMemo(archived.name, state = "NORMAL")), gateway.updates)
+        assertEquals("NORMAL", runBlocking { env.gateway.get(env.account, archived.name) }.state)
     }
 
     private fun saveScreenshot(name: String, tag: String? = null) {
         val root = File(compose.activity.filesDir, "qa").apply { mkdirs() }
         val image = if (tag == null) compose.onRoot().captureToImage() else compose.onNodeWithTag(tag).captureToImage()
         File(root, name).outputStream().use { out -> image.asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, out) }
-    }
-
-    private fun createViewModel(gateway: FixtureGateway): MemaoViewModel {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = "lucide_" + UUID.randomUUID().toString().replace("-", "")
-        preferences = name
-        val database = Room.inMemoryDatabaseBuilder(context, MemaoDatabase::class.java).build()
-        val root = File(context.cacheDir, name).apply { mkdirs() }
-        fixtureFiles = root
-        val repo = MemaoRepository(context, gateway, TokenVault(context, name + "_tokens"), database, name, root)
-        repository = repo
-        runBlocking { repo.connect("https://fixture.invalid", "fixture-only-token") }
-        lateinit var vm: MemaoViewModel
-        compose.runOnUiThread {
-            store = ViewModelStore()
-            vm = ViewModelProvider(store!!, object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T = MemaoViewModel(repo, context, SavedStateHandle()) as T
-            })[MemaoViewModel::class.java]
-        }
-        return vm
-    }
-
-    private class FixtureGateway(var memo: Memo? = null) : MemosGateway {
-        var publishes = 0
-        val updates = mutableListOf<UpdateMemo>()
-        override suspend fun inspect(serverUrl: String, token: String) = ConnectionInfo("users/1", "测试账号", version = "26.11.3")
-        override suspend fun list(account: Account, query: MemoQuery, pageToken: String) = MemoPage(listOfNotNull(memo).filter { it.archived == query.archived })
-        override suspend fun tags(account: Account) = emptyList<TagCount>()
-        override suspend fun get(account: Account, name: String): Memo = requireNotNull(memo?.takeIf { it.name == name })
-        override suspend fun create(account: Account, request: CreateMemo): Memo { publishes++; error("Must not publish") }
-        override suspend fun update(account: Account, request: UpdateMemo): Memo {
-            publishes++
-            updates.add(request)
-            return requireNotNull(memo).copy(state = requireNotNull(request.state)).also { memo = it }
-        }
-        override suspend fun delete(account: Account, name: String) = error("Must not delete")
-        override suspend fun upload(account: Account, request: UploadFile): Attachment = error("Must not upload")
-        override suspend fun download(account: Account, attachment: Attachment, destination: File) = error("Must not download")
     }
 }
