@@ -401,25 +401,6 @@ class MemaoViewModel(
             selection=TextRange(previous.start+prefix.length,previous.end+prefix.length)
         }
     }
-    internal suspend fun cachedEditorTags(accountId: String): List<String> = try {
-        repository.tags(accountId, cachedOnly = true).map { it.tag }
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (_: Exception) {
-        emptyList()
-    }
-    fun addTag(raw:String) {
-        val tag=raw.trim().removePrefix("#").replace(Regex("\\s+"),"")
-        if(tag.isBlank())return
-        val input=editorInput?:return
-        input.edit {
-            val text=asCharSequence()
-            val separator=if(text.isBlank()||text.endsWith('\n'))"" else "\n"
-            append(separator+"#"+tag)
-            selection=TextRange(length)
-        }
-        if(shellState.preview)previewSelection=input.selection
-    }
     private suspend fun flushEditor():Boolean=saveMutex.withLock {flushEditorLocked()}
     private suspend fun flushEditorLocked():Boolean {
         val d=currentEditor()?:return true

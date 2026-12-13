@@ -64,7 +64,6 @@ fun EditorPage(
     }
     val images=rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) {uris->vm.importFiles(uris)}
     val audioPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {uri->vm.importFiles(listOfNotNull(uri))}
-    var addTag by rememberSaveable(draft.id) {mutableStateOf(false)}
     var moreToolsExpanded by rememberSaveable(draft.id, s.preview) { mutableStateOf(false) }
     var removing by remember {mutableStateOf<MediaDisplay?>(null)}
     val editable=!s.sending&&!s.importing
@@ -179,10 +178,6 @@ fun EditorPage(
                                 if (uris.isEmpty()) vm.notify("剪贴板中没有可读取的图片。")
                                 else scope.launch { if (vm.prepareAttachmentImport()) vm.importFiles(uris) }
                             },
-                            onTag = {
-                                moreToolsExpanded = false
-                                addTag = true
-                            },
                         )
                     }
                     EditorToolbar(
@@ -219,17 +214,6 @@ fun EditorPage(
             })
         }
     }
-    if (addTag) {
-        val offline = s.offline || vm.notes.state.offline
-        val cachedTags by produceState(emptyList<String>(), draft.accountId, offline) {
-            value = if (offline) vm.cachedEditorTags(draft.accountId) else emptyList()
-        }
-        val tags = s.tags.map { it.tag } + cachedTags + vm.notes.state.memos.flatMap { it.tags } + draft.baseMemo?.tags.orEmpty()
-        EditorTagDialog(tags, onDismiss = { addTag = false }, onAdd = { tag ->
-            vm.addTag(tag)
-            addTag = false
-        })
-    }
     removing?.let {item->MmDialog("移除附件？","此附件将从当前草稿中移除。",onDismiss={removing=null},
         actions={MmButton("取消",{removing=null});MmButton("移除",{vm.removeAttachment(item.key);removing=null},danger=true)})}
 }
@@ -250,8 +234,9 @@ private fun EditorToolbar(
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.divider))
         Row(Modifier.fillMaxWidth().height(EditorBarButtonSize), verticalAlignment = Alignment.CenterVertically) {
             if (!preview) {
-                EditorSymbolButton("#", "标题", editable) { onFormat("# ", "") }
-                EditorSymbolButton("-", "无序列表", editable) { onFormat("- ", "") }
+                EditorSymbolButton("#", "标题", editable) { onFormat("#", "") }
+                EditorSymbolButton("-", "无序列表", editable) { onFormat("-", "") }
+                EditorSymbolButton("*", "强调", editable) { onFormat("*", "") }
             }
             EditorToolButton(MmIcon.IMAGE, "添加图片", editable, onClick = onImage)
             EditorToolButton(
@@ -283,7 +268,6 @@ private fun EditorToolTray(
     onShortcut: (MarkdownShortcut) -> Unit,
     onAudio: () -> Unit,
     onPaste: () -> Unit,
-    onTag: () -> Unit,
 ) {
     val c = LocalMemaoColors.current
     Column(
@@ -307,7 +291,6 @@ private fun EditorToolTray(
             }
             EditorToolTile(MmIcon.AUDIO, "音频", editable, Modifier.weight(1f), onClick = onAudio)
             EditorToolTile(MmIcon.PASTE, "粘贴图片", editable, Modifier.weight(1f), onClick = onPaste)
-            EditorToolTile(MmIcon.TAG, "标签", editable, Modifier.weight(1f), onClick = onTag)
         }
     }
 }
@@ -371,8 +354,6 @@ private fun EditorSymbolButton(symbol: String, label: String, enabled: Boolean, 
 private data class MarkdownShortcut(val icon: MmIcon, val label: String, val prefix: String, val suffix: String = "")
 
 private val foldedMarkdownTools = listOf(
-    MarkdownShortcut(MmIcon.BOLD, "粗体", "**", "**"),
-    MarkdownShortcut(MmIcon.ITALIC, "斜体", "*", "*"),
     MarkdownShortcut(MmIcon.ORDERED_LIST, "有序列表", "1. "),
     MarkdownShortcut(MmIcon.QUOTE, "引用", "> "),
     MarkdownShortcut(MmIcon.LINK, "链接", "[", "](https://)"),

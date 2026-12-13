@@ -181,7 +181,7 @@ class LucideUiTest {
         collapse.performClick()
         panel.assertDoesNotExist()
         val examples = listOf(
-            "标题" to "# 文字", "粗体" to "**文字**", "斜体" to "*文字*", "无序列表" to "- 文字",
+            "标题" to "#文字", "无序列表" to "-文字", "强调" to "*文字",
             "有序列表" to "1. 文字", "引用" to "> 文字", "链接" to "[文字](https://)", "待办列表" to "- [ ] 文字",
         )
         for ((label, expected) in examples) {
@@ -191,7 +191,7 @@ class LucideUiTest {
                     selection = TextRange(0, 2)
                 }
             }
-            if (label == "标题" || label == "无序列表") {
+            if (label in setOf("标题", "无序列表", "强调")) {
                 compose.onNodeWithContentDescription(label)
                     .assertWidthIsEqualTo(44.dp).assertHeightIsEqualTo(44.dp).performClick()
             } else {
@@ -206,12 +206,14 @@ class LucideUiTest {
         compose.onNodeWithText("预览").performClick()
         compose.onNodeWithContentDescription("标题").assertDoesNotExist()
         compose.onNodeWithContentDescription("无序列表").assertDoesNotExist()
+        compose.onNodeWithContentDescription("强调").assertDoesNotExist()
         compose.onNodeWithContentDescription("添加图片").assertIsDisplayed()
         more.performClick()
         compose.onNodeWithText("音频").assertIsDisplayed()
         compose.onNodeWithText("粘贴图片").assertIsDisplayed()
-        compose.onNodeWithText("标签").assertIsDisplayed()
+        compose.onNodeWithText("标签").assertDoesNotExist()
         compose.onNodeWithText("粗体").assertDoesNotExist()
+        compose.onNodeWithText("斜体").assertDoesNotExist()
         compose.onNodeWithText("编辑").performClick()
         panel.assertDoesNotExist()
         saveScreenshot("lucide-editor.png")

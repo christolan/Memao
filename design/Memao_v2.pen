@@ -4148,6 +4148,27 @@
                         },
                         {
                           "type": "frame",
+                          "id": "HE8rh",
+                          "name": "Star Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "mcH1z",
+                              "name": "Star Icon",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 16,
+                              "fontWeight": "500",
+                              "content": "*"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
                           "id": "eXvYv",
                           "name": "Image Button",
                           "width": 44,
@@ -13335,7 +13356,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "k3JHQ2",
+                  "id": "v3k0zs",
                   "name": "Tool Tray",
                   "width": "fill_container",
                   "fill": "$surfaceRaised",
@@ -13346,7 +13367,7 @@
                   "children": [
                     {
                       "type": "frame",
-                      "id": "mDHTe",
+                      "id": "kINaq",
                       "name": "Tool Row",
                       "width": "fill_container",
                       "height": 44,
@@ -13354,79 +13375,7 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "PHkEN",
-                          "name": "粗体 Tile",
-                          "width": "fill_container",
-                          "height": 44,
-                          "cornerRadius": 16,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            8
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "SJxQp",
-                              "name": "粗体 Icon",
-                              "width": 18,
-                              "height": 18,
-                              "library": "Material Symbols Rounded",
-                              "icon": "format_bold",
-                              "fill": "$text"
-                            },
-                            {
-                              "type": "text",
-                              "id": "zymA5",
-                              "name": "粗体 Label",
-                              "fill": "$text",
-                              "fontFamily": "Noto Sans SC",
-                              "fontSize": 13,
-                              "fontWeight": "500",
-                              "content": "粗体"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "XDGEU",
-                          "name": "斜体 Tile",
-                          "width": "fill_container",
-                          "height": 44,
-                          "cornerRadius": 16,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            8
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "fif5o",
-                              "name": "斜体 Icon",
-                              "width": 18,
-                              "height": 18,
-                              "library": "Material Symbols Rounded",
-                              "icon": "format_italic",
-                              "fill": "$text"
-                            },
-                            {
-                              "type": "text",
-                              "id": "RQJI7",
-                              "name": "斜体 Label",
-                              "fill": "$text",
-                              "fontFamily": "Noto Sans SC",
-                              "fontSize": 13,
-                              "fontWeight": "500",
-                              "content": "斜体"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "yaClX",
+                          "id": "aQHjH",
                           "name": "有序列表 Tile",
                           "width": "fill_container",
                           "height": 44,
@@ -13440,7 +13389,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "WHlSe",
+                              "id": "tpdUp",
                               "name": "有序列表 Icon",
                               "width": 18,
                               "height": 18,
@@ -13450,7 +13399,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "loL6f",
+                              "id": "BaNk2",
                               "name": "有序列表 Label",
                               "fill": "$text",
                               "fontFamily": "Noto Sans SC",
@@ -13459,20 +13408,10 @@
                               "content": "有序列表"
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "FTIcE",
-                      "name": "Tool Row",
-                      "width": "fill_container",
-                      "height": 44,
-                      "gap": 2,
-                      "children": [
+                        },
                         {
                           "type": "frame",
-                          "id": "crXCk",
+                          "id": "G3XDt",
                           "name": "引用 Tile",
                           "width": "fill_container",
                           "height": 44,
@@ -13486,7 +13425,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "b4mE8",
+                              "id": "aH4Ie",
                               "name": "引用 Icon",
                               "width": 18,
                               "height": 18,
@@ -13496,7 +13435,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "Z18G3Q",
+                              "id": "R0MwW",
                               "name": "引用 Label",
                               "fill": "$text",
                               "fontFamily": "Noto Sans SC",
@@ -13508,7 +13447,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "w4ZfC",
+                          "id": "zWCDC",
                           "name": "链接 Tile",
                           "width": "fill_container",
                           "height": 44,
@@ -13522,7 +13461,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "Fkx8u",
+                              "id": "Z1zXr",
                               "name": "链接 Icon",
                               "width": 18,
                               "height": 18,
@@ -13532,7 +13471,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "RjPh6",
+                              "id": "Hndn8",
                               "name": "链接 Label",
                               "fill": "$text",
                               "fontFamily": "Noto Sans SC",
@@ -13541,10 +13480,20 @@
                               "content": "链接"
                             }
                           ]
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "AYSsK",
+                      "name": "Tool Row",
+                      "width": "fill_container",
+                      "height": 44,
+                      "gap": 2,
+                      "children": [
                         {
                           "type": "frame",
-                          "id": "Bouzt",
+                          "id": "nxGRi",
                           "name": "待办列表 Tile",
                           "width": "fill_container",
                           "height": 44,
@@ -13558,7 +13507,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "B8cgSJ",
+                              "id": "g4FAys",
                               "name": "待办列表 Icon",
                               "width": 18,
                               "height": 18,
@@ -13568,7 +13517,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "e03cw3",
+                              "id": "UeGD9",
                               "name": "待办列表 Label",
                               "fill": "$text",
                               "fontFamily": "Noto Sans SC",
@@ -13577,20 +13526,10 @@
                               "content": "待办列表"
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "sE1dV",
-                      "name": "Tool Row",
-                      "width": "fill_container",
-                      "height": 44,
-                      "gap": 2,
-                      "children": [
+                        },
                         {
                           "type": "frame",
-                          "id": "jWETa",
+                          "id": "E4xZN",
                           "name": "音频 Tile",
                           "width": "fill_container",
                           "height": 44,
@@ -13604,7 +13543,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "Bz5vG",
+                              "id": "zEZlc",
                               "name": "音频 Icon",
                               "width": 18,
                               "height": 18,
@@ -13614,7 +13553,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "REkAu",
+                              "id": "D6xDv6",
                               "name": "音频 Label",
                               "fill": "$text",
                               "fontFamily": "Noto Sans SC",
@@ -13626,7 +13565,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "h3X2zh",
+                          "id": "dAYmK",
                           "name": "粘贴图片 Tile",
                           "width": "fill_container",
                           "height": 44,
@@ -13640,7 +13579,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "fDdfp",
+                              "id": "idKmD",
                               "name": "粘贴图片 Icon",
                               "width": 18,
                               "height": 18,
@@ -13650,49 +13589,13 @@
                             },
                             {
                               "type": "text",
-                              "id": "D1nxQD",
+                              "id": "lTrcu",
                               "name": "粘贴图片 Label",
                               "fill": "$text",
                               "fontFamily": "Noto Sans SC",
                               "fontSize": 13,
                               "fontWeight": "500",
                               "content": "粘贴图片"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "jXlnA",
-                          "name": "标签 Tile",
-                          "width": "fill_container",
-                          "height": 44,
-                          "cornerRadius": 16,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            8
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "ssZNl",
-                              "name": "标签 Icon",
-                              "width": 18,
-                              "height": 18,
-                              "library": "Material Symbols Rounded",
-                              "icon": "tag",
-                              "fill": "$text"
-                            },
-                            {
-                              "type": "text",
-                              "id": "tae8G",
-                              "name": "标签 Label",
-                              "fill": "$text",
-                              "fontFamily": "Noto Sans SC",
-                              "fontSize": 13,
-                              "fontWeight": "500",
-                              "content": "标签"
                             }
                           ]
                         }
@@ -13762,6 +13665,27 @@
                               "fontSize": 16,
                               "fontWeight": "500",
                               "content": "-"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Y4Sq1Z",
+                          "name": "Star Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "p0Lt05",
+                              "name": "Star Icon",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 16,
+                              "fontWeight": "500",
+                              "content": "*"
                             }
                           ]
                         },
@@ -17276,6 +17200,27 @@
                               "fontSize": 16,
                               "fontWeight": "500",
                               "content": "-"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "RHDNv",
+                          "name": "Star Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "B7KRo",
+                              "name": "Star Icon",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 16,
+                              "fontWeight": "500",
+                              "content": "*"
                             }
                           ]
                         },
@@ -21716,7 +21661,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "crTr0",
+                  "id": "uHrdz",
                   "name": "Tool Tray",
                   "width": "fill_container",
                   "fill": "$surfaceRaised",
@@ -21727,7 +21672,7 @@
                   "children": [
                     {
                       "type": "frame",
-                      "id": "qQG2t",
+                      "id": "E7d5RE",
                       "name": "Tool Row",
                       "width": "fill_container",
                       "height": 44,
@@ -21735,79 +21680,7 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "vybwn",
-                          "name": "粗体 Tile",
-                          "width": "fill_container",
-                          "height": 44,
-                          "cornerRadius": 16,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            8
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "X8LIY8",
-                              "name": "粗体 Icon",
-                              "width": 18,
-                              "height": 18,
-                              "library": "Material Symbols Rounded",
-                              "icon": "format_bold",
-                              "fill": "$text"
-                            },
-                            {
-                              "type": "text",
-                              "id": "o2PPp",
-                              "name": "粗体 Label",
-                              "fill": "$text",
-                              "fontFamily": "Noto Sans SC",
-                              "fontSize": 13,
-                              "fontWeight": "500",
-                              "content": "粗体"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "R6YmsK",
-                          "name": "斜体 Tile",
-                          "width": "fill_container",
-                          "height": 44,
-                          "cornerRadius": 16,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            8
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "DUenS",
-                              "name": "斜体 Icon",
-                              "width": 18,
-                              "height": 18,
-                              "library": "Material Symbols Rounded",
-                              "icon": "format_italic",
-                              "fill": "$text"
-                            },
-                            {
-                              "type": "text",
-                              "id": "EEbfM",
-                              "name": "斜体 Label",
-                              "fill": "$text",
-                              "fontFamily": "Noto Sans SC",
-                              "fontSize": 13,
-                              "fontWeight": "500",
-                              "content": "斜体"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "Iw541",
+                          "id": "FsrC3",
                           "name": "有序列表 Tile",
                           "width": "fill_container",
                           "height": 44,
@@ -21821,7 +21694,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "ycnZv",
+                              "id": "mz4yY",
                               "name": "有序列表 Icon",
                               "width": 18,
                               "height": 18,
@@ -21831,7 +21704,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "V51TmP",
+                              "id": "prR7b",
                               "name": "有序列表 Label",
                               "fill": "$text",
                               "fontFamily": "Noto Sans SC",
@@ -21840,20 +21713,10 @@
                               "content": "有序列表"
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "e4sEm",
-                      "name": "Tool Row",
-                      "width": "fill_container",
-                      "height": 44,
-                      "gap": 2,
-                      "children": [
+                        },
                         {
                           "type": "frame",
-                          "id": "Y8764",
+                          "id": "opmiB",
                           "name": "引用 Tile",
                           "width": "fill_container",
                           "height": 44,
@@ -21867,7 +21730,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "OYNyg",
+                              "id": "l7DAqI",
                               "name": "引用 Icon",
                               "width": 18,
                               "height": 18,
@@ -21877,7 +21740,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "rRleI",
+                              "id": "dpE1Y",
                               "name": "引用 Label",
                               "fill": "$text",
                               "fontFamily": "Noto Sans SC",
@@ -21889,7 +21752,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "LAD5y",
+                          "id": "IqKp1",
                           "name": "链接 Tile",
                           "width": "fill_container",
                           "height": 44,
@@ -21903,7 +21766,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "cJpzw",
+                              "id": "bcCgp",
                               "name": "链接 Icon",
                               "width": 18,
                               "height": 18,
@@ -21913,7 +21776,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "uS7oq",
+                              "id": "XHuuS",
                               "name": "链接 Label",
                               "fill": "$text",
                               "fontFamily": "Noto Sans SC",
@@ -21922,10 +21785,20 @@
                               "content": "链接"
                             }
                           ]
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "i9n8m",
+                      "name": "Tool Row",
+                      "width": "fill_container",
+                      "height": 44,
+                      "gap": 2,
+                      "children": [
                         {
                           "type": "frame",
-                          "id": "hQIqZ",
+                          "id": "U0wJv",
                           "name": "待办列表 Tile",
                           "width": "fill_container",
                           "height": 44,
@@ -21939,7 +21812,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "a68Jqu",
+                              "id": "xa9YJ",
                               "name": "待办列表 Icon",
                               "width": 18,
                               "height": 18,
@@ -21949,7 +21822,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "TzrEO",
+                              "id": "sKW0X",
                               "name": "待办列表 Label",
                               "fill": "$text",
                               "fontFamily": "Noto Sans SC",
@@ -21958,20 +21831,10 @@
                               "content": "待办列表"
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "C4WoF",
-                      "name": "Tool Row",
-                      "width": "fill_container",
-                      "height": 44,
-                      "gap": 2,
-                      "children": [
+                        },
                         {
                           "type": "frame",
-                          "id": "VU4kO",
+                          "id": "YWTt0",
                           "name": "音频 Tile",
                           "width": "fill_container",
                           "height": 44,
@@ -21985,7 +21848,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "ft9bJ",
+                              "id": "ojqsy",
                               "name": "音频 Icon",
                               "width": 18,
                               "height": 18,
@@ -21995,7 +21858,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "fWveu",
+                              "id": "ZWTQT",
                               "name": "音频 Label",
                               "fill": "$text",
                               "fontFamily": "Noto Sans SC",
@@ -22007,7 +21870,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "Fbhuo",
+                          "id": "Gosmk",
                           "name": "粘贴图片 Tile",
                           "width": "fill_container",
                           "height": 44,
@@ -22021,7 +21884,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "JH9RO",
+                              "id": "wHeHX",
                               "name": "粘贴图片 Icon",
                               "width": 18,
                               "height": 18,
@@ -22031,49 +21894,13 @@
                             },
                             {
                               "type": "text",
-                              "id": "oqNeC",
+                              "id": "vcZ8Y",
                               "name": "粘贴图片 Label",
                               "fill": "$text",
                               "fontFamily": "Noto Sans SC",
                               "fontSize": 13,
                               "fontWeight": "500",
                               "content": "粘贴图片"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "UNE89",
-                          "name": "标签 Tile",
-                          "width": "fill_container",
-                          "height": 44,
-                          "cornerRadius": 16,
-                          "gap": 8,
-                          "padding": [
-                            0,
-                            8
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "iiLQL",
-                              "name": "标签 Icon",
-                              "width": 18,
-                              "height": 18,
-                              "library": "Material Symbols Rounded",
-                              "icon": "tag",
-                              "fill": "$text"
-                            },
-                            {
-                              "type": "text",
-                              "id": "BWK59",
-                              "name": "标签 Label",
-                              "fill": "$text",
-                              "fontFamily": "Noto Sans SC",
-                              "fontSize": 13,
-                              "fontWeight": "500",
-                              "content": "标签"
                             }
                           ]
                         }
@@ -22143,6 +21970,27 @@
                               "fontSize": 16,
                               "fontWeight": "500",
                               "content": "-"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "wHpge",
+                          "name": "Star Button",
+                          "width": 44,
+                          "height": 44,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "IDZH7",
+                              "name": "Star Icon",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 16,
+                              "fontWeight": "500",
+                              "content": "*"
                             }
                           ]
                         },
