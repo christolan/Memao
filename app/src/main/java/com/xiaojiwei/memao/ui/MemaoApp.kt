@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,6 +23,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
@@ -40,8 +42,8 @@ import com.xiaojiwei.memao.ui.theme.MmCorner
 import com.xiaojiwei.memao.ui.theme.MemaoTheme
 import kotlinx.coroutines.launch
 
-private val DockButtonSize = 52.dp
-private val DockBottomInset = 8.dp
+internal val DockButtonSize = 52.dp
+internal val DockBottomInset = 8.dp
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -79,8 +81,10 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
             val dockBackdrop = if (showDock) rememberGlassBackdrop() else null
             val dockHeight = maxOf(DockButtonSize, 32.dp + with(LocalDensity.current) { 14.sp.toDp() })
             val dockClearance = if (showDock) dockHeight + DockBottomInset + EdgeFadeBand + 8.dp else 0.dp
-            BackHandler(s.editor!=null||s.paneOpen||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ARCHIVE||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||(s.page==UiPage.LOGIN&&vm.canLeaveLogin)) {
-                if(imeVisible)keyboard?.hide() else vm.back()
+            var templatesOpen by remember {mutableStateOf(false)}
+            BackHandler(templatesOpen||s.editor!=null||s.paneOpen||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ARCHIVE||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||s.page==UiPage.TEMPLATES||(s.page==UiPage.LOGIN&&vm.canLeaveLogin)) {
+                if(templatesOpen)templatesOpen=false
+                else if(imeVisible)keyboard?.hide() else vm.back()
             }
             val audio by vm.audio.state.collectAsStateWithLifecycle()
             val showGallery:(List<MediaDisplay>,Int)->Unit=vm::showGallery
@@ -97,6 +101,8 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
                     SettingsPage(vm,Modifier.weight(1f), bottomClearance = dockClearance)
                 } else if(s.page==UiPage.SYNC&&s.editor==null) {
                     SyncPage(vm,Modifier.weight(1f))
+                } else if(s.page==UiPage.TEMPLATES&&s.editor==null) {
+                    TemplatesPage(vm,Modifier.weight(1f))
                 } else {
                     AdaptivePanes(
                         showDetail=showDetail,
@@ -116,12 +122,18 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
             Box(Modifier.fillMaxSize().safeDrawingPadding().testTag("navigationShell")) {
                 if (dockBackdrop != null) {
                     PhoneDock(
-                        s, vm, dockHeight, dockBackdrop,
+                        s, vm, dockHeight, dockBackdrop, {templatesOpen=true},
                         Modifier.align(Alignment.BottomCenter).padding(
                             start = TabHorizontalInset, end = TabHorizontalInset, bottom = DockBottomInset,
                         ),
                     )
                 }
+                TemplateBubbleOverlay(
+                    templatesOpen, s.templates,
+                    onDismiss={templatesOpen=false},
+                    onPick={template->templatesOpen=false;vm.newDraftFromTemplate(template)},
+                    onManage={templatesOpen=false;vm.navigate(UiPage.SETTINGS)},
+                )
                 s.message?.let { message ->
                     MessageNotice(
                         message, vm::dismissMessage,
@@ -159,7 +171,7 @@ private fun AdaptivePanes(showDetail:Boolean,modifier:Modifier=Modifier,feed:@Co
 }
 
 @Composable
-private fun PhoneDock(s: MemaoUiState, vm: MemaoViewModel, height: Dp, backdrop: GlassBackdrop, modifier: Modifier = Modifier) {
+private fun PhoneDock(s: MemaoUiState, vm: MemaoViewModel, height: Dp, backdrop: GlassBackdrop, onTemplates: () -> Unit, modifier: Modifier = Modifier) {
     val colors=LocalMemaoColors.current
     val enabled=s.accountId!=null&&!s.sending&&!s.importing
     Row(modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -174,8 +186,8 @@ private fun PhoneDock(s: MemaoUiState, vm: MemaoViewModel, height: Dp, backdrop:
         Box(
             Modifier.size(DockButtonSize).alpha(if(enabled)1f else .4f)
                 .memaoFloatingAction(MmCorner.circle)
-                .clickable(enabled=enabled,role=Role.Button,onClick=vm::newDraft)
-                .testTag("newMemo").semantics {contentDescription="记录"},
+                .combinedClickable(enabled=enabled,role=Role.Button,onClick=vm::newDraft,onLongClick=onTemplates)
+                .testTag("newMemo").semantics {contentDescription="记录";onLongClick(label="从模板创建"){onTemplates();true}},
             contentAlignment=Alignment.Center,
         ) {
             LineIcon(MmIcon.PLUS,tint=colors.action.content)

@@ -79,6 +79,7 @@ class MemaoRepository(
     private val activeSends = mutableMapOf<String, Job>()
     private val mutableActive = MutableStateFlow(preferences.getString("active_account", null))
     private val mutableSettings = MutableStateFlow(readSettings())
+    private val mutableTemplates = MutableStateFlow(readTemplates())
     private data class QueryKey(val accountId: String, val query: MemoQuery)
     private val membership = MutableStateFlow<Map<QueryKey, Set<String>>>(emptyMap())
     private val nextPages = ConcurrentHashMap<QueryKey, String>()
@@ -89,6 +90,7 @@ class MemaoRepository(
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
     val activeAccountId: StateFlow<String?> = mutableActive.asStateFlow()
     val settings: StateFlow<AppSettings> = mutableSettings.asStateFlow()
+    val templates: StateFlow<List<NoteTemplate>> = mutableTemplates.asStateFlow()
 
     init {
         scope.launch {
@@ -276,6 +278,26 @@ class MemaoRepository(
     fun setPalette(palette: ThemePalette) {
         check(preferences.edit().putString("theme_palette", palette.name).commit()) { "无法保存主题设置" }
         mutableSettings.value = mutableSettings.value.copy(palette = palette)
+    }
+
+    private fun readTemplates(): List<NoteTemplate> {
+        val stored = preferences.getString("note_templates", null) ?: return emptyList()
+        return try { ModelCodec.templates(stored) } catch (_: JSONException) { emptyList() }
+    }
+
+    @Synchronized
+    fun putTemplate(template: NoteTemplate) {
+        persistTemplates(mutableTemplates.value.filterNot { it.id == template.id } + template)
+    }
+
+    @Synchronized
+    fun deleteTemplate(id: String) {
+        persistTemplates(mutableTemplates.value.filterNot { it.id == id })
+    }
+
+    private fun persistTemplates(templates: List<NoteTemplate>) {
+        check(preferences.edit().putString("note_templates", ModelCodec.templates(templates)).commit()) { "无法保存模板" }
+        mutableTemplates.value = templates
     }
 
     fun lastViewed(accountId: String): String? = preferences.getString("viewed_$accountId", null)
@@ -493,7 +515,8 @@ class MemaoRepository(
         dao.memo(accountId, memo.name) != null && memo.attachments.all { localAttachment(accountId, it) != null }
     }
 
-    fun newDraft(accountId: String): Draft = Draft(accountId = accountId)
+    fun newDraft(accountId: String, content: String = ""): Draft =
+        Draft(accountId = accountId, content = content, cursorStart = content.length, cursorEnd = content.length)
 
     data class PreparedEdit(val draft: Draft, val created: Boolean)
 

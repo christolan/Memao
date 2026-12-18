@@ -5,6 +5,7 @@ import com.xiaojiwei.memao.model.Attachment
 import com.xiaojiwei.memao.model.Draft
 import com.xiaojiwei.memao.model.DraftAttachment
 import com.xiaojiwei.memao.model.Memo
+import com.xiaojiwei.memao.model.NoteTemplate
 import com.xiaojiwei.memao.model.SendState
 import org.json.JSONArray
 import org.json.JSONObject
@@ -92,5 +93,13 @@ object ModelCodec {
             sendState = runCatching { SendState.valueOf(optString("sendState", "SAVED")) }.getOrDefault(SendState.SAVED),
             error = nullable("error"),
         )
+    }
+
+    fun templates(value: List<NoteTemplate>): String = JSONArray(value.map { template ->
+        JSONObject().apply { put("id", template.id); put("name", template.name); put("content", template.content) }
+    }).toString()
+
+    fun templates(json: String): List<NoteTemplate> = JSONArray(json).objects().map { item ->
+        NoteTemplate(item.getString("id"), item.getString("name"), item.getString("content"))
     }
 }

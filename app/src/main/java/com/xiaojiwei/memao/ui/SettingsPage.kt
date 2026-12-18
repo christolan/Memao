@@ -66,7 +66,7 @@ fun SettingsPage(vm:MemaoViewModel,modifier:Modifier=Modifier,bottomClearance:Dp
             updater.confirm(confirmation::launch)
         }
     }
-    SettingsContent(vm.state,vm::setTheme,vm::setPalette,{vm.navigate(UiPage.ACCOUNTS)},vm::loadCache,vm::clearCache,modifier,onArchive={vm.navigate(UiPage.ARCHIVE)},sync={SyncSettingsEntry(vm)},bottomClearance=bottomClearance) {
+    SettingsContent(vm.state,vm::setTheme,vm::setPalette,{vm.navigate(UiPage.ACCOUNTS)},vm::loadCache,vm::clearCache,modifier,onArchive={vm.navigate(UiPage.ARCHIVE)},onTemplates={vm.navigate(UiPage.TEMPLATES)},sync={SyncSettingsEntry(vm)},bottomClearance=bottomClearance) {
         SettingsUpdate(
             installedVersion = updater.installedVersionName,
             state = state,
@@ -96,6 +96,7 @@ fun SettingsContent(
     onClearCache:()->Unit,
     modifier:Modifier=Modifier,
     onArchive: (() -> Unit)? = null,
+    onTemplates: (() -> Unit)? = null,
     sync:@Composable ()->Unit={},
     bottomClearance:Dp=0.dp,
     appUpdate:(@Composable ()->Unit)?=null,
@@ -132,6 +133,16 @@ fun SettingsContent(
                     SettingsHeading("归档", Modifier.padding(top = 6.dp))
                     SettingsGroup {
                         SettingsLinkRow("已归档的笔记", "", "settingsArchive", onArchive)
+                    }
+                }
+
+                if (onTemplates != null) {
+                    SettingsHeading("模板", Modifier.padding(top = 6.dp))
+                    SettingsGroup {
+                        SettingsLinkRow(
+                            "笔记模板", if (s.templates.isEmpty()) "" else "${s.templates.size} 个模板",
+                            "settingsTemplates", onTemplates,
+                        )
                     }
                 }
 

@@ -126,6 +126,7 @@ sealed interface SendResult {
 }
 
 data class PageResult(val hasMore: Boolean, val offline: Boolean = false)
+data class NoteTemplate(val id: String = newUid(), val name: String, val content: String)
 data class CacheReport(val ordinaryBytes: Long, val protectedBytes: Long, val removedBytes: Long = 0)
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 enum class ThemePalette { DEFAULT, SPRING, AUTUMN }

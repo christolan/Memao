@@ -13757,6 +13757,1715 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "NvlFC",
+          "x": 1888,
+          "y": 130,
+          "name": "模板气泡 · Template Bubbles",
+          "theme": {
+            "mode": "light",
+            "palette": "default"
+          },
+          "width": 412,
+          "height": 915,
+          "fill": "$canvas",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "ellipse",
+              "id": "vbAvw",
+              "x": -150,
+              "y": -130,
+              "name": "Warm Orb",
+              "width": 440,
+              "height": 380,
+              "effect": {
+                "type": "blur",
+                "radius": 60
+              },
+              "fill": {
+                "type": "gradient",
+                "gradientType": "radial",
+                "enabled": true,
+                "rotation": 0,
+                "size": {
+                  "width": 1,
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$orbWarm",
+                    "position": 0
+                  },
+                  {
+                    "color": "#00000000",
+                    "position": 1
+                  }
+                ]
+              }
+            },
+            {
+              "type": "ellipse",
+              "id": "u7X5E7",
+              "x": 240,
+              "y": -120,
+              "name": "Cool Orb",
+              "width": 400,
+              "height": 360,
+              "effect": {
+                "type": "blur",
+                "radius": 60
+              },
+              "fill": {
+                "type": "gradient",
+                "gradientType": "radial",
+                "enabled": true,
+                "rotation": 0,
+                "size": {
+                  "width": 1,
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$orbCool",
+                    "position": 0
+                  },
+                  {
+                    "color": "#00000000",
+                    "position": 1
+                  }
+                ]
+              }
+            },
+            {
+              "type": "ellipse",
+              "id": "WWKH8",
+              "x": -110,
+              "y": 380,
+              "name": "Mist Orb",
+              "width": 360,
+              "height": 340,
+              "effect": {
+                "type": "blur",
+                "radius": 70
+              },
+              "fill": {
+                "type": "gradient",
+                "gradientType": "radial",
+                "enabled": true,
+                "rotation": 0,
+                "size": {
+                  "width": 1,
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$orbMist",
+                    "position": 0
+                  },
+                  {
+                    "color": "#00000000",
+                    "position": 1
+                  }
+                ]
+              }
+            },
+            {
+              "type": "ellipse",
+              "id": "Ai9BI",
+              "x": 170,
+              "y": 620,
+              "name": "Warm Bottom Orb",
+              "width": 400,
+              "height": 340,
+              "effect": {
+                "type": "blur",
+                "radius": 80
+              },
+              "fill": {
+                "type": "gradient",
+                "gradientType": "radial",
+                "enabled": true,
+                "rotation": 0,
+                "size": {
+                  "width": 1,
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$orbWarm",
+                    "position": 0
+                  },
+                  {
+                    "color": "#00000000",
+                    "position": 1
+                  }
+                ]
+              }
+            },
+            {
+              "type": "frame",
+              "id": "JHS6n",
+              "x": 0,
+              "y": 14,
+              "name": "Status Bar",
+              "width": 412,
+              "height": 20,
+              "padding": [
+                0,
+                24
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "nG3JL",
+                  "name": "Status Time",
+                  "fill": "$text",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 12,
+                  "fontWeight": "600",
+                  "content": "10:03"
+                },
+                {
+                  "type": "frame",
+                  "id": "d8NrO",
+                  "name": "Status Icons",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "VKKrE",
+                      "name": "Signal Icon",
+                      "width": 14,
+                      "height": 14,
+                      "library": "Material Symbols Rounded",
+                      "icon": "signal_cellular_alt",
+                      "fill": "$text"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "VLQLG",
+                      "name": "Wifi Icon",
+                      "width": 14,
+                      "height": 14,
+                      "library": "Material Symbols Rounded",
+                      "icon": "wifi",
+                      "fill": "$text"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "QQvCk",
+                      "name": "Battery Icon",
+                      "width": 14,
+                      "height": 14,
+                      "library": "Material Symbols Rounded",
+                      "icon": "battery_full",
+                      "fill": "$text"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ZgbTC",
+              "x": 12,
+              "y": 48,
+              "name": "Top Bar",
+              "width": 388,
+              "height": 44,
+              "gap": 8,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "eFVhn",
+                  "name": "Brand Pill",
+                  "height": 44,
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "$shadow",
+                      "offset": {
+                        "x": 0,
+                        "y": 10
+                      },
+                      "blur": 28
+                    }
+                  ],
+                  "stroke": "$glassEdge",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 180,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "$glassTop",
+                        "position": 0
+                      },
+                      {
+                        "color": "$glassBottom",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "cornerRadius": 22,
+                  "gap": 8,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "v9aGu",
+                      "name": "Brand Mark",
+                      "fill": "$text",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 17,
+                      "fontWeight": "700",
+                      "content": "M"
+                    },
+                    {
+                      "type": "text",
+                      "id": "DkOpQ",
+                      "name": "Brand Title",
+                      "fill": "$text",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "content": "笔记"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jTr9G",
+                  "name": "Top Spacer",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "tCv2l",
+                  "name": "Tag Filter",
+                  "height": 44,
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "$shadow",
+                      "offset": {
+                        "x": 0,
+                        "y": 10
+                      },
+                      "blur": 28
+                    }
+                  ],
+                  "stroke": "$glassEdge",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 180,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "$glassTop",
+                        "position": 0
+                      },
+                      {
+                        "color": "$glassBottom",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "cornerRadius": 22,
+                  "padding": [
+                    0,
+                    14
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "XU0Rx",
+                      "name": "Tag Filter Text",
+                      "fill": "$text",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "content": "标签"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wGQja",
+                  "name": "Search Button",
+                  "width": 44,
+                  "height": 44,
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "$shadow",
+                      "offset": {
+                        "x": 0,
+                        "y": 10
+                      },
+                      "blur": 28
+                    }
+                  ],
+                  "stroke": "$glassEdge",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 180,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "$glassTop",
+                        "position": 0
+                      },
+                      {
+                        "color": "$glassBottom",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "cornerRadius": 22,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "tyZ8h",
+                      "name": "Search Icon",
+                      "width": 19,
+                      "height": 19,
+                      "library": "Material Symbols Rounded",
+                      "icon": "search",
+                      "fill": "$text"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "G9acQ",
+              "x": 12,
+              "y": 108,
+              "name": "Notes Feed",
+              "width": 388,
+              "layout": "vertical",
+              "gap": 10,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "n8eVB",
+                  "name": "Note Card · Long",
+                  "width": "fill_container",
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "$shadow",
+                      "offset": {
+                        "x": 0,
+                        "y": 10
+                      },
+                      "blur": 28
+                    }
+                  ],
+                  "stroke": "$glassEdge",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 180,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "$glassTop",
+                        "position": 0
+                      },
+                      {
+                        "color": "$glassBottom",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "cornerRadius": 22,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "hi0wY",
+                      "name": "Meta Row",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ZCoot",
+                          "name": "Meta Time",
+                          "fill": "$textMuted",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "2026.12.05  09:14"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "L1BDl",
+                          "name": "More Icon",
+                          "width": 16,
+                          "height": 16,
+                          "library": "Material Symbols Rounded",
+                          "icon": "more_horiz",
+                          "fill": "$textMuted"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RPPGX",
+                      "name": "Rich Paragraph",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "DIheg",
+                          "name": "Rich Line",
+                          "width": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "TkHiu",
+                              "name": "Rich Text",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.6,
+                              "content": "早上沿着河边"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "m9KJFf",
+                              "name": "Inline Tag #散步",
+                              "height": 24,
+                              "fill": "#00000000",
+                              "cornerRadius": 11,
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "dKDuI",
+                                  "x": 5,
+                                  "y": 1,
+                                  "name": "Inline Tag BG",
+                                  "layoutPosition": "absolute",
+                                  "width": 53,
+                                  "height": 22,
+                                  "fill": "$surfaceHover",
+                                  "cornerRadius": 11
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "lxdki",
+                                  "name": "Inline Tag #散步 Text",
+                                  "fill": "$textMuted",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 15,
+                                  "fontWeight": "500",
+                                  "lineHeight": 1.6,
+                                  "content": "#散步"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "f6LmL",
+                              "name": "Rich Text",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.6,
+                              "content": "，雾还没散，"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "oNilU",
+                          "name": "Rich Line",
+                          "width": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "XU5si",
+                              "name": "Rich Text",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.6,
+                              "content": "水面是灰的，只有对岸的树先亮起来。"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rdqhg",
+                          "name": "Rich Line",
+                          "width": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "wK2fL",
+                              "name": "Rich Text",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.6,
+                              "content": "这个"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "LVszz",
+                              "name": "Inline Tag #周末",
+                              "height": 24,
+                              "fill": "#00000000",
+                              "cornerRadius": 11,
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "yHwbn",
+                                  "x": 5,
+                                  "y": 1,
+                                  "name": "Inline Tag BG",
+                                  "layoutPosition": "absolute",
+                                  "width": 53,
+                                  "height": 22,
+                                  "fill": "$surfaceHover",
+                                  "cornerRadius": 11
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "eE3gs",
+                                  "name": "Inline Tag #周末 Text",
+                                  "fill": "$textMuted",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 15,
+                                  "fontWeight": "500",
+                                  "lineHeight": 1.6,
+                                  "content": "#周末"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "doxHz",
+                              "name": "Rich Text",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.6,
+                              "content": "的路人很少，面包店刚拉开门。"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "c10z4g",
+                  "name": "Note Card · Photos",
+                  "width": "fill_container",
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "$shadow",
+                      "offset": {
+                        "x": 0,
+                        "y": 10
+                      },
+                      "blur": 28
+                    }
+                  ],
+                  "stroke": "$glassEdge",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 180,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "$glassTop",
+                        "position": 0
+                      },
+                      {
+                        "color": "$glassBottom",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "cornerRadius": 22,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "SNRau",
+                      "name": "Meta Row",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "G3Bu9",
+                          "name": "Meta Time",
+                          "fill": "$textMuted",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "2026.12.04  16:40"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "MadFc",
+                          "name": "More Icon",
+                          "width": 16,
+                          "height": 16,
+                          "library": "Material Symbols Rounded",
+                          "icon": "more_horiz",
+                          "fill": "$textMuted"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "D8BJn0",
+                      "name": "Rich Paragraph",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Kqrs8",
+                          "name": "Rich Line",
+                          "width": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Ydmwx",
+                              "name": "Rich Text",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.6,
+                              "content": "把厨房"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "iPPXk",
+                              "name": "Inline Tag #窗台",
+                              "height": 24,
+                              "fill": "#00000000",
+                              "cornerRadius": 11,
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "t9Es8",
+                                  "x": 5,
+                                  "y": 1,
+                                  "name": "Inline Tag BG",
+                                  "layoutPosition": "absolute",
+                                  "width": 53,
+                                  "height": 22,
+                                  "fill": "$surfaceHover",
+                                  "cornerRadius": 11
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "ZlYxI",
+                                  "name": "Inline Tag #窗台 Text",
+                                  "fill": "$textMuted",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 15,
+                                  "fontWeight": "500",
+                                  "lineHeight": 1.6,
+                                  "content": "#窗台"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "r6la7U",
+                              "name": "Rich Text",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.6,
+                              "content": "上的光记下来。"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jSsF3",
+                          "name": "Rich Line",
+                          "width": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "QFtM2",
+                              "name": "Rich Text",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.6,
+                              "content": "杯子、一枝绿，和下午四点的影子。"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "nF3aY",
+                      "name": "Photos Row",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "K3r8ui",
+                          "name": "Photo Cup",
+                          "width": "fill_container",
+                          "height": 104,
+                          "fill": {
+                            "type": "gradient",
+                            "gradientType": "linear",
+                            "enabled": true,
+                            "rotation": 135,
+                            "size": {
+                              "height": 1
+                            },
+                            "colors": [
+                              {
+                                "color": "$photoWarmA",
+                                "position": 0
+                              },
+                              {
+                                "color": "$photoWarmB",
+                                "position": 1
+                              }
+                            ]
+                          },
+                          "cornerRadius": 12
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "kDNCo",
+                          "name": "Photo Leaf",
+                          "width": "fill_container",
+                          "height": 104,
+                          "fill": {
+                            "type": "gradient",
+                            "gradientType": "linear",
+                            "enabled": true,
+                            "rotation": 135,
+                            "size": {
+                              "height": 1
+                            },
+                            "colors": [
+                              {
+                                "color": "$photoCoolA",
+                                "position": 0
+                              },
+                              {
+                                "color": "$photoCoolB",
+                                "position": 1
+                              }
+                            ]
+                          },
+                          "cornerRadius": 12
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "wrVGC",
+                          "name": "Photo Shade",
+                          "width": "fill_container",
+                          "height": 104,
+                          "fill": {
+                            "type": "gradient",
+                            "gradientType": "linear",
+                            "enabled": true,
+                            "rotation": 135,
+                            "size": {
+                              "height": 1
+                            },
+                            "colors": [
+                              {
+                                "color": "$photoMistA",
+                                "position": 0
+                              },
+                              {
+                                "color": "$photoMistB",
+                                "position": 1
+                              }
+                            ]
+                          },
+                          "cornerRadius": 12
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "P0hKf",
+                  "name": "Note Card · Short",
+                  "width": "fill_container",
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "$shadow",
+                      "offset": {
+                        "x": 0,
+                        "y": 10
+                      },
+                      "blur": 28
+                    }
+                  ],
+                  "stroke": "$glassEdge",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 180,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "$glassTop",
+                        "position": 0
+                      },
+                      {
+                        "color": "$glassBottom",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "cornerRadius": 22,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "J5G8o",
+                      "name": "Meta Row",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "oL0UJ",
+                          "name": "Meta Time",
+                          "fill": "$textMuted",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "2026.12.03  21:06"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "IXLmj",
+                          "name": "More Icon",
+                          "width": 16,
+                          "height": 16,
+                          "library": "Material Symbols Rounded",
+                          "icon": "more_horiz",
+                          "fill": "$textMuted"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "M8i78",
+                      "name": "Rich Paragraph",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "cXbEh",
+                          "name": "Rich Line",
+                          "width": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "gQ6Uo",
+                              "name": "Inline Tag #阅读",
+                              "height": 24,
+                              "fill": "#00000000",
+                              "cornerRadius": 11,
+                              "padding": [
+                                0,
+                                12,
+                                0,
+                                7
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "q77uE7",
+                                  "x": 0,
+                                  "y": 1,
+                                  "name": "Inline Tag BG",
+                                  "layoutPosition": "absolute",
+                                  "width": 53,
+                                  "height": 22,
+                                  "fill": "$surfaceHover",
+                                  "cornerRadius": 11
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "hYitA",
+                                  "name": "Inline Tag #阅读 Text",
+                                  "fill": "$textMuted",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 15,
+                                  "fontWeight": "500",
+                                  "lineHeight": 1.6,
+                                  "content": "#阅读"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "ORysz",
+                              "name": "Rich Text",
+                              "fill": "$text",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.6,
+                              "content": "今天读完了两页，刚好够。"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "TQwYv",
+                  "name": "Note Card · Audio",
+                  "width": "fill_container",
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "$shadow",
+                      "offset": {
+                        "x": 0,
+                        "y": 10
+                      },
+                      "blur": 28
+                    }
+                  ],
+                  "stroke": "$glassEdge",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 180,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "$glassTop",
+                        "position": 0
+                      },
+                      {
+                        "color": "$glassBottom",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "cornerRadius": 22,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "X4mnRi",
+                      "name": "Meta Row",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "IKzjC",
+                          "name": "Meta Time",
+                          "fill": "$textMuted",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "2026.12.02  07:52"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "Mxr6N",
+                          "name": "More Icon",
+                          "width": 16,
+                          "height": 16,
+                          "library": "Material Symbols Rounded",
+                          "icon": "more_horiz",
+                          "fill": "$textMuted"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "UZVKz",
+                      "name": "Note Text",
+                      "width": "fill_container",
+                      "fill": "$text",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 15,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.6,
+                      "content": "出门前随手录了一小段雨声。",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Q3VLV",
+                      "name": "Audio Row",
+                      "width": "fill_container",
+                      "fill": "$surfaceRaised",
+                      "cornerRadius": 16,
+                      "gap": 10,
+                      "padding": 9,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "VYuPR",
+                          "name": "Play Button",
+                          "width": 28,
+                          "height": 28,
+                          "fill": "$solid",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "J4UWK9",
+                              "name": "Play Icon",
+                              "width": 16,
+                              "height": 16,
+                              "library": "Material Symbols Rounded",
+                              "icon": "play_arrow",
+                              "fill": "$onSolid"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "j93vAP",
+                          "name": "Audio Track",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "lIktF",
+                              "name": "Audio Meta",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Bf3vt",
+                                  "name": "Audio Name",
+                                  "fill": "$text",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 12,
+                                  "fontWeight": "500",
+                                  "content": "雨声.m4a"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "uiewl",
+                                  "name": "Audio Time",
+                                  "fill": "$textMuted",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "0:18 / 1:24"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "uDGaS",
+                              "name": "Audio Bar",
+                              "width": "fill_container",
+                              "height": 3,
+                              "fill": "$borderSubtle",
+                              "cornerRadius": 2,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "QHjF4",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Audio Progress",
+                                  "width": 96,
+                                  "height": 3,
+                                  "fill": "$textMuted",
+                                  "cornerRadius": 2
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "HuGL3",
+                  "name": "End Marker",
+                  "width": "fill_container",
+                  "fill": "$textMuted",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 12,
+                  "fontWeight": "normal",
+                  "textAlign": "center",
+                  "content": "已显示全部记录",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "g89wA",
+              "x": 12,
+              "y": 853,
+              "name": "Dock",
+              "width": 388,
+              "height": 52,
+              "gap": 8,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "deBQv",
+                  "name": "Dock Nav",
+                  "width": "fill_container",
+                  "height": 52,
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "$shadow",
+                      "offset": {
+                        "x": 0,
+                        "y": 10
+                      },
+                      "blur": 28
+                    }
+                  ],
+                  "stroke": "$glassEdge",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": "$glassFloating",
+                  "cornerRadius": 26,
+                  "gap": 4,
+                  "padding": 5,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "m3S3b",
+                      "name": "Dock 笔记",
+                      "width": "fill_container",
+                      "height": 42,
+                      "fill": "$selected",
+                      "cornerRadius": 21,
+                      "layout": "vertical",
+                      "gap": 1,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Q9Ycv4",
+                          "name": "Dock 笔记 Icon",
+                          "width": 17,
+                          "height": 17,
+                          "library": "Material Symbols Rounded",
+                          "icon": "description",
+                          "fill": "$selectedText"
+                        },
+                        {
+                          "type": "text",
+                          "id": "UUU5Q",
+                          "name": "Dock 笔记 Label",
+                          "fill": "$selectedText",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 9,
+                          "fontWeight": "600",
+                          "content": "笔记"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "t8Cf3",
+                      "name": "Dock 草稿",
+                      "width": "fill_container",
+                      "height": 42,
+                      "fill": "#00000000",
+                      "cornerRadius": 21,
+                      "layout": "vertical",
+                      "gap": 1,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "w8qDsk",
+                          "name": "Dock 草稿 Icon",
+                          "width": 17,
+                          "height": 17,
+                          "library": "Material Symbols Rounded",
+                          "icon": "edit_note",
+                          "fill": "$textMuted"
+                        },
+                        {
+                          "type": "text",
+                          "id": "KYNyx",
+                          "name": "Dock 草稿 Label",
+                          "fill": "$textMuted",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 9,
+                          "fontWeight": "normal",
+                          "content": "草稿"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZNqqE",
+                      "name": "Dock 设置",
+                      "width": "fill_container",
+                      "height": 42,
+                      "fill": "#00000000",
+                      "cornerRadius": 21,
+                      "layout": "vertical",
+                      "gap": 1,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ysB12",
+                          "name": "Dock 设置 Icon",
+                          "width": 17,
+                          "height": 17,
+                          "library": "Material Symbols Rounded",
+                          "icon": "settings",
+                          "fill": "$textMuted"
+                        },
+                        {
+                          "type": "text",
+                          "id": "X1qU8b",
+                          "name": "Dock 设置 Label",
+                          "fill": "$textMuted",
+                          "fontFamily": "Noto Sans SC",
+                          "fontSize": 9,
+                          "fontWeight": "normal",
+                          "content": "设置"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "i1Z0Q",
+                  "name": "Compose FAB",
+                  "width": 52,
+                  "height": 52,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$shadowStrong",
+                    "offset": {
+                      "x": 0,
+                      "y": 10
+                    },
+                    "blur": 24
+                  },
+                  "fill": "$solid",
+                  "cornerRadius": 26,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "PKfBD",
+                      "name": "Compose Icon",
+                      "width": 22,
+                      "height": 22,
+                      "library": "Material Symbols Rounded",
+                      "icon": "add",
+                      "fill": "$onSolid"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "GEQgH",
+              "x": 120,
+              "y": 669,
+              "name": "Template Bubbles",
+              "layoutPosition": "absolute",
+              "width": 280,
+              "height": 172,
+              "layout": "vertical",
+              "gap": 10,
+              "alignItems": "end",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "E9jsi",
+                  "name": "Template Bubble · 每日回顾",
+                  "height": 64,
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "$shadowStrong",
+                      "offset": {
+                        "x": 0,
+                        "y": 8
+                      },
+                      "blur": 24
+                    }
+                  ],
+                  "stroke": "$glassEdge",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": "$glassFloating",
+                  "cornerRadius": 22,
+                  "layout": "vertical",
+                  "padding": [
+                    10,
+                    16
+                  ],
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "wTFJZ",
+                      "name": "Template Bubble · 每日回顾 Text",
+                      "width": 220,
+                      "fill": "$text",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "content": "2026-12-18 每日回顾\n今天做了什么？",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "RgeS5",
+                  "name": "Template Bubble · 读书笔记",
+                  "height": 44,
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "$shadowStrong",
+                      "offset": {
+                        "x": 0,
+                        "y": 8
+                      },
+                      "blur": 24
+                    }
+                  ],
+                  "stroke": "$glassEdge",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": "$glassFloating",
+                  "cornerRadius": 22,
+                  "padding": [
+                    0,
+                    16
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "jicUv",
+                      "name": "Template Bubble · 读书笔记 Text",
+                      "fill": "$text",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "content": "读书笔记 · 2026/12/18"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "WEWJR",
+                  "name": "Template Bubble · 会议纪要",
+                  "height": 44,
+                  "effect": [
+                    {
+                      "type": "background_blur",
+                      "radius": 26
+                    },
+                    {
+                      "type": "shadow",
+                      "shadowType": "outer",
+                      "color": "$shadowStrong",
+                      "offset": {
+                        "x": 0,
+                        "y": 8
+                      },
+                      "blur": 24
+                    }
+                  ],
+                  "stroke": "$glassEdge",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": "$glassFloating",
+                  "cornerRadius": 22,
+                  "padding": [
+                    0,
+                    16
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "o3oeW7",
+                      "name": "Template Bubble · 会议纪要 Text",
+                      "fill": "$text",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "content": "会议纪要 12月18日"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "YrM9T",
+          "x": 2340,
+          "y": 130,
+          "name": "动效说明 · Motion",
+          "width": 300,
+          "stroke": "#000000",
+          "strokeWidth": 1,
+          "strokeAlignment": "inner",
+          "fill": "$surface",
+          "cornerRadius": 16,
+          "layout": "vertical",
+          "gap": 8,
+          "padding": 16,
+          "children": [
+            {
+              "type": "text",
+              "id": "jmxIf",
+              "name": "Motion Title",
+              "fill": "$text",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 14,
+              "fontWeight": "600",
+              "content": "长按加号 · 气泡弹出"
+            },
+            {
+              "type": "text",
+              "id": "zLaGw",
+              "name": "Motion 1",
+              "width": 268,
+              "fill": "$textMuted",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 12,
+              "fontWeight": "normal",
+              "content": "气泡从加号位置向上浮起 24px 并淡入，依次间隔 45ms，带轻微回弹",
+              "textGrowth": "fixed-width"
+            },
+            {
+              "type": "text",
+              "id": "YTRpI",
+              "name": "Motion 2",
+              "width": 268,
+              "fill": "$textMuted",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 12,
+              "fontWeight": "normal",
+              "content": "气泡宽度随内容变化，最宽 280，最多显示两行",
+              "textGrowth": "fixed-width"
+            },
+            {
+              "type": "text",
+              "id": "nNrqs",
+              "name": "Motion 3",
+              "width": 268,
+              "fill": "$textMuted",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 12,
+              "fontWeight": "normal",
+              "content": "点气泡创建小记，点空白处或再按一次加号收起，收起为 120ms 淡出",
+              "textGrowth": "fixed-width"
+            }
+          ]
         }
       ]
     },

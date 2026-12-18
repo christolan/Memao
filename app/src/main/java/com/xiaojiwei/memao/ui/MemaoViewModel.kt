@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
 import com.xiaojiwei.memao.domain.MemaoRepository
+import com.xiaojiwei.memao.domain.DomainRules
 import com.xiaojiwei.memao.media.ForegroundAudio
 import com.xiaojiwei.memao.model.*
 import com.xiaojiwei.memao.update.AppUpdate
@@ -25,7 +26,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
 
-enum class UiPage(val title:String) { NOTES("笔记"), SEARCH("搜索"), DRAFTS("草稿"), ARCHIVE("归档"), SETTINGS("设置"), SYNC("同步管理"), ACCOUNTS("服务器账号"), LOGIN("连接服务器") }
+enum class UiPage(val title:String) { NOTES("笔记"), SEARCH("搜索"), DRAFTS("草稿"), ARCHIVE("归档"), SETTINGS("设置"), TEMPLATES("笔记模板"), SYNC("同步管理"), ACCOUNTS("服务器账号"), LOGIN("连接服务器") }
 
 data class MemaoUiState(
     val accounts:List<Account> = emptyList(), val accountId:String? = null,
@@ -42,6 +43,7 @@ data class MemaoUiState(
     val cacheLoading:Boolean = false,val cacheClearing:Boolean = false,
     val cacheReadError:String? = null,val cacheClearError:String? = null,
     val loginError:String? = null,val pendingAuthentication:Account? = null,
+    val templates:List<NoteTemplate> = emptyList(),
     val gallery:Pair<List<MediaDisplay>,Int>? = null,
 ) {
     val account:Account? get()=accounts.find {it.id==accountId}
@@ -141,6 +143,7 @@ class MemaoViewModel(
         runCatching {connection.registerDefaultNetworkCallback(networkCallback)}
         viewModelScope.launch {repository.accounts.collect {shellState=shellState.copy(accounts=it)}}
         viewModelScope.launch {repository.settings.collect {shellState=shellState.copy(settings=it)}}
+        viewModelScope.launch {repository.templates.collect {shellState=shellState.copy(templates=it)}}
         viewModelScope.launch {
             repository.activeAccountId.collectLatest {id ->
                 if(id!=state.accountId) {
@@ -340,6 +343,26 @@ class MemaoViewModel(
             openDraft(repository.newDraft(id),newEditor=true)
         }
     }
+    fun newDraftFromTemplate(template:NoteTemplate) {
+        leaveEditor {
+            val id=state.accountId?:return@leaveEditor
+            val content=DomainRules.renderTemplate(template.content)
+            try {openDraft(repository.saveDraft(repository.newDraft(id,content)),newEditor=true)}
+            catch(e:Exception){if(e is CancellationException)throw e;report(e)}
+        }
+    }
+    fun saveTemplate(template:NoteTemplate) {
+        viewModelScope.launch {
+            try {repository.putTemplate(template);shellState=shellState.copy(message="模板已保存")}
+            catch(e:Exception){report(e)}
+        }
+    }
+    fun deleteTemplate(template:NoteTemplate) {
+        viewModelScope.launch {
+            try {repository.deleteTemplate(template.id);shellState=shellState.copy(message="已删除模板")}
+            catch(e:Exception){report(e)}
+        }
+    }
 
     // Read directly at the point of use. The autosave observer may not have run yet when a
     // toolbar action, lifecycle event, or a previous write races with a new IME edit.
@@ -482,7 +505,7 @@ class MemaoViewModel(
         if(state.editor!=null)leaveEditor {shellState=shellState.copy(paneOpen=false,draftDetail=null)}
         else if(state.page==UiPage.SEARCH) {if(!preparing)closeSearch()}
         else if(state.page==UiPage.ARCHIVE&&!state.paneOpen&&!preparing)navigate(UiPage.SETTINGS)
-        else if(state.page==UiPage.LOGIN||state.page==UiPage.ACCOUNTS||state.page==UiPage.SYNC) {
+        else if(state.page==UiPage.LOGIN||state.page==UiPage.ACCOUNTS||state.page==UiPage.SYNC||state.page==UiPage.TEMPLATES) {
             if (state.accountId == null) {
                 accountEditSource = UiPage.LOGIN
                 navigate(UiPage.LOGIN)

@@ -5,6 +5,7 @@ import com.xiaojiwei.memao.model.MemoQuery
 import com.xiaojiwei.memao.model.Attachment
 import java.net.URI
 import java.net.URLEncoder
+import java.time.LocalDate
 import java.util.Locale
 
 object DomainRules {
@@ -29,6 +30,11 @@ object DomainRules {
 
     fun extractTags(content: String): List<String> =
         Regex("""(?:^|\s)#([\p{L}\p{N}_-]+)""").findAll(content).map { it.groupValues[1] }.distinct().toList()
+
+    fun renderTemplate(content: String, date: LocalDate = LocalDate.now()): String = content
+        .replace("{YYYY}", date.year.toString().padStart(4, '0'))
+        .replace("{MM}", date.monthValue.toString().padStart(2, '0'))
+        .replace("{DD}", date.dayOfMonth.toString().padStart(2, '0'))
 
     fun sameBase(left: Memo, right: Memo): Boolean =
         left.name == right.name && left.creator == right.creator && left.space == right.space && left.parent == right.parent &&
