@@ -4,11 +4,13 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -41,6 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 import com.xiaojiwei.memao.ui.theme.MemaoColors
+import kotlinx.coroutines.flow.filterNotNull
 
 @Composable
 fun Modifier.memaoGlass(shape: Shape, content: Boolean = false): Modifier {
@@ -130,6 +133,22 @@ internal fun rememberTopFade(scroll: ScrollState): Float {
     return remember(scroll, distance) {
         derivedStateOf { (scroll.value / distance).coerceIn(0f, 1f) }
     }.value
+}
+
+@Composable
+internal fun rememberBackToTop(listState: LazyListState): Boolean {
+    val nearTop = with(LocalDensity.current) { TopFadeDistance.toPx() }
+    var shown by remember(listState) { mutableStateOf(listState.backToTopChange(nearTop) == true) }
+    LaunchedEffect(listState, nearTop) {
+        snapshotFlow { listState.backToTopChange(nearTop) }.filterNotNull().collect { shown = it }
+    }
+    return shown
+}
+
+private fun LazyListState.backToTopChange(nearTop: Float): Boolean? = when {
+    firstVisibleItemIndex == 0 && firstVisibleItemScrollOffset < nearTop -> false
+    firstVisibleItemIndex >= layoutInfo.visibleItemsInfo.size -> true
+    else -> null
 }
 
 @Composable

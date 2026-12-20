@@ -24,6 +24,7 @@ enum class MmIcon(@param:DrawableRes val drawable: Int, val mirrorInRtl: Boolean
     SETTINGS(R.drawable.ic_lucide_settings),
     PLUS(R.drawable.ic_lucide_plus),
     BACK(R.drawable.ic_lucide_arrow_left, mirrorInRtl = true),
+    BACK_TO_TOP(R.drawable.ic_lucide_arrow_up),
     SEARCH(R.drawable.ic_lucide_search),
     CLOSE(R.drawable.ic_lucide_x),
     DOWN(R.drawable.ic_lucide_chevron_down),

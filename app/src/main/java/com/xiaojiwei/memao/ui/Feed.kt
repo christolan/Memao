@@ -47,6 +47,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 
 fun displayTime(raw:String):String=runCatching {DateTimeFormatter.ofPattern("yyyy.MM.dd  HH:mm").withZone(ZoneId.systemDefault()).format(Instant.parse(raw))}.getOrDefault(raw.take(16).replace('T',' '))
 fun displayTime(raw:Long):String=displayTime(Instant.ofEpochMilli(raw).toString())
@@ -114,13 +115,15 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
     val shared=vm.state
     val c=LocalMemaoColors.current
     val notes=page.page==UiPage.NOTES
+    val listState=page.listState
+    val scope=rememberCoroutineScope()
+    val backToTop=rememberBackToTop(listState)
     key(page.accountId,page.scrollKey) {
         TrackPageScroll(page)
         AutoLoadMore(page.listState,s,shared.offline,page::loadMore)
         s.memoToReveal?.let { name ->
             val index = s.memos.indexOfFirst { it.name == name }
             if (index >= 0) {
-                val listState = page.listState
                 val itemIndex = index + (if (shared.error == null) 0 else 1)
                 LaunchedEffect(listState, name, itemIndex) {
                     listState.requestScrollToItem(itemIndex)
@@ -131,7 +134,9 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
         val refreshState=rememberPullToRefreshState()
         val topFade = rememberTopFade(page.listState)
         FloatingTopLayout(Modifier.fillMaxSize().testTag("feedPage"), topBar = {
-            MmTopBar(page.page.title, onBack = if (notes) null else vm::back, compact = true, notice = s.savedNotice, floatingAction = {
+            MmTopBar(page.page.title, onBack = if (notes) null else vm::back, compact = true, notice = s.savedNotice,
+                onBackToTop = if (notes && backToTop) ({scope.launch {listState.animateScrollToItem(0)}}) else null,
+                floatingAction = {
                 if (notes) NoteTagFilter(s, vm::setTag, { vm.setUntagged(true) })
             }) {
                 if(notes)MmGlassIcon(MmIcon.SEARCH,"搜索",Modifier.testTag("openSearch"),size=TabBarControlHeight,onClick=vm::openSearch)

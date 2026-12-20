@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
@@ -152,9 +153,9 @@ private fun MemaoAppIcon(size: Dp) {
 
 internal val TabBarControlHeight = 44.dp
 internal val TabHorizontalInset = 12.dp
-private val SaveNoticeWidth = 26.dp
-private val SaveNoticeIconSize = 18.dp
-private const val SaveNoticeMillis = 200
+private val TitleSlotWidth = 26.dp
+private val TitleSlotIconSize = 18.dp
+private const val TitleSlotMillis = 200
 
 @Composable
 fun MmGlassIcon(icon: MmIcon, label: String, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false, size: Dp = 52.dp, onClick: () -> Unit) {
@@ -176,18 +177,23 @@ fun MmTopBar(
     onBack: (() -> Unit)? = null,
     compact: Boolean = onBack == null,
     notice: Boolean = false,
+    onBackToTop: (() -> Unit)? = null,
     titleAction: @Composable RowScope.() -> Unit = {},
     floatingAction: @Composable BoxScope.() -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val height = if (compact) TabBarControlHeight else 52.dp
-    val noticeWidth by animateDpAsState(if (notice) SaveNoticeWidth else 0.dp, tween(SaveNoticeMillis))
+    val noticeWidth by animateDpAsState(if (notice) TitleSlotWidth else 0.dp, tween(TitleSlotMillis))
+    val backToTopWidth by animateDpAsState(if (onBackToTop != null) TitleSlotWidth else 0.dp, tween(TitleSlotMillis))
     Column(Modifier.fillMaxWidth().padding(top = if (compact) 4.dp else 10.dp).testTag("pageTopBar")) {
         if (compact) {
             Layout(
                 content = {
                     if (onBack != null) MmGlassIcon(MmIcon.BACK, "返回", size = height, onClick = onBack)
-                    TitleCapsule(title, compact, onBack == null, notice, noticeWidth, titleAction = titleAction)
+                    TitleCapsule(
+                        title, compact, onBack == null, notice, noticeWidth,
+                        onBackToTop = onBackToTop, backToTopWidth = backToTopWidth, titleAction = titleAction,
+                    )
                     Box { floatingAction() }
                     Row { actions() }
                 },
@@ -199,7 +205,7 @@ fun MmTopBar(
                 val leading = children.take(offset).firstOrNull()?.measure(Constraints())
                 val capsule = children[offset]
                 var remaining = width - (leading?.let { it.width + gap } ?: 0)
-                val base = capsule.maxIntrinsicWidth(Constraints.Infinity) - noticeWidth.roundToPx()
+                val base = capsule.maxIntrinsicWidth(Constraints.Infinity) - noticeWidth.roundToPx() - backToTopWidth.roundToPx()
                 val trailing = children.drop(offset + 1).reversed().mapIndexed { index, measurable ->
                     val gaps = (children.size - offset - 1 - index) * gap
                     measurable.measure(Constraints(maxWidth = (remaining - gaps - base).coerceAtLeast(0)))
@@ -229,7 +235,7 @@ fun MmTopBar(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (onBack != null) MmGlassIcon(MmIcon.BACK, "返回", size = height, onClick = onBack)
-                TitleCapsule(title, compact, onBack == null, notice, 0.dp, Modifier.weight(1f), titleAction)
+                TitleCapsule(title, compact, onBack == null, notice, 0.dp, Modifier.weight(1f), titleAction = titleAction)
                 actions()
             }
         }
@@ -244,12 +250,15 @@ private fun TitleCapsule(
     notice: Boolean,
     noticeWidth: Dp,
     modifier: Modifier = Modifier,
+    onBackToTop: (() -> Unit)? = null,
+    backToTopWidth: Dp = 0.dp,
     titleAction: @Composable RowScope.() -> Unit,
 ) {
     val colors = LocalMemaoColors.current
     Row(
         modifier.heightIn(min = if (compact) TabBarControlHeight else 52.dp)
             .memaoFloatingGlass(MmCorner.circle)
+            .then(if (onBackToTop != null) Modifier.clickable(role = Role.Button, onClickLabel = "返回顶部", onClick = onBackToTop) else Modifier)
             .padding(start = if (compact) 12.dp else 14.dp, end = if (compact) 12.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -272,16 +281,15 @@ private fun TitleCapsule(
             overflow = TextOverflow.Ellipsis,
         )
         titleAction()
-        if (compact) {
-            Box(
-                Modifier.width(noticeWidth).clipToBounds().semantics { if (notice) contentDescription = "已保存" },
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                Box(Modifier.padding(start = 8.dp)) {
-                    LineIcon(MmIcon.CHECK, Modifier.size(SaveNoticeIconSize), tint = colors.positive)
-                }
-            }
-        }
+        if (compact) TitleSlot(noticeWidth, MmIcon.CHECK, colors.positive, Modifier.semantics { if (notice) contentDescription = "已保存" })
+        TitleSlot(backToTopWidth, MmIcon.BACK_TO_TOP, colors.ink)
+    }
+}
+
+@Composable
+private fun TitleSlot(width: Dp, icon: MmIcon, tint: Color, modifier: Modifier = Modifier) {
+    Box(modifier.width(width).clipToBounds(), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.padding(start = 8.dp)) { LineIcon(icon, Modifier.size(TitleSlotIconSize), tint = tint) }
     }
 }
 

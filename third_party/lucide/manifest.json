@@ -3,7 +3,7 @@
   "version": "1.61.0",
   "commit": "c29c276f16590cf017126671535ad8c792be64d8",
   "release_url": "https://github.com/lucide-icons/lucide/releases/tag/1.61.0",
-  "count": 42,
+  "count": 43,
   "baseline_commit": "bb81088613964f3093f283eacf1b533eb886efe3",
   "icons": [
     {
@@ -75,6 +75,16 @@
       "source_url": "https://raw.githubusercontent.com/lucide-icons/lucide/c29c276f16590cf017126671535ad8c792be64d8/icons/arrow-left.svg",
       "svg_sha256": "c5f4b88076108eb1a0d95336e1aa7e7bb1419a3a92af96f6247d88cd3456f933",
       "android_sha256": "24d92f93cff254bceb164cfb55e45cadb610571b89cb84fede1a2b0272f9f7bc"
+    },
+    {
+      "semantic": "BACK_TO_TOP",
+      "name": "arrow-up",
+      "label": "返回顶部",
+      "svg": "source-svg/arrow-up.svg",
+      "android": "app/src/main/res/drawable/ic_lucide_arrow_up.xml",
+      "source_url": "https://raw.githubusercontent.com/lucide-icons/lucide/c29c276f16590cf017126671535ad8c792be64d8/icons/arrow-up.svg",
+      "svg_sha256": "8c22c25874c80bb062bef985d207d8f1d4a4d7847237d0a8cf720a3235968518",
+      "android_sha256": "9d865aa01bf27e0f64c95f138a5caae8123552d0093d28e06b83da8b0b70b077"
     },
     {
       "semantic": "SEARCH",
