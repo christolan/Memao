@@ -15,6 +15,7 @@ import com.xiaojiwei.memao.model.MemoQuery
 import com.xiaojiwei.memao.model.TagCount
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** A page owns its viewport even while its composable is not on screen. */
@@ -74,6 +75,7 @@ data class MemoListState(
     val noteCount: Int = 0,
     val untaggedCount: Int = 0,
     val memoToReveal: String? = null,
+    val savedNotice: Boolean = false,
 )
 
 abstract class MemoListViewModel(
@@ -91,6 +93,7 @@ abstract class MemoListViewModel(
     private var generation = 0L
     private var entered = false
     private var tagObservation: Job? = null
+    private var noticeJob: Job? = null
 
     fun bindAccount(id: String?) {
         if (id == accountId) return
@@ -114,7 +117,7 @@ abstract class MemoListViewModel(
     protected fun resetList(id: String?, initial: MemoListState = MemoListState()) {
         generation++
         observed?.cancel(); request?.cancel()
-        tagObservation?.cancel()
+        tagObservation?.cancel(); noticeJob?.cancel()
         resetAccount(id)
         entered = false
         state = initial
@@ -154,9 +157,9 @@ abstract class MemoListViewModel(
 
     protected fun changeQuery(keyword: String, tag: String?, untagged: Boolean, fetchResults: Boolean = true) {
         generation++
-        request?.cancel(); observed?.cancel()
+        request?.cancel(); observed?.cancel(); noticeJob?.cancel()
         state = state.copy(keyword = keyword, tag = tag, untagged = untagged, memos = emptyList(), cacheReady = false, loading = false,
-            refreshing = false, hasMore = false, error = null, memoToReveal = null)
+            refreshing = false, hasMore = false, error = null, memoToReveal = null, savedNotice = false)
         if (page == UiPage.NOTES) {
             accountId?.let { saved["tag:$it"] = tag; saved["untagged:$it"] = untagged }
         }
@@ -199,8 +202,9 @@ abstract class MemoListViewModel(
     }
 
     fun revealMemo(memo: Memo) {
-        if (page == UiPage.NOTES && !DomainRules.matches(memo, query)) setTag(null)
-        state = state.copy(memoToReveal = memo.name)
+        noticeJob?.cancel()
+        noticeJob = viewModelScope.launch { delay(2000); state = state.copy(savedNotice = false) }
+        state = if (DomainRules.matches(memo, query)) state.copy(memoToReveal = memo.name, savedNotice = true) else state.copy(savedNotice = true)
     }
 
     fun completeMemoReveal(name: String) {

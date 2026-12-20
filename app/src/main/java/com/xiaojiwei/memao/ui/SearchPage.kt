@@ -216,6 +216,7 @@ private fun SearchResults(
     val offline = state.offline || shared.offline
     val error = state.error ?: shared.error
     val refreshState = rememberPullToRefreshState()
+    AutoLoadMore(page.listState, state, offline, page::loadMore)
     Box(Modifier.fillMaxSize().clipToBounds().pullToRefresh(
         state = refreshState,
         isRefreshing = state.refreshing,
@@ -287,11 +288,7 @@ private fun SearchResults(
                 )
             }
             if (state.hasMore && !offline) {
-                item(key = "more") {
-                    Box(Modifier.fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.Center) {
-                        MmButton(if (state.loading && !state.refreshing) "正在加载…" else "加载更多", page::loadMore, enabled = !state.loading)
-                    }
-                }
+                item(key = "more") { FeedFooter(state, offline, page::loadMore) }
             }
         }
         PullToRefreshDefaults.Indicator(

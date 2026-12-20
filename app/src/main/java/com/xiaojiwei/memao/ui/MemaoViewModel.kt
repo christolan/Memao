@@ -565,7 +565,7 @@ class MemaoViewModel(
                 if(shellState.page==UiPage.SEARCH)search.close()
                 if(memo.archived)archive.revealMemo(memo) else notes.revealMemo(memo)
                 shellState=shellState.copy(page=if(memo.archived)UiPage.ARCHIVE else UiPage.NOTES,
-                    draftDetail=null,paneOpen=false,message="已保存")
+                    draftDetail=null,paneOpen=false)
             }catch(error:Exception) {
                 if(error is CancellationException)throw error
                 if(state.accountId==draft.accountId)shellState=shellState.copy(saveError=readable(error))

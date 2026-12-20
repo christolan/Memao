@@ -1,5 +1,7 @@
 package com.xiaojiwei.memao.ui
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,10 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -33,6 +37,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -147,6 +152,9 @@ private fun MemaoAppIcon(size: Dp) {
 
 internal val TabBarControlHeight = 44.dp
 internal val TabHorizontalInset = 12.dp
+private val SaveNoticeWidth = 26.dp
+private val SaveNoticeIconSize = 18.dp
+private const val SaveNoticeMillis = 200
 
 @Composable
 fun MmGlassIcon(icon: MmIcon, label: String, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false, size: Dp = 52.dp, onClick: () -> Unit) {
@@ -167,47 +175,112 @@ fun MmTopBar(
     title: String,
     onBack: (() -> Unit)? = null,
     compact: Boolean = onBack == null,
+    notice: Boolean = false,
     titleAction: @Composable RowScope.() -> Unit = {},
     floatingAction: @Composable BoxScope.() -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    val colors = LocalMemaoColors.current
     val height = if (compact) TabBarControlHeight else 52.dp
+    val noticeWidth by animateDpAsState(if (notice) SaveNoticeWidth else 0.dp, tween(SaveNoticeMillis))
     Column(Modifier.fillMaxWidth().padding(top = if (compact) 4.dp else 10.dp).testTag("pageTopBar")) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = if (compact) TabHorizontalInset else 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 10.dp),
-        ) {
-            if (onBack != null) MmGlassIcon(MmIcon.BACK, "返回", size = height, onClick = onBack)
-            Row(
-                (if (compact) Modifier else Modifier.weight(1f)).heightIn(min = height)
-                    .memaoFloatingGlass(MmCorner.circle)
-                    .padding(start = if (compact) 12.dp else 14.dp, end = if (compact) 12.dp else 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (onBack == null) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_memao_brand_mark),
-                        contentDescription = null,
-                        modifier = Modifier.size(19.dp),
-                        colorFilter = ColorFilter.tint(colors.ink),
-                    )
-                    Spacer(Modifier.width(8.dp))
+        if (compact) {
+            Layout(
+                content = {
+                    if (onBack != null) MmGlassIcon(MmIcon.BACK, "返回", size = height, onClick = onBack)
+                    TitleCapsule(title, compact, onBack == null, notice, noticeWidth, titleAction = titleAction)
+                    Box { floatingAction() }
+                    Row { actions() }
+                },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = TabHorizontalInset),
+            ) { children, constraints ->
+                val width = constraints.maxWidth
+                val gap = 8.dp.roundToPx()
+                val offset = if (onBack != null) 1 else 0
+                val leading = children.take(offset).firstOrNull()?.measure(Constraints())
+                val capsule = children[offset]
+                var remaining = width - (leading?.let { it.width + gap } ?: 0)
+                val base = capsule.maxIntrinsicWidth(Constraints.Infinity) - noticeWidth.roundToPx()
+                val trailing = children.drop(offset + 1).reversed().mapIndexed { index, measurable ->
+                    val gaps = (children.size - offset - 1 - index) * gap
+                    measurable.measure(Constraints(maxWidth = (remaining - gaps - base).coerceAtLeast(0)))
+                        .also { remaining -= it.width + gap }
                 }
-                Text(
-                    title,
-                    (if (compact) Modifier else Modifier.weight(1f)).testTag("pageTitle"),
-                    color = colors.ink,
-                    fontSize = if (compact) 16.sp else 17.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                titleAction()
+                val capsulePlaceable = capsule.measure(Constraints(maxWidth = remaining.coerceAtLeast(0)))
+                val rowHeight = maxOf(height.roundToPx(), leading?.height ?: 0, capsulePlaceable.height, trailing.maxOf { it.height })
+                layout(width, rowHeight) {
+                    var start = 0
+                    leading?.let {
+                        it.placeRelative(0, (rowHeight - it.height) / 2)
+                        start = it.width + gap
+                    }
+                    capsulePlaceable.placeRelative(start, (rowHeight - capsulePlaceable.height) / 2)
+                    var end = width
+                    trailing.forEach {
+                        end -= it.width
+                        it.placeRelative(end, (rowHeight - it.height) / 2)
+                        end -= gap
+                    }
+                }
             }
-            if (compact) Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd, content = floatingAction)
-            actions()
+        } else {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (onBack != null) MmGlassIcon(MmIcon.BACK, "返回", size = height, onClick = onBack)
+                TitleCapsule(title, compact, onBack == null, notice, 0.dp, Modifier.weight(1f), titleAction)
+                actions()
+            }
+        }
+    }
+}
+
+@Composable
+private fun TitleCapsule(
+    title: String,
+    compact: Boolean,
+    branded: Boolean,
+    notice: Boolean,
+    noticeWidth: Dp,
+    modifier: Modifier = Modifier,
+    titleAction: @Composable RowScope.() -> Unit,
+) {
+    val colors = LocalMemaoColors.current
+    Row(
+        modifier.heightIn(min = if (compact) TabBarControlHeight else 52.dp)
+            .memaoFloatingGlass(MmCorner.circle)
+            .padding(start = if (compact) 12.dp else 14.dp, end = if (compact) 12.dp else 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (branded) {
+            Image(
+                painter = painterResource(R.drawable.ic_memao_brand_mark),
+                contentDescription = null,
+                modifier = Modifier.size(19.dp),
+                colorFilter = ColorFilter.tint(colors.ink),
+            )
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(
+            title,
+            (if (compact) Modifier else Modifier.weight(1f)).testTag("pageTitle"),
+            color = colors.ink,
+            fontSize = if (compact) 16.sp else 17.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        titleAction()
+        if (compact) {
+            Box(
+                Modifier.width(noticeWidth).clipToBounds().semantics { if (notice) contentDescription = "已保存" },
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Box(Modifier.padding(start = 8.dp)) {
+                    LineIcon(MmIcon.CHECK, Modifier.size(SaveNoticeIconSize), tint = colors.positive)
+                }
+            }
         }
     }
 }

@@ -7,7 +7,9 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.DropdownMenu
@@ -114,6 +116,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
     val notes=page.page==UiPage.NOTES
     key(page.accountId,page.scrollKey) {
         TrackPageScroll(page)
+        AutoLoadMore(page.listState,s,shared.offline,page::loadMore)
         s.memoToReveal?.let { name ->
             val index = s.memos.indexOfFirst { it.name == name }
             if (index >= 0) {
@@ -128,7 +131,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
         val refreshState=rememberPullToRefreshState()
         val topFade = rememberTopFade(page.listState)
         FloatingTopLayout(Modifier.fillMaxSize().testTag("feedPage"), topBar = {
-            MmTopBar(page.page.title, onBack = if (notes) null else vm::back, compact = true, floatingAction = {
+            MmTopBar(page.page.title, onBack = if (notes) null else vm::back, compact = true, notice = s.savedNotice, floatingAction = {
                 if (notes) NoteTagFilter(s, vm::setTag, { vm.setUntagged(true) })
             }) {
                 if(notes)MmGlassIcon(MmIcon.SEARCH,"搜索",Modifier.testTag("openSearch"),size=TabBarControlHeight,onClick=vm::openSearch)
@@ -168,8 +171,7 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                     items(s.memos,key={it.name}) {memo->
                         MemoRow(memo,shared.editor?.memoName==memo.name,audio,vm,onGallery,compact)
                     }
-                    if(s.hasMore)item {Box(Modifier.fillMaxWidth().padding(top=12.dp),contentAlignment=Alignment.Center){MmButton(if(s.loading&&!s.refreshing)"正在加载…" else "加载更多",page::loadMore,enabled=!s.loading)}}
-                    else if(s.memos.isNotEmpty())item {Text(if(shared.offline)"以上为已缓存内容" else "已显示全部记录",Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),color=c.secondary,fontSize=12.sp,textAlign=TextAlign.Center)}
+                    if(s.hasMore||s.memos.isNotEmpty())item {FeedFooter(s,shared.offline,page::loadMore)}
                 }
                 }
                 PullToRefreshDefaults.Indicator(
@@ -178,6 +180,36 @@ private fun MemoListPage(vm:MemaoViewModel,page:MemoListViewModel,audio:AudioSta
                     containerColor=c.background,color=c.ink,
                 )
             }
+        }
+    }
+}
+
+@Composable
+internal fun AutoLoadMore(listState:LazyListState,state:MemoListState,offline:Boolean,onLoadMore:()->Unit) {
+    val endReached by remember(listState) {
+        derivedStateOf {
+            val info=listState.layoutInfo
+            info.visibleItemsInfo.lastOrNull()?.index==info.totalItemsCount-1
+        }
+    }
+    LaunchedEffect(endReached,state.loading,state.hasMore,state.error,offline) {
+        if(endReached&&state.hasMore&&!state.loading&&state.error==null&&!offline)onLoadMore()
+    }
+}
+
+private val FeedFooterHeight = 20.dp
+
+@Composable
+internal fun FeedFooter(state:MemoListState,offline:Boolean,onRetry:()->Unit) {
+    val c=LocalMemaoColors.current
+    Box(Modifier.fillMaxWidth().padding(top=16.dp,bottom=4.dp).heightIn(min=FeedFooterHeight),contentAlignment=Alignment.Center) {
+        when {
+            !state.hasMore||offline->Text(if(offline)"以上为已缓存内容" else "已显示全部记录",color=c.secondary,fontSize=12.sp,textAlign=TextAlign.Center)
+            state.error!=null->Row(Modifier.clip(MmCorner.widget).clickable(role=Role.Button,onClick=onRetry).padding(horizontal=12.dp)) {
+                Text("加载失败，",color=c.secondary,fontSize=12.sp)
+                Text("点此重试",color=c.ink,fontSize=12.sp,fontWeight=FontWeight.Medium)
+            }
+            else->CircularProgressIndicator(Modifier.size(16.dp),color=c.secondary)
         }
     }
 }
