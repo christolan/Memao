@@ -738,7 +738,7 @@ class MemaoRepository(
         value.attachments.zip(memo.attachments).forEach { (item, attachment) ->
             val file = File(item.localPath)
             require(file.isFile && file.canRead()) { "草稿附件缺失，请重新添加" }
-            dao.putBlob(BlobRecord(attachmentKey(accountId, attachment), accountId, attachment.name, file.absolutePath, file.length(), now()))
+            dao.putBlob(BlobRecord(attachmentKey(accountId, attachment), accountId, attachment.name, file.absolutePath, file.length(), now(), checkedAt = now()))
         }
     }
 
@@ -965,7 +965,7 @@ class MemaoRepository(
                     val remote = memo.attachments.firstOrNull { it.name == item.original?.name || it.name == "attachments/${item.uploadUid}" }
                     val file = File(item.localPath)
                     if (remote != null && file.isFile && (remote.size == 0L || remote.size == file.length())) {
-                        dao.putBlob(BlobRecord(attachmentKey(owner.id, remote), owner.id, remote.name, file.absolutePath, file.length(), now()))
+                        dao.putBlob(BlobRecord(attachmentKey(owner.id, remote), owner.id, remote.name, file.absolutePath, file.length(), now(), checkedAt = now()))
                         dao.blobs(owner.id).filter { it.path == file.absolutePath && it.remoteName == null }.forEach { dao.deleteBlob(it.id) }
                     }
                 }
