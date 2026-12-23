@@ -1,3 +1,6 @@
+import java.io.File
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -56,34 +59,50 @@ android {
     }
 }
 
-// Release signing stays off unless the CI keystore and passwords are present,
-// so local builds still configure without those environment variables.
-run {
-    val keystoreFile = System.getenv("MEMAO_STORE_FILE")
+private data class ReleaseSigning(
+    val storeFile: File,
+    val storePassword: String,
+    val keyAlias: String,
+    val keyPassword: String,
+)
+
+private fun loadReleaseSigning(): ReleaseSigning? {
+    val envStoreFile = System.getenv("MEMAO_STORE_FILE")
         ?.takeIf { it.isNotBlank() }
         ?.let { path -> file(path).takeIf { it.isFile } }
     val envStorePassword = System.getenv("MEMAO_STORE_PASSWORD")?.takeIf { it.isNotBlank() }
     val envKeyAlias = System.getenv("MEMAO_KEY_ALIAS")?.takeIf { it.isNotBlank() }
     val envKeyPassword = System.getenv("MEMAO_KEY_PASSWORD")?.takeIf { it.isNotBlank() }
-    if (keystoreFile != null && envStorePassword != null && envKeyAlias != null && envKeyPassword != null) {
-        val configuredKeystore = keystoreFile
-        val configuredStorePassword = envStorePassword
-        val configuredKeyAlias = envKeyAlias
-        val configuredKeyPassword = envKeyPassword
-        android {
-            signingConfigs {
-                create("release") {
-                    storeFile = configuredKeystore
-                    storePassword = configuredStorePassword
-                    keyAlias = configuredKeyAlias
-                    keyPassword = configuredKeyPassword
-                    storeType = "PKCS12"
-                }
+    if (envStoreFile != null && envStorePassword != null && envKeyAlias != null && envKeyPassword != null) {
+        return ReleaseSigning(envStoreFile, envStorePassword, envKeyAlias, envKeyPassword)
+    }
+
+    val keystoresDir = File(System.getProperty("user.home"), ".android/keystores")
+    val propsFile = File(keystoresDir, "maozi-release.properties")
+    if (!propsFile.isFile) return null
+    val props = Properties().apply { propsFile.inputStream().use(::load) }
+    val storeFile = props.getProperty("storeFile")?.takeIf { it.isNotBlank() }?.let(::File)
+        ?: File(keystoresDir, "maozi-release.jks")
+    val storePassword = props.getProperty("storePassword")?.takeIf { it.isNotBlank() } ?: return null
+    val keyPassword = props.getProperty("keyPassword")?.takeIf { it.isNotBlank() } ?: storePassword
+    if (!storeFile.isFile) return null
+    return ReleaseSigning(storeFile, storePassword, "memao", keyPassword)
+}
+
+loadReleaseSigning()?.let { releaseSigning ->
+    android {
+        signingConfigs {
+            create("release") {
+                storeFile = releaseSigning.storeFile
+                storePassword = releaseSigning.storePassword
+                keyAlias = releaseSigning.keyAlias
+                keyPassword = releaseSigning.keyPassword
+                storeType = "PKCS12"
             }
-            buildTypes {
-                release {
-                    signingConfig = signingConfigs.getByName("release")
-                }
+        }
+        buildTypes {
+            release {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
     }
