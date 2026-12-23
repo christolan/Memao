@@ -156,8 +156,6 @@ class LiveAppAcceptanceTest {
             go("navDrafts")
             val modificationDraftTag = onlyDraftTag()
             compose.onNodeWithTag(modificationDraftTag, useUnmergedTree = true).performClick()
-            waitText("继续编辑")
-            compose.onNodeWithText("继续编辑").performClick()
             waitTag("editorBody")
             compose.onNodeWithTag("editorBody", useUnmergedTree = true).assertTextEquals(editedContent)
 
@@ -207,8 +205,6 @@ class LiveAppAcceptanceTest {
             go("navDrafts")
             val protectedDraftTag = onlyDraftTag()
             compose.onNodeWithTag(protectedDraftTag, useUnmergedTree = true).performClick()
-            waitText("继续编辑")
-            compose.onNodeWithText("继续编辑").performClick()
             waitTag("editorBody")
             compose.onNodeWithTag("editorBody", useUnmergedTree = true).assertTextEquals(protectedDraft)
             compose.onNodeWithContentDescription("返回", useUnmergedTree = true).performClick()

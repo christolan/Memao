@@ -124,8 +124,6 @@ class LiveMediaAcceptanceTest {
             }
             waitTag("draft:$draftId")
             compose.onNodeWithTag("draft:$draftId", useUnmergedTree = true).performClick()
-            waitText("继续编辑")
-            compose.onNodeWithText("继续编辑").performClick()
             waitTag("editorBody")
             val restoredPath = compose.runOnIdle { viewModel().state.editor!!.attachments.single().localPath }
             assertArrayEquals(hash(QaPngFixture.bytes), hash(File(restoredPath).readBytes()))

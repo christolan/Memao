@@ -32,9 +32,9 @@ data class MemaoUiState(
     val accounts:List<Account> = emptyList(), val accountId:String? = null,
     val settings:AppSettings = AppSettings(),val page:UiPage = UiPage.LOGIN,
     val memos:List<Memo> = emptyList(),val drafts:List<Draft> = emptyList(),val tags:List<TagCount> = emptyList(),
-    val tag:String? = null,val untagged:Boolean = false,val draftDetail:Draft? = null,
+    val tag:String? = null,val untagged:Boolean = false,
     val editor:Draft? = null,val preview:Boolean = false,val editorNew:Boolean = false,val editorUnchanged:Boolean = false,
-    val paneOpen:Boolean = false,val loading:Boolean = false,val refreshing:Boolean = false,val busy:Boolean = false,
+    val loading:Boolean = false,val refreshing:Boolean = false,val busy:Boolean = false,
     val sending:Boolean = false,val importing:Boolean = false,val hasMore:Boolean = false,
     val offline:Boolean = false,val error:String? = null,val message:String? = null,
     val saveError:String? = null,val saving:Boolean = false,val preparingMemo:String? = null,
@@ -105,7 +105,6 @@ class MemaoViewModel(
                     }?:true
                 }==true),
                 offline=shellState.offline||(list?.offline?:false),error=shellState.error?:list?.error,
-                draftDetail=shellState.draftDetail?.let { old->localDrafts.find {it.id==old.id}?:old },
             )
         }
     val audio=ForegroundAudio(context.applicationContext)
@@ -155,9 +154,9 @@ class MemaoViewModel(
                     audio.stop()
                     mediaJobs.values.forEach {it.cancel()};mediaJobs.clear()
                     shellState=shellState.copy(
-                        accountId=id,editor=null,draftDetail=null,
+                        accountId=id,editor=null,
                         memos=emptyList(),drafts=emptyList(),tags=emptyList(),cache=null,
-                        hasMore=false,loading=false,refreshing=false,paneOpen=false,busy=managingAccounts&&shellState.busy,sending=false,importing=false,saving=false,
+                        hasMore=false,loading=false,refreshing=false,busy=managingAccounts&&shellState.busy,sending=false,importing=false,saving=false,
                         files=emptyMap(),loadingFiles=emptySet(),error=null,saveError=null,message=null,
                         preview=false,editorNew=false,gallery=null,
                     )
@@ -168,7 +167,7 @@ class MemaoViewModel(
                             shellState=shellState.copy(page=UiPage.NOTES)
                             notes.ensureLoaded()
                         }
-                    } else if (!managingAccounts) shellState=shellState.copy(page=UiPage.LOGIN,paneOpen=false)
+                    } else if (!managingAccounts) shellState=shellState.copy(page=UiPage.LOGIN)
                 }
             }
         }
@@ -201,7 +200,7 @@ class MemaoViewModel(
                 cancelMemoRequest()
                 clearEditor()
                 shellState=shellState.copy(pendingAuthentication=null,page=UiPage.NOTES,tag=null,error=null,loginError=null,
-                    editor=null,draftDetail=null,paneOpen=false)
+                    editor=null)
                 if(account.id==previousAccount&&account.id==state.accountId)notes.resetFiltersAndRefresh()
             } catch(e:Exception) {if(e is CancellationException)throw e;shellState=shellState.copy(loginError=readable(e))}
             finally {shellState=shellState.copy(busy=false)}
@@ -220,7 +219,7 @@ class MemaoViewModel(
         }
         leaveEditor {
             if(shellState.page==UiPage.SEARCH)search.close()
-            shellState=shellState.copy(page=page,paneOpen=false,draftDetail=null,error=null,message=null,loading=false,refreshing=false)
+            shellState=shellState.copy(page=page,error=null,message=null,loading=false,refreshing=false)
             currentList?.ensureLoaded()
         }
     }
@@ -229,7 +228,7 @@ class MemaoViewModel(
         val id=shellState.accountId?:return
         leaveEditor {
             search.open(id,notes.query)
-            shellState=shellState.copy(page=UiPage.SEARCH,paneOpen=false,draftDetail=null,error=null)
+            shellState=shellState.copy(page=UiPage.SEARCH,error=null)
         }
     }
     fun closeSearch() {
@@ -241,7 +240,7 @@ class MemaoViewModel(
     fun removeAccount(account:Account) {
         viewModelScope.launch {
             try {
-                if(state.accountId==account.id){cancelMemoRequest();clearEditor();shellState=shellState.copy(draftDetail=null);audio.stop()}
+                if(state.accountId==account.id){cancelMemoRequest();clearEditor();audio.stop()}
                 repository.removeAccount(account.id)
                 shellState=shellState.copy(message="已清理该账号的本地数据，服务端数据未改变。")
             }catch(e:Exception){report(e)}
@@ -272,12 +271,12 @@ class MemaoViewModel(
     }
     fun setTag(value:String?) {
         cancelMemoRequest()
-        shellState=shellState.copy(paneOpen=false,error=null)
+        shellState=shellState.copy(error=null)
         notes.setTag(value)
     }
     fun setUntagged(value:Boolean) {
         cancelMemoRequest()
-        shellState=shellState.copy(paneOpen=false,error=null)
+        shellState=shellState.copy(error=null)
         notes.setUntagged(value)
     }
     fun refresh(){currentList?.refresh()}
@@ -291,7 +290,7 @@ class MemaoViewModel(
             val requestId=memoRequestId
             val page=state.page
             val requestedQuery=query()
-            shellState=shellState.copy(preparingMemo=memo.name,draftDetail=null,paneOpen=false,error=null)
+            shellState=shellState.copy(preparingMemo=memo.name,error=null)
             fun isCurrentRequest()=requestId==memoRequestId&&state.accountId==id&&state.page==page&&
                 query()==requestedQuery&&state.preparingMemo==memo.name&&state.editor==null
             memoLoadJob=viewModelScope.launch {
@@ -328,13 +327,13 @@ class MemaoViewModel(
         memoLoadJob=null
         shellState=shellState.copy(preparingMemo=null)
     }
-    fun showDraft(draft:Draft){leaveEditor {shellState=shellState.copy(draftDetail=draft,paneOpen=true)}}
+    fun editDraft(draft:Draft){leaveEditor {openDraft(draft,newEditor=true)}}
     fun openDraft(draft:Draft,newEditor:Boolean=false) {
         cancelMemoRequest()
         autosave?.cancel()
         editorBaseline=draft;discardUnchangedEditor=false
         savedEditor=draft;editorSession++
-        shellState=shellState.copy(editor=draft,draftDetail=null,paneOpen=true,preview=false,saveError=null,saving=false,editorNew=newEditor)
+        shellState=shellState.copy(editor=draft,preview=false,saveError=null,saving=false,editorNew=newEditor)
         observeEditorInput(draft)
     }
     fun newDraft() {
@@ -402,6 +401,7 @@ class MemaoViewModel(
     private fun clearEditor() {
         autosave?.cancel()
         editorInputObserver?.cancel()
+        shellState.editor?.id?.let { saved.remove<Boolean>("focused:$it") }
         editorInput=null
         previewSelection=null
         editorBaseline=null;savedEditor=null;editorSession++;discardUnchangedEditor=false
@@ -502,16 +502,15 @@ class MemaoViewModel(
         }
         val preparing=shellState.preparingMemo!=null
         cancelMemoRequest()
-        if(state.editor!=null)leaveEditor {shellState=shellState.copy(paneOpen=false,draftDetail=null)}
+        if(state.editor!=null)leaveEditor {}
         else if(state.page==UiPage.SEARCH) {if(!preparing)closeSearch()}
-        else if(state.page==UiPage.ARCHIVE&&!state.paneOpen&&!preparing)navigate(UiPage.SETTINGS)
+        else if(state.page==UiPage.ARCHIVE&&!preparing)navigate(UiPage.SETTINGS)
         else if(state.page==UiPage.LOGIN||state.page==UiPage.ACCOUNTS||state.page==UiPage.SYNC||state.page==UiPage.TEMPLATES) {
             if (state.accountId == null) {
                 accountEditSource = UiPage.LOGIN
                 navigate(UiPage.LOGIN)
             } else navigate(UiPage.SETTINGS)
         }
-        else shellState=shellState.copy(paneOpen=false,draftDetail=null)
     }
     suspend fun prepareAttachmentImport():Boolean {
         val d=state.editor?:return false
@@ -564,8 +563,7 @@ class MemaoViewModel(
                 clearEditor()
                 if(shellState.page==UiPage.SEARCH)search.close()
                 if(memo.archived)archive.revealMemo(memo) else notes.revealMemo(memo)
-                shellState=shellState.copy(page=if(memo.archived)UiPage.ARCHIVE else UiPage.NOTES,
-                    draftDetail=null,paneOpen=false)
+                shellState=shellState.copy(page=if(memo.archived)UiPage.ARCHIVE else UiPage.NOTES)
             }catch(error:Exception) {
                 if(error is CancellationException)throw error
                 if(state.accountId==draft.accountId)shellState=shellState.copy(saveError=readable(error))
@@ -580,7 +578,6 @@ class MemaoViewModel(
             try {
                 repository.deleteDraft(draft.accountId,draft.id)
                 if(state.editor?.id==draft.id)clearEditor()
-                if(state.draftDetail?.id==draft.id)shellState=shellState.copy(draftDetail=null,paneOpen=false)
                 shellState=shellState.copy(message="已删除草稿")
             }catch(e:Exception){report(e)}
         }

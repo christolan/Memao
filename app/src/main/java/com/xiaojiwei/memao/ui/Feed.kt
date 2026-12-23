@@ -103,7 +103,7 @@ fun DraftsPage(vm:MemaoViewModel,page:DraftsViewModel,compact:Boolean,bottomClea
                     StateBanner(error,error=true,action={MmButton("关闭提示",vm::dismissError)})
                 }}
                 if(drafts.isEmpty())item {EmptyFeed("还没有草稿","编辑未发送的内容会自动保存在这里。",MmIcon.DRAFT)}
-                items(drafts,key={it.id}) {draft->DraftRow(draft,shared.draftDetail?.id==draft.id||shared.editor?.id==draft.id){vm.showDraft(draft)}}
+                items(drafts,key={it.id}) {draft->DraftRow(draft,shared.editor?.id==draft.id,!shared.busy,{vm.editDraft(draft)},{vm.deleteDraft(draft)})}
             }
         }
     }
@@ -295,12 +295,43 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
 }
 
 @Composable
-private fun DraftRow(draft:Draft,selected:Boolean,onClick:()->Unit) {
+private fun DraftRow(draft:Draft,selected:Boolean,enabled:Boolean,onClick:()->Unit,onDelete:()->Unit) {
     val c=LocalMemaoColors.current
-    Column(Modifier.fillMaxWidth().testTag("draft:${draft.id}").memaoGlass(MemoCardShape, content=true).then(if(selected)Modifier.border(1.dp,c.ink,MemoCardShape)else Modifier).clickable(onClick=onClick).padding(MemoCardPadding)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = MemoHeaderHeight), verticalAlignment = Alignment.CenterVertically) {
-            Text(if(draft.isNew)"新建草稿" else "修改草稿",Modifier.weight(1f),color=c.memoMetadata,style=MaterialTheme.typography.bodySmall)
-            Text(displayTime(draft.updatedAt),color=c.memoMetadata,style=MaterialTheme.typography.bodySmall)
+    var menuOpen by remember {mutableStateOf(false)}
+    var deleting by remember {mutableStateOf(false)}
+    val headerTextStyle = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium)
+    Column(Modifier.fillMaxWidth().testTag("draft:${draft.id}").memaoGlass(MemoCardShape, content=true).then(if(selected)Modifier.border(1.dp,c.ink,MemoCardShape)else Modifier).clickable(enabled=enabled,onClick=onClick).padding(MemoCardPadding)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = MemoHeaderHeight),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(if(draft.isNew)"新建草稿" else "修改草稿",color=c.memoMetadata,style=headerTextStyle,maxLines=1)
+                Text(displayTime(draft.updatedAt),Modifier.weight(1f),color=c.memoMetadata,style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
+            }
+            Box {
+                Box(
+                    Modifier.size(width = 28.dp, height = MemoHeaderHeight).testTag("draftActions:${draft.id}")
+                        .clickable(role = Role.Button) { menuOpen = true }
+                        .semantics { contentDescription = "草稿操作" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    LineIcon(MmIcon.MORE, Modifier.size(15.dp), c.memoMetadata)
+                }
+                DropdownMenu(expanded=menuOpen,onDismissRequest={menuOpen=false},shape=MmCorner.widget,containerColor=c.background) {
+                    DropdownMenuItem(
+                        text={Text("删除草稿",color=c.danger)},
+                        leadingIcon={LineIcon(MmIcon.DELETE,tint=c.danger)},
+                        enabled=enabled,
+                        onClick={menuOpen=false;deleting=true},
+                    )
+                }
+            }
         }
         Spacer(Modifier.height(4.dp))
         if(draft.content.isNotBlank())Markdown(draft.content)else Text("附件记录",color=c.ink)
@@ -321,6 +352,8 @@ private fun DraftRow(draft:Draft,selected:Boolean,onClick:()->Unit) {
         }
         draft.error?.let {Text(it,color=c.danger,style=MaterialTheme.typography.bodySmall)}
     }
+    if(deleting)MmDialog("删除这份草稿？","这份草稿及其未被其他内容使用的附件将被删除。",onDismiss={deleting=false},
+        actions={MmButton("取消",{deleting=false});MmButton("删除草稿",{deleting=false;onDelete()},danger=true)})
 }
 
 @Composable

@@ -1911,26 +1911,47 @@
                       "justifyContent": "space_between",
                       "children": [
                         {
-                          "type": "text",
-                          "id": "apTm2",
-                          "name": "Draft Label",
-                          "fill": "$textMuted",
-                          "fontFamily": "Noto Sans SC",
-                          "fontSize": 12,
-                          "fontWeight": "500",
-                          "content": "新建草稿"
+                          "type": "frame",
+                          "id": "dM1gR",
+                          "name": "Draft Meta Info",
+                          "layout": "horizontal",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "apTm2",
+                              "name": "Draft Label",
+                              "fill": "$textMuted",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 12,
+                              "fontWeight": "500",
+                              "content": "新建草稿"
+                            },
+                            {
+                              "type": "text",
+                              "id": "JRwP1",
+                              "name": "Draft Time",
+                              "fill": "$textMuted",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "2026.12.11  22:00"
+                            }
+                          ]
                         },
                         {
-                          "type": "text",
-                          "id": "JRwP1",
-                          "name": "Draft Time",
-                          "fill": "$textMuted",
-                          "fontFamily": "Noto Sans SC",
-                          "fontSize": 12,
-                          "fontWeight": "normal",
-                          "content": "2026.12.11  22:00"
+                          "type": "icon",
+                          "id": "dM1mI",
+                          "name": "More Icon",
+                          "width": 16,
+                          "height": 16,
+                          "library": "Material Symbols Rounded",
+                          "icon": "more_horiz",
+                          "fill": "$textMuted"
                         }
-                      ]
+                      ],
+                      "alignItems": "center"
                     },
                     {
                       "type": "text",
@@ -2003,26 +2024,47 @@
                       "justifyContent": "space_between",
                       "children": [
                         {
-                          "type": "text",
-                          "id": "Y4m16O",
-                          "name": "Draft Label",
-                          "fill": "$textMuted",
-                          "fontFamily": "Noto Sans SC",
-                          "fontSize": 12,
-                          "fontWeight": "500",
-                          "content": "修改草稿"
+                          "type": "frame",
+                          "id": "dM2gR",
+                          "name": "Draft Meta Info",
+                          "layout": "horizontal",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Y4m16O",
+                              "name": "Draft Label",
+                              "fill": "$textMuted",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 12,
+                              "fontWeight": "500",
+                              "content": "修改草稿"
+                            },
+                            {
+                              "type": "text",
+                              "id": "WUycW",
+                              "name": "Draft Time",
+                              "fill": "$textMuted",
+                              "fontFamily": "Noto Sans SC",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "2026.12.04  18:16"
+                            }
+                          ]
                         },
                         {
-                          "type": "text",
-                          "id": "WUycW",
-                          "name": "Draft Time",
-                          "fill": "$textMuted",
-                          "fontFamily": "Noto Sans SC",
-                          "fontSize": 12,
-                          "fontWeight": "normal",
-                          "content": "2026.12.04  18:16"
+                          "type": "icon",
+                          "id": "dM2mI",
+                          "name": "More Icon",
+                          "width": 16,
+                          "height": 16,
+                          "library": "Material Symbols Rounded",
+                          "icon": "more_horiz",
+                          "fill": "$textMuted"
                         }
-                      ]
+                      ],
+                      "alignItems": "center"
                     },
                     {
                       "type": "text",
@@ -41764,26 +41806,47 @@
                           "justifyContent": "space_between",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "fhK6W",
-                              "name": "Draft Row Label",
-                              "fill": "$textMuted",
-                              "fontFamily": "Noto Sans SC",
-                              "fontSize": 12,
-                              "fontWeight": "500",
-                              "content": "新建草稿"
+                              "type": "frame",
+                              "id": "dM3gR",
+                              "name": "Draft Meta Info",
+                              "layout": "horizontal",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "fhK6W",
+                                  "name": "Draft Row Label",
+                                  "fill": "$textMuted",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 12,
+                                  "fontWeight": "500",
+                                  "content": "新建草稿"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "q57Ct",
+                                  "name": "Draft Row Time",
+                                  "fill": "$textMuted",
+                                  "fontFamily": "Noto Sans SC",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "2026.12.11  22:00"
+                                }
+                              ]
                             },
                             {
-                              "type": "text",
-                              "id": "q57Ct",
-                              "name": "Draft Row Time",
-                              "fill": "$textMuted",
-                              "fontFamily": "Noto Sans SC",
-                              "fontSize": 12,
-                              "fontWeight": "normal",
-                              "content": "2026.12.11  22:00"
+                              "type": "icon",
+                              "id": "dM3mI",
+                              "name": "More Icon",
+                              "width": 16,
+                              "height": 16,
+                              "library": "Material Symbols Rounded",
+                              "icon": "more_horiz",
+                              "fill": "$textMuted"
                             }
-                          ]
+                          ],
+                          "alignItems": "center"
                         },
                         {
                           "type": "text",

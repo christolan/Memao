@@ -74,7 +74,7 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
         val keyboard=LocalSoftwareKeyboardController.current
         val imeVisible=WindowInsets.isImeVisible
         Box(Modifier.fillMaxSize()) {
-            val showDetail=s.editor!=null||s.paneOpen
+            val showDetail=s.editor!=null
             val gallery=s.gallery
             val showDock = s.accountId != null && !showDetail && gallery == null &&
                 s.page in setOf(UiPage.NOTES, UiPage.DRAFTS, UiPage.SETTINGS)
@@ -82,7 +82,7 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
             val dockHeight = maxOf(DockButtonSize, 32.dp + with(LocalDensity.current) { 14.sp.toDp() })
             val dockClearance = if (showDock) dockHeight + DockBottomInset + EdgeFadeBand + 8.dp else 0.dp
             var templatesOpen by remember {mutableStateOf(false)}
-            BackHandler(templatesOpen||s.editor!=null||s.paneOpen||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ARCHIVE||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||s.page==UiPage.TEMPLATES||(s.page==UiPage.LOGIN&&vm.canLeaveLogin)) {
+            BackHandler(templatesOpen||s.editor!=null||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ARCHIVE||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||s.page==UiPage.TEMPLATES||(s.page==UiPage.LOGIN&&vm.canLeaveLogin)) {
                 if(templatesOpen)templatesOpen=false
                 else if(imeVisible)keyboard?.hide() else vm.back()
             }
@@ -115,7 +115,7 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
                                 else->NotesPage(vm,vm.notes,audio,showGallery,false,bottomClearance=dockClearance)
                             }
                         },
-                        detail={DetailPane(vm,audio,showGallery,true)},
+                        detail={EditorPage(vm,audio,showGallery)},
                     )
                 }
             }
