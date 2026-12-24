@@ -562,7 +562,7 @@ class MemaoViewModel(
                 if(state.accountId!=draft.accountId)return@launch
                 clearEditor()
                 if(shellState.page==UiPage.SEARCH)search.close()
-                if(memo.archived)archive.revealMemo(memo) else notes.revealMemo(memo)
+                if(memo.archived)archive.notifySaved(memo,reveal=draft.isNew) else notes.notifySaved(memo,reveal=draft.isNew)
                 shellState=shellState.copy(page=if(memo.archived)UiPage.ARCHIVE else UiPage.NOTES)
             }catch(error:Exception) {
                 if(error is CancellationException)throw error

@@ -201,10 +201,13 @@ abstract class MemoListViewModel(
         }
     }
 
-    fun revealMemo(memo: Memo) {
+    fun notifySaved(memo: Memo, reveal: Boolean) {
         noticeJob?.cancel()
         noticeJob = viewModelScope.launch { delay(2000); state = state.copy(savedNotice = false) }
-        state = if (DomainRules.matches(memo, query)) state.copy(memoToReveal = memo.name, savedNotice = true) else state.copy(savedNotice = true)
+        state = state.copy(
+            memoToReveal = memo.name.takeIf { reveal && DomainRules.matches(memo, query) },
+            savedNotice = true,
+        )
     }
 
     fun completeMemoReveal(name: String) {
