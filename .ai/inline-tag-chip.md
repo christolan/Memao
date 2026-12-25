@@ -1,6 +1,6 @@
 # 行内标签胶囊
 
-正文里的标签在 `MemoMarkdown`（`app/src/main/java/com/xiaojiwei/memao/ui/Markdown.kt`）中通过 `inlineContent` 渲染为行内胶囊，对应设计稿 `design/Memao_v2.pen` 里的 `Inline Tag`。
+正文里的标签在 `MemoMarkdown`（`app/src/main/java/com/xiaojiwei/memao/ui/Markdown.kt`）中通过 `inlineContent` 渲染为行内胶囊，对应设计稿 `design/Memao_v2.fig` 里的 `Inline Tag`。
 
 ## 约定
 

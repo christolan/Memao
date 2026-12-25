@@ -1,6 +1,6 @@
 # 顶栏标题胶囊
 
-左上角的标题胶囊在 `TitleCapsule`（`app/src/main/java/com/xiaojiwei/memao/ui/Components.kt`）中实现。返回顶部状态对应设计稿 `design/Memao_v2.pen` 的 `笔记 · 返回顶部 · Back To Top` 和 `笔记 · 返回顶部 · Dark`，动效说明在 `动效说明 · Motion` 的「下滑后 · 返回顶部」。
+左上角的标题胶囊在 `TitleCapsule`（`app/src/main/java/com/xiaojiwei/memao/ui/Components.kt`）中实现。返回顶部状态对应设计稿 `design/Memao_v2.fig` 的 `笔记 · 返回顶部 · Back To Top` 和 `笔记 · 返回顶部 · Dark`，动效说明在 `动效说明 · Motion` 的「下滑后 · 返回顶部」。
 
 ## 约定
 
