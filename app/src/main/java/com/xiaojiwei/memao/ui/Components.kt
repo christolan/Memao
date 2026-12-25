@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.xiaojiwei.memao.R
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 import com.xiaojiwei.memao.ui.theme.MmCorner
@@ -104,11 +105,41 @@ fun MmField(
     var focused by remember { mutableStateOf(false) }
     Column(modifier) {
         if(label.isNotBlank()){Text(label,color=c.secondary,style=MaterialTheme.typography.bodySmall);Spacer(Modifier.height(8.dp))}
-        Row(Modifier.fillMaxWidth().border(1.dp,if(error!=null)c.danger else if(focused)c.action.focus else c.divider,shape).padding(start=if(leading==null)12.dp else 4.dp,end=4.dp),verticalAlignment=Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth()
+                .clip(shape)
+                .background(c.background)
+                .border(if (focused && error == null) 1.5.dp else 1.dp, if (error != null) c.danger else if (focused) c.action.focus else c.divider, shape)
+                .padding(start = if (leading == null) 12.dp else 4.dp, end = if (trailing == null) 12.dp else 4.dp),
+            verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top,
+        ) {
             leading?.invoke()
-            BasicTextField(value,onValueChange,modifier=Modifier.weight(1f).heightIn(min=46.dp).then(if(inputTag!=null)Modifier.testTag(inputTag)else Modifier).then(inputModifier).onFocusChanged {focused=it.isFocused}.padding(vertical=10.dp),
-                textStyle=MaterialTheme.typography.bodyMedium.copy(color=c.ink),singleLine=singleLine,enabled=enabled,visualTransformation=visualTransformation,keyboardOptions=keyboardOptions,keyboardActions=keyboardActions,cursorBrush=SolidColor(c.ink),
-                decorationBox={inner -> Box(contentAlignment=Alignment.CenterStart) {if(value.isEmpty())Text(placeholder,color=c.secondary,fontSize=14.sp);inner()}})
+            BasicTextField(
+                value,
+                onValueChange,
+                modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                    .then(if (inputTag != null) Modifier.testTag(inputTag) else Modifier)
+                    .then(inputModifier)
+                    .onFocusChanged { focused = it.isFocused }
+                    .padding(vertical = 10.dp),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    color = c.ink,
+                    fontSize = 14.sp,
+                    lineHeight = 22.sp,
+                ),
+                singleLine = singleLine,
+                enabled = enabled,
+                visualTransformation = visualTransformation,
+                keyboardOptions = keyboardOptions,
+                keyboardActions = keyboardActions,
+                cursorBrush = SolidColor(c.ink),
+                decorationBox = { inner ->
+                    Box(contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart) {
+                        if (value.isEmpty()) Text(placeholder, color = c.secondary, fontSize = 14.sp, lineHeight = 22.sp)
+                        inner()
+                    }
+                },
+            )
             trailing?.invoke()
         }
         if(error!=null){Spacer(Modifier.height(6.dp));Text(error,color=c.danger,style=MaterialTheme.typography.bodySmall)}
@@ -324,14 +355,163 @@ fun MmEmpty(title: String, message: String, modifier: Modifier = Modifier, icon:
 }
 
 @Composable
-fun MmDialog(title: String, message: String = "", onDismiss: () -> Unit, actions: @Composable RowScope.() -> Unit, body: @Composable ColumnScope.() -> Unit = {}) {
-    val c=LocalMemaoColors.current
-    Dialog(onDismissRequest=onDismiss) {
-        Column(Modifier.widthIn(max=460.dp).fillMaxWidth().clip(MmCorner.panel).background(c.background).border(1.dp,c.divider,MmCorner.panel).padding(24.dp).verticalScroll(rememberScrollState())) {
-            Text(title,color=c.ink,style=MaterialTheme.typography.headlineSmall)
-            if(message.isNotBlank()){Spacer(Modifier.height(12.dp));Text(message,color=c.secondary,style=MaterialTheme.typography.bodySmall)}
-            body();Spacer(Modifier.height(20.dp))
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically,content=actions)
+fun DialogHeaderAction(
+    label: String,
+    onClick: () -> Unit,
+    danger: Boolean = false,
+    enabled: Boolean = true,
+) {
+    val c = LocalMemaoColors.current
+    Box(
+        Modifier.heightIn(min = 32.dp)
+            .alpha(if (enabled) 1f else .4f)
+            .clip(MmCorner.widget)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            color = if (danger) c.danger else c.secondary,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun DialogActionButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    primary: Boolean = false,
+    danger: Boolean = false,
+    enabled: Boolean = true,
+) {
+    val c = LocalMemaoColors.current
+    val shape = MmCorner.widget
+    val surface = when {
+        !enabled -> Modifier.background(c.soft)
+        danger -> Modifier.background(c.dangerFill)
+        primary -> Modifier.background(c.action.fill)
+        else -> Modifier.background(c.soft).border(1.dp, c.divider, shape)
+    }
+    val foreground = when {
+        !enabled -> c.secondary
+        danger -> c.onDanger
+        primary -> c.action.content
+        else -> c.ink
+    }
+    Box(
+        modifier.heightIn(min = 44.dp)
+            .alpha(if (enabled) 1f else .65f)
+            .clip(shape)
+            .then(surface)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            color = foreground,
+            fontSize = 14.sp,
+            fontWeight = if (primary || danger) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+fun MmDialog(
+    title: String,
+    message: String = "",
+    onDismiss: () -> Unit,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    cancelLabel: String = "取消",
+    danger: Boolean = false,
+    confirmEnabled: Boolean = true,
+    maxWidth: Dp = 400.dp,
+    headerAction: (@Composable () -> Unit)? = null,
+    body: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    val c = LocalMemaoColors.current
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Column(
+            Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
+                .widthIn(max = maxWidth)
+                .fillMaxWidth()
+                .imePadding()
+                .memaoFloatingGlass(MmCorner.panel)
+                .padding(16.dp),
+        ) {
+            Column(
+                Modifier.fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp, end = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            title,
+                            Modifier.weight(1f),
+                            color = c.ink,
+                            fontSize = 18.sp,
+                            lineHeight = 26.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        headerAction?.invoke()
+                    }
+                    if (message.isNotBlank()) {
+                        Text(
+                            message,
+                            color = c.secondary,
+                            fontSize = 14.sp,
+                            lineHeight = 22.sp,
+                        )
+                    }
+                }
+                if (body != null) {
+                    Spacer(Modifier.height(16.dp))
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        content = body,
+                    )
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DialogActionButton(
+                    label = cancelLabel,
+                    onClick = onDismiss,
+                    modifier = Modifier.weight(1f),
+                )
+                DialogActionButton(
+                    label = confirmLabel,
+                    onClick = onConfirm,
+                    modifier = Modifier.weight(1f),
+                    primary = !danger,
+                    danger = danger,
+                    enabled = confirmEnabled,
+                )
+            }
         }
     }
 }

@@ -290,8 +290,16 @@ internal fun MemoRow(memo:Memo,selected:Boolean,audio:AudioState,vm:MemaoViewMod
             AttachmentList(memo.attachments.map(vm::media),audio,{vm.loadMedia(it)},{vm.loadMedia(it,true)},vm.audio::seekTo,onGallery,feedLayout=true)
         }
     }
-    if(deleting)MmDialog("删除这条笔记？","这条笔记、关联附件和所有评论及回复都会被删除。",onDismiss={deleting=false},
-        actions={MmButton("取消",{deleting=false});MmButton("删除笔记",{deleting=false;vm.deleteMemo(memo)},danger=true)})
+    if (deleting) {
+        MmDialog(
+            title = "删除这条笔记？",
+            message = "这条笔记、关联附件和所有评论及回复都会被删除。",
+            onDismiss = { deleting = false },
+            confirmLabel = "删除笔记",
+            danger = true,
+            onConfirm = { deleting = false; vm.deleteMemo(memo) },
+        )
+    }
 }
 
 @Composable
@@ -352,8 +360,16 @@ private fun DraftRow(draft:Draft,selected:Boolean,enabled:Boolean,onClick:()->Un
         }
         draft.error?.let {Text(it,color=c.danger,style=MaterialTheme.typography.bodySmall)}
     }
-    if(deleting)MmDialog("删除这份草稿？","这份草稿及其未被其他内容使用的附件将被删除。",onDismiss={deleting=false},
-        actions={MmButton("取消",{deleting=false});MmButton("删除草稿",{deleting=false;onDelete()},danger=true)})
+    if (deleting) {
+        MmDialog(
+            title = "删除这份草稿？",
+            message = "这份草稿及其未被其他内容使用的附件将被删除。",
+            onDismiss = { deleting = false },
+            confirmLabel = "删除草稿",
+            danger = true,
+            onConfirm = { deleting = false; onDelete() },
+        )
+    }
 }
 
 @Composable

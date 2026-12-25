@@ -1,6 +1,7 @@
 package com.xiaojiwei.memao.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -9,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
@@ -16,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.model.Account
@@ -210,10 +213,62 @@ fun AccountsPage(vm:MemaoViewModel,modifier:Modifier=Modifier) {
             }
         }
     }
-    deleting?.let {account ->
-        MmDialog("删除本地账号？","将清理这个账号在本机的数据，包括登录凭据、缓存、${deleteDraftCount?.let {it.toString()+" 份"}?:"所有"}未发送草稿及其图片、音频附件。不影响服务端账号、笔记或其他账号的数据。",
-            onDismiss={deleting=null},
-            actions={MmButton("取消",{deleting=null});MmButton("删除账号",{deleting=null;vm.removeAccount(account)},danger=true,enabled=deleteDraftCount!=null)},
-            body={Spacer(Modifier.height(16.dp));Text(account.displayName,color=c.ink,style=MaterialTheme.typography.titleMedium);Text(account.serverUrl,color=c.secondary,style=MaterialTheme.typography.bodySmall)})
+    deleting?.let { account ->
+        MmDialog(
+            title = "删除本地账号？",
+            message = "将清理这个账号在本机的数据，包括登录凭据、缓存、${deleteDraftCount?.let { "$it 份" } ?: "所有"}未发送草稿及其图片、音频附件。不影响服务端账号、笔记或其他账号的数据。",
+            onDismiss = { deleting = null },
+            confirmLabel = "删除账号",
+            danger = true,
+            confirmEnabled = deleteDraftCount != null,
+            onConfirm = { deleting = null; vm.removeAccount(account) },
+        ) {
+            AccountSummaryCard(account)
+        }
+    }
+}
+
+@Composable
+private fun AccountSummaryCard(account: Account) {
+    val c = LocalMemaoColors.current
+    Row(
+        Modifier.fillMaxWidth()
+            .clip(MmCorner.widget)
+            .background(c.soft)
+            .border(1.dp, c.divider, MmCorner.widget)
+            .padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(36.dp).background(c.action.selected, MmCorner.circle),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                account.displayName.take(1).uppercase(),
+                color = c.action.selectedContent,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                account.displayName,
+                color = c.ink,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                account.serverUrl,
+                color = c.secondary,
+                fontSize = 12.sp,
+                lineHeight = 18.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }

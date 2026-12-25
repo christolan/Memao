@@ -214,8 +214,16 @@ fun EditorPage(
             })
         }
     }
-    removing?.let {item->MmDialog("移除附件？","此附件将从当前草稿中移除。",onDismiss={removing=null},
-        actions={MmButton("取消",{removing=null});MmButton("移除",{vm.removeAttachment(item.key);removing=null},danger=true)})}
+    removing?.let { item ->
+        MmDialog(
+            title = "移除附件？",
+            message = "此附件将从当前草稿中移除。",
+            onDismiss = { removing = null },
+            confirmLabel = "移除",
+            danger = true,
+            onConfirm = { vm.removeAttachment(item.key); removing = null },
+        )
+    }
 }
 
 @Composable

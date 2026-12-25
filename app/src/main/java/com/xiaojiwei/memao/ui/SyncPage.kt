@@ -92,14 +92,17 @@ internal fun SyncPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
     }
 
     deleteReview?.let { id ->
-        MmDialog("确认同步删除？", "这条笔记、关联附件和所有评论及回复都会被删除。",
-            onDismiss = { deleteReview = null }, actions = {
-                MmButton("取消", { deleteReview = null })
-                MmButton("继续删除", {
-                    deleteReview = null
-                    act { vm.repository.retryOperation(account.id, id, confirmMigratedDelete = true) }
-                }, danger = true)
-            })
+        MmDialog(
+            title = "确认同步删除？",
+            message = "这条笔记、关联附件和所有评论及回复都会被删除。",
+            onDismiss = { deleteReview = null },
+            confirmLabel = "继续删除",
+            danger = true,
+            onConfirm = {
+                deleteReview = null
+                act { vm.repository.retryOperation(account.id, id, confirmMigratedDelete = true) }
+            },
+        )
     }
 
     FloatingTopLayout(modifier.fillMaxSize(), topBar = {

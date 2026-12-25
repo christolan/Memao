@@ -85,10 +85,14 @@ internal fun TemplatesPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
         )
     }
     deleting?.let { template ->
-        MmDialog("删除这个模板？", "已经创建的小记不受影响。", onDismiss = { deleting = null }, actions = {
-            MmButton("取消", { deleting = null })
-            MmButton("删除模板", { deleting = null; vm.deleteTemplate(template) }, danger = true)
-        })
+        MmDialog(
+            title = "删除这个模板？",
+            message = "已经创建的小记不受影响。",
+            onDismiss = { deleting = null },
+            confirmLabel = "删除模板",
+            danger = true,
+            onConfirm = { deleting = null; vm.deleteTemplate(template) },
+        )
     }
 }
 
@@ -103,27 +107,44 @@ private fun TemplateEditorDialog(
     var name by remember(template?.id) { mutableStateOf(template?.name.orEmpty()) }
     var content by remember(template?.id) { mutableStateOf(template?.content.orEmpty()) }
     MmDialog(
-        if (template == null) "添加模板" else "编辑模板",
+        title = if (template == null) "添加模板" else "编辑模板",
         onDismiss = onDismiss,
-        actions = {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                if (template != null) MmButton("删除", { onDelete(template) }, danger = true)
-                else Spacer(Modifier.weight(1f))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MmButton("取消", onDismiss)
-                    MmButton(
-                        "保存",
-                        { onSave(NoteTemplate(template?.id ?: newUid(), name.trim(), content)) },
-                        primary = true,
-                        enabled = name.isNotBlank() && content.isNotBlank(),
-                    )
-                }
-            }
+        confirmLabel = "保存",
+        confirmEnabled = name.isNotBlank() && content.isNotBlank(),
+        maxWidth = 420.dp,
+        headerAction = template?.let { existing ->
+            { DialogHeaderAction("删除", onClick = { onDelete(existing) }, danger = true) }
         },
+        onConfirm = { onSave(NoteTemplate(template?.id ?: newUid(), name.trim(), content)) },
     ) {
-        MmField(name, { name = it }, "名称", Modifier.fillMaxWidth(), placeholder = "例如：每日回顾", inputTag = "templateName")
-        MmField(content, { content = it }, "内容", Modifier.fillMaxWidth(), placeholder = "写下模板正文", singleLine = false, inputTag = "templateContent")
-        Text("创建时会把 {YYYY} {MM} {DD} 替换为当天日期。", color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+        MmField(
+            value = name,
+            onValueChange = { name = it },
+            label = "名称",
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = "例如：每日回顾",
+            inputTag = "templateName",
+            shape = MmCorner.widget,
+        )
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            MmField(
+                value = content,
+                onValueChange = { content = it },
+                label = "内容",
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = "写下模板正文",
+                singleLine = false,
+                inputTag = "templateContent",
+                inputModifier = Modifier.heightIn(min = 104.dp),
+                shape = MmCorner.widget,
+            )
+            Text(
+                "创建时会把 {YYYY} {MM} {DD} 替换为当天日期。",
+                color = colors.secondary,
+                fontSize = 12.sp,
+                lineHeight = 18.sp,
+            )
+        }
     }
 }
 
