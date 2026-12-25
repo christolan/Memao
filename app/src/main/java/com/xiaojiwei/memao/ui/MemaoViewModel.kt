@@ -36,7 +36,7 @@ data class MemaoUiState(
     val editor:Draft? = null,val preview:Boolean = false,val editorNew:Boolean = false,val editorUnchanged:Boolean = false,
     val loading:Boolean = false,val refreshing:Boolean = false,val busy:Boolean = false,
     val sending:Boolean = false,val importing:Boolean = false,val hasMore:Boolean = false,
-    val offline:Boolean = false,val error:String? = null,val message:String? = null,
+    val offline:Boolean = false,val error:String? = null,val message:String? = null,val messageId:Long = 0L,
     val saveError:String? = null,val saving:Boolean = false,val preparingMemo:String? = null,
     val files:Map<String,File> = emptyMap(),val loadingFiles:Set<String> = emptySet(),
     val cache:CacheReport? = null,
@@ -54,6 +54,8 @@ class MemaoViewModel(
 ) : ViewModel() {
     internal val appUpdate by lazy { AppUpdate.get(context.applicationContext) }
     private var shellState by mutableStateOf(MemaoUiState())
+    private var nextMessageId = 0L
+    private fun MemaoUiState.withMessage(message:String) = copy(message=message,messageId=++nextMessageId)
     private val cacheSettings=CacheSettingsController(
         scope=viewModelScope,
         readCache=repository::cacheReport,
@@ -62,9 +64,10 @@ class MemaoViewModel(
             cache=cache.report,cacheLoading=cache.loading,cacheClearing=cache.clearing,
             cacheReadError=cache.readError,cacheClearError=cache.clearError,
         )},
-        onCleared={notifyCurrentSession->shellState=shellState.copy(
-            files=emptyMap(),message=if(notifyCurrentSession&&shellState.page!=UiPage.SETTINGS)"已清理普通缓存，草稿及附件完整保留。" else shellState.message,
-        )},
+        onCleared={notifyCurrentSession->
+            val base=shellState.copy(files=emptyMap())
+            shellState=if(notifyCurrentSession&&shellState.page!=UiPage.SETTINGS) base.withMessage("已清理普通缓存，草稿及附件完整保留。") else base
+        },
     )
     // The shell survives configuration changes and owns the page ViewModels' lifetime.
     // Clearing its store cancels all page collectors and in-flight work before repository close.
@@ -193,8 +196,8 @@ class MemaoViewModel(
                 val account=connect(editing)
                 repository.requestSync()
                 if(editing!=null||accountEditSource==UiPage.ACCOUNTS) {
-                    shellState=shellState.copy(pendingAuthentication=null,page=accountEditSource,loginError=null,
-                        message=if(account.id==editing?.id)"账号已保存" else "已新增服务器账号")
+                    shellState=shellState.copy(pendingAuthentication=null,page=accountEditSource,loginError=null)
+                        .withMessage(if(account.id==editing?.id)"账号已保存" else "已新增服务器账号")
                     return@launch
                 }
                 cancelMemoRequest()
@@ -242,7 +245,7 @@ class MemaoViewModel(
             try {
                 if(state.accountId==account.id){cancelMemoRequest();clearEditor();audio.stop()}
                 repository.removeAccount(account.id)
-                shellState=shellState.copy(message="已清理该账号的本地数据，服务端数据未改变。")
+                shellState=shellState.withMessage("已清理该账号的本地数据，服务端数据未改变。")
             }catch(e:Exception){report(e)}
         }
     }
@@ -352,13 +355,13 @@ class MemaoViewModel(
     }
     fun saveTemplate(template:NoteTemplate) {
         viewModelScope.launch {
-            try {repository.putTemplate(template);shellState=shellState.copy(message="模板已保存")}
+            try {repository.putTemplate(template);shellState=shellState.withMessage("模板已保存")}
             catch(e:Exception){report(e)}
         }
     }
     fun deleteTemplate(template:NoteTemplate) {
         viewModelScope.launch {
-            try {repository.deleteTemplate(template.id);shellState=shellState.copy(message="已删除模板")}
+            try {repository.deleteTemplate(template.id);shellState=shellState.withMessage("已删除模板")}
             catch(e:Exception){report(e)}
         }
     }
@@ -578,7 +581,7 @@ class MemaoViewModel(
             try {
                 repository.deleteDraft(draft.accountId,draft.id)
                 if(state.editor?.id==draft.id)clearEditor()
-                shellState=shellState.copy(message="已删除草稿")
+                shellState=shellState.withMessage("已删除草稿")
             }catch(e:Exception){report(e)}
         }
     }
@@ -602,7 +605,7 @@ class MemaoViewModel(
                 if(editorId!=null)flushEditorOrThrow()
                 action(id)
                 if(state.accountId==id) {
-                    shellState=shellState.copy(message=message)
+                    shellState=shellState.withMessage(message)
                 }
             }catch(e:Exception){if(state.accountId==id)report(e)}
             finally {if(state.accountId==id)shellState=shellState.copy(busy=false)}
@@ -640,7 +643,7 @@ class MemaoViewModel(
     }
     fun dismissMessage(){shellState=shellState.copy(message=null)}
     fun dismissError(){shellState=shellState.copy(error=null);currentList?.dismissError()}
-    fun notify(message:String){shellState=shellState.copy(message=message)}
+    fun notify(message:String){shellState=shellState.withMessage(message)}
     fun showGallery(items:List<MediaDisplay>,index:Int){shellState=shellState.copy(gallery=items to index)}
     fun closeGallery(){shellState=shellState.copy(gallery=null)}
     fun consumeEditorFocus(id:String):Boolean {

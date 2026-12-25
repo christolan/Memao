@@ -4,10 +4,19 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,16 +25,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -134,16 +151,18 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
                     onPick={template->templatesOpen=false;vm.newDraftFromTemplate(template)},
                     onManage={templatesOpen=false;vm.navigate(UiPage.SETTINGS)},
                 )
-                s.message?.let { message ->
-                    MessageNotice(
-                        message, vm::dismissMessage,
-                        Modifier.align(Alignment.BottomCenter).padding(bottom = dockClearance + 12.dp),
-                    )
-                    LaunchedEffect(message) {
-                        kotlinx.coroutines.delay(4500)
-                        vm.dismissMessage()
-                    }
+                val toastTopOffset = when {
+                    showDetail -> 70.dp
+                    s.page == UiPage.LOGIN && !vm.canLeaveLogin -> 16.dp
+                    else -> 56.dp
                 }
+                MessageNotice(
+                    message = s.message,
+                    messageId = s.messageId,
+                    onDismiss = vm::dismissMessage,
+                    modifier = Modifier.align(Alignment.TopCenter)
+                        .padding(top = toastTopOffset, start = 16.dp, end = 16.dp),
+                )
                 if(gallery!=null) {
                     val current=gallery
                     val items=current.first.map {it.copy(file=s.files[it.key]?:it.file,loading=it.key in s.loadingFiles)}
@@ -218,16 +237,90 @@ private tailrec fun activityOf(context:Context):Activity?=when(context) {
     else->null
 }
 
+private const val ToastEnterMillis = 200
+private const val ToastExitMillis = 150
+private const val ToastShortDurationMillis = 2200L
+private const val ToastLongDurationMillis = 3200L
+private const val ToastLongThresholdChars = 12
+private val ToastMinWidth = 88.dp
+private val ToastMaxWidth = 340.dp
+private val ToastMinHeight = 40.dp
+private val ToastEnterOffset = 12.dp
+private val ToastExitOffset = 8.dp
+private val ToastDismissSwipeDistance = 24.dp
+
 @Composable
-internal fun MessageNotice(message: String, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+internal fun MessageNotice(
+    message: String?,
+    messageId: Long,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val c = LocalMemaoColors.current
-    Row(
-        modifier.padding(horizontal = 20.dp, vertical = 20.dp).clip(MmCorner.row)
-            .background(c.soft).padding(start = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val density = LocalDensity.current
+    val enterOffsetPx = with(density) { ToastEnterOffset.roundToPx() }
+    val exitOffsetPx = with(density) { ToastExitOffset.roundToPx() }
+    val dismissSwipePx = with(density) { ToastDismissSwipeDistance.toPx() }
+    var displayed by remember { mutableStateOf("") }
+    if (message != null) displayed = message
+    var dragY by remember(messageId) { mutableFloatStateOf(0f) }
+
+    LaunchedEffect(message, messageId) {
+        if (message != null) {
+            kotlinx.coroutines.delay(
+                if (message.length > ToastLongThresholdChars) ToastLongDurationMillis else ToastShortDurationMillis,
+            )
+            onDismiss()
+        }
+    }
+
+    AnimatedVisibility(
+        visible = message != null,
+        modifier = modifier,
+        enter = fadeIn(tween(ToastEnterMillis, easing = FastOutSlowInEasing)) +
+            slideInVertically(tween(ToastEnterMillis, easing = FastOutSlowInEasing)) { -enterOffsetPx } +
+            scaleIn(tween(ToastEnterMillis, easing = FastOutSlowInEasing), initialScale = 0.96f),
+        exit = fadeOut(tween(ToastExitMillis, easing = FastOutSlowInEasing)) +
+            slideOutVertically(tween(ToastExitMillis, easing = FastOutSlowInEasing)) { -exitOffsetPx },
     ) {
-        Text(message, Modifier.weight(1f), color = c.ink, style = MaterialTheme.typography.bodySmall)
-        MmIconButton(MmIcon.CLOSE, "关闭提示", onClick = onDismiss)
+        Box(
+            Modifier.graphicsLayer { translationY = dragY }
+                .widthIn(min = ToastMinWidth, max = ToastMaxWidth)
+                .heightIn(min = ToastMinHeight)
+                .shadow(10.dp, MmCorner.card, clip = false, ambientColor = c.toastShadow, spotColor = c.toastShadow)
+                .shadow(2.dp, MmCorner.card, clip = false, ambientColor = c.toastShadowNear, spotColor = c.toastShadowNear)
+                .clip(MmCorner.card)
+                .background(c.strong)
+                .border(1.dp, c.toastRim, MmCorner.card)
+                .pointerInput(messageId) {
+                    detectVerticalDragGestures(
+                        onDragCancel = { dragY = 0f },
+                        onDragEnd = {
+                            if (dragY <= -dismissSwipePx) onDismiss()
+                            dragY = 0f
+                        },
+                        onVerticalDrag = { _, dragAmount ->
+                            dragY = (dragY + dragAmount).coerceAtMost(0f)
+                        },
+                    )
+                }
+                .clickable(onClickLabel = "关闭提示", onClick = onDismiss)
+                .testTag("messageToast")
+                .semantics { liveRegion = LiveRegionMode.Polite }
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                displayed,
+                color = c.onStrong,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

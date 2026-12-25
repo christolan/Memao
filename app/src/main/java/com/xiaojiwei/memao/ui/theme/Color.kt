@@ -47,6 +47,9 @@ data class MemaoColors(
     val glassShadow: Color = Color.Black.copy(alpha = .10f),
     val dangerFill: Color = danger,
     val onDanger: Color = Color.White,
+    val toastRim: Color = Color(0x1AFFFFFF),
+    val toastShadow: Color = Color(0x2E21201C),
+    val toastShadowNear: Color = Color(0x1F21201C),
 )
 
 val LightColors = MemaoColors(
@@ -117,6 +120,9 @@ val DarkColors = MemaoColors(
     glassContentBottom = Color(0xE6191918),
     glassFloating = Color(0xF7191918),
     dangerFill = Color(0xFFE5484D),
+    toastRim = Color(0x1421201C),
+    toastShadow = Color(0x66000000),
+    toastShadowNear = Color(0x4D000000),
 )
 
 val LocalMemaoColors = staticCompositionLocalOf { LightColors }
