@@ -6,8 +6,8 @@
 
 - 改版本号之前，先确认这次提交可以对外发布。
 - 推送会带上本地 main 上所有未推送的提交，推送前用 `git log origin/main..main` 过一遍。
-- 发版前在本地验证，不需要签名密钥：`./gradlew :app:testDebugUnitTest :app:assembleRelease`。签名配置只有在环境变量提供密钥文件和密码时才启用，本地产物是未签名的 APK。
-- 模拟器验收用的是 debug 包。CI 产出的签名包与验收包来自同一个提交，但产物本身默认没有在设备上验证过，汇报时要说明这一点。
+- 发版前在本地验证：不依赖 Release 密钥时运行 `./gradlew :app:testDebugUnitTest :app:assembleDebug`；构建签名 Release 包需要配置 `~/.android/keystores/memao/signing.properties`（对应同目录 `release.p12`）或 `MEMAO_RELEASE_*` 环境变量，缺签名配置时 `:app:assembleRelease` 会直接报错。
+- 模拟器验收用的是 Debug 包（包名 `com.xiaojiwei.memao.debug`，应用名 `MemaoDebug`，可与正式版共存）。CI 产出的签名包与验收包来自同一个提交，但产物本身默认没有在设备上验证过，汇报时要说明这一点。
 
 ## 验证方法
 

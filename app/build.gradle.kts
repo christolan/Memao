@@ -25,8 +25,8 @@ android {
         applicationId = "com.xiaojiwei.memao"
         minSdk = 33
         targetSdk = 37
-        versionCode = 73
-        versionName = "0.9.13"
+        versionCode = 74
+        versionName = "0.9.14"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments.putAll(
@@ -39,6 +39,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         release {
             optimization {
                 enable = true
@@ -67,29 +70,34 @@ private data class ReleaseSigning(
 )
 
 private fun loadReleaseSigning(): ReleaseSigning? {
-    val envStoreFile = System.getenv("MEMAO_STORE_FILE")
-        ?.takeIf { it.isNotBlank() }
-        ?.let { path -> file(path).takeIf { it.isFile } }
-    val envStorePassword = System.getenv("MEMAO_STORE_PASSWORD")?.takeIf { it.isNotBlank() }
-    val envKeyAlias = System.getenv("MEMAO_KEY_ALIAS")?.takeIf { it.isNotBlank() }
-    val envKeyPassword = System.getenv("MEMAO_KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+    val envStoreFile = providers.environmentVariable("MEMAO_RELEASE_STORE_FILE").orNull?.takeIf { it.isNotBlank() }
+    val envStorePassword = providers.environmentVariable("MEMAO_RELEASE_STORE_PASSWORD").orNull?.takeIf { it.isNotBlank() }
+    val envKeyAlias = providers.environmentVariable("MEMAO_RELEASE_KEY_ALIAS").orNull?.takeIf { it.isNotBlank() }
+    val envKeyPassword = providers.environmentVariable("MEMAO_RELEASE_KEY_PASSWORD").orNull?.takeIf { it.isNotBlank() }
     if (envStoreFile != null && envStorePassword != null && envKeyAlias != null && envKeyPassword != null) {
-        return ReleaseSigning(envStoreFile, envStorePassword, envKeyAlias, envKeyPassword)
+        val keystore = file(envStoreFile)
+        if (!keystore.isFile) {
+            throw GradleException("MEMAO_RELEASE_STORE_FILE does not exist: $envStoreFile")
+        }
+        return ReleaseSigning(keystore, envStorePassword, envKeyAlias, envKeyPassword)
     }
 
-    val keystoresDir = File(System.getProperty("user.home"), ".android/keystores")
-    val propsFile = File(keystoresDir, "maozi-release.properties")
+    val keystoreDir = File(providers.systemProperty("user.home").get(), ".android/keystores/memao")
+    val propsFile = File(keystoreDir, "signing.properties")
     if (!propsFile.isFile) return null
     val props = Properties().apply { propsFile.inputStream().use(::load) }
     val storeFile = props.getProperty("storeFile")?.takeIf { it.isNotBlank() }?.let(::File)
-        ?: File(keystoresDir, "maozi-release.jks")
+        ?: File(keystoreDir, "release.p12")
     val storePassword = props.getProperty("storePassword")?.takeIf { it.isNotBlank() } ?: return null
+    val keyAlias = props.getProperty("keyAlias")?.takeIf { it.isNotBlank() } ?: "memao"
     val keyPassword = props.getProperty("keyPassword")?.takeIf { it.isNotBlank() } ?: storePassword
     if (!storeFile.isFile) return null
-    return ReleaseSigning(storeFile, storePassword, "memao", keyPassword)
+    return ReleaseSigning(storeFile, storePassword, keyAlias, keyPassword)
 }
 
-loadReleaseSigning()?.let { releaseSigning ->
+private val releaseSigning = loadReleaseSigning()
+
+if (releaseSigning != null) {
     android {
         signingConfigs {
             create("release") {
@@ -98,12 +106,30 @@ loadReleaseSigning()?.let { releaseSigning ->
                 keyAlias = releaseSigning.keyAlias
                 keyPassword = releaseSigning.keyPassword
                 storeType = "PKCS12"
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
         buildTypes {
             release {
                 signingConfig = signingConfigs.getByName("release")
             }
+        }
+    }
+} else {
+    tasks.matching {
+        it.name == "preReleaseBuild" ||
+            it.name == "assembleRelease" ||
+            it.name == "packageRelease" ||
+            it.name == "bundleRelease" ||
+            it.name == "signReleaseBundle"
+    }.configureEach {
+        doFirst {
+            throw GradleException(
+                "Missing release signing config. Configure ~/.android/keystores/memao/signing.properties " +
+                    "or set MEMAO_RELEASE_* environment variables.",
+            )
         }
     }
 }

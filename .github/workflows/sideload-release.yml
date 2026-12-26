@@ -1,10 +1,10 @@
 # Versioned signed sideload releases for version changes pushed to main.
 #
 # Repository Actions secrets this workflow reads (names only):
-#   MEMAO_KEYSTORE_BASE64
-#   MEMAO_STORE_PASSWORD
-#   MEMAO_KEY_ALIAS
-#   MEMAO_KEY_PASSWORD
+#   MEMAO_RELEASE_KEYSTORE_BASE64
+#   MEMAO_RELEASE_STORE_PASSWORD
+#   MEMAO_RELEASE_KEY_ALIAS
+#   MEMAO_RELEASE_KEY_PASSWORD
 #
 # AGP 9.4 requires JDK 17 or newer and SDK Build Tools 36.0.0. This repository
 # pins the Gradle daemon toolchain to JDK 25, so the job uses Temurin 25.
@@ -87,14 +87,14 @@ jobs:
 
       - name: Require signing secrets
         env:
-          MEMAO_KEYSTORE_BASE64: ${{ secrets.MEMAO_KEYSTORE_BASE64 }}
-          MEMAO_STORE_PASSWORD: ${{ secrets.MEMAO_STORE_PASSWORD }}
-          MEMAO_KEY_ALIAS: ${{ secrets.MEMAO_KEY_ALIAS }}
-          MEMAO_KEY_PASSWORD: ${{ secrets.MEMAO_KEY_PASSWORD }}
+          MEMAO_RELEASE_KEYSTORE_BASE64: ${{ secrets.MEMAO_RELEASE_KEYSTORE_BASE64 }}
+          MEMAO_RELEASE_STORE_PASSWORD: ${{ secrets.MEMAO_RELEASE_STORE_PASSWORD }}
+          MEMAO_RELEASE_KEY_ALIAS: ${{ secrets.MEMAO_RELEASE_KEY_ALIAS }}
+          MEMAO_RELEASE_KEY_PASSWORD: ${{ secrets.MEMAO_RELEASE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           missing=0
-          for name in MEMAO_KEYSTORE_BASE64 MEMAO_STORE_PASSWORD MEMAO_KEY_ALIAS MEMAO_KEY_PASSWORD; do
+          for name in MEMAO_RELEASE_KEYSTORE_BASE64 MEMAO_RELEASE_STORE_PASSWORD MEMAO_RELEASE_KEY_ALIAS MEMAO_RELEASE_KEY_PASSWORD; do
             if [ -z "${!name}" ]; then
               echo "Missing GitHub Actions secret: ${name}"
               missing=1
@@ -106,23 +106,27 @@ jobs:
 
       - name: Decode release keystore
         env:
-          MEMAO_KEYSTORE_BASE64: ${{ secrets.MEMAO_KEYSTORE_BASE64 }}
+          MEMAO_RELEASE_KEYSTORE_BASE64: ${{ secrets.MEMAO_RELEASE_KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
-          keystore="${RUNNER_TEMP}/memao-release.jks"
-          printf '%s' "${MEMAO_KEYSTORE_BASE64}" | tr -d '[:space:]' | base64 -d > "${keystore}"
-          if [ ! -s "${keystore}" ]; then
-            echo "Decoded keystore is empty."
-            exit 1
-          fi
-          chmod 600 "${keystore}"
+          umask 077
+          keystore="${RUNNER_TEMP}/memao-release.p12"
+          printf '%s' "${MEMAO_RELEASE_KEYSTORE_BASE64}" | tr -d '[:space:]' | base64 -d > "${keystore}"
+          python3 - "${keystore}" <<'PY'
+          import pathlib, sys
+          path = pathlib.Path(sys.argv[1])
+          data = path.read_bytes()
+          if len(data) < 128 or data[0] != 0x30:
+              sys.exit("Decoded MEMAO_RELEASE_KEYSTORE_BASE64 is not a valid PKCS#12 keystore.")
+          print(f"Decoded PKCS#12 release keystore ({len(data)} bytes).")
+          PY
 
       - name: Assemble signed release
         env:
-          MEMAO_STORE_FILE: ${{ runner.temp }}/memao-release.jks
-          MEMAO_STORE_PASSWORD: ${{ secrets.MEMAO_STORE_PASSWORD }}
-          MEMAO_KEY_ALIAS: ${{ secrets.MEMAO_KEY_ALIAS }}
-          MEMAO_KEY_PASSWORD: ${{ secrets.MEMAO_KEY_PASSWORD }}
+          MEMAO_RELEASE_STORE_FILE: ${{ runner.temp }}/memao-release.p12
+          MEMAO_RELEASE_STORE_PASSWORD: ${{ secrets.MEMAO_RELEASE_STORE_PASSWORD }}
+          MEMAO_RELEASE_KEY_ALIAS: ${{ secrets.MEMAO_RELEASE_KEY_ALIAS }}
+          MEMAO_RELEASE_KEY_PASSWORD: ${{ secrets.MEMAO_RELEASE_KEY_PASSWORD }}
         # Skip the configuration cache so signing passwords are not serialized into it.
         run: ./gradlew :app:assembleRelease --stacktrace --no-configuration-cache
 
@@ -311,4 +315,4 @@ jobs:
 
       - name: Remove decoded keystore
         if: always()
-        run: rm -f "${RUNNER_TEMP}/memao-release.jks"
+        run: rm -f "${RUNNER_TEMP}/memao-release.p12"

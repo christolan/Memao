@@ -18,3 +18,4 @@ local.properties
 /.ai/memos-acceptance.local.env
 *.jks
 *.keystore
+*.p12
