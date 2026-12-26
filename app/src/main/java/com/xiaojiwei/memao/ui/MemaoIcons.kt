@@ -59,7 +59,8 @@ enum class MmIcon(@param:DrawableRes val drawable: Int, val mirrorInRtl: Boolean
     PUBLIC(R.drawable.ic_lucide_globe),
     PROTECTED(R.drawable.ic_lucide_shield),
     CLEAR_CACHE(R.drawable.ic_lucide_eraser),
-    DRAFT_PROTECTED(R.drawable.ic_lucide_shield_check)
+    DRAFT_PROTECTED(R.drawable.ic_lucide_shield_check),
+    SPARKLES(R.drawable.ic_lucide_sparkles)
 }
 
 object MmIconSize {

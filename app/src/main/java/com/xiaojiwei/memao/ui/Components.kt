@@ -430,6 +430,7 @@ fun MmDialog(
     onDismiss: () -> Unit,
     confirmLabel: String,
     onConfirm: () -> Unit,
+    onCancel: () -> Unit = onDismiss,
     cancelLabel: String = "取消",
     danger: Boolean = false,
     confirmEnabled: Boolean = true,
@@ -500,7 +501,7 @@ fun MmDialog(
             ) {
                 DialogActionButton(
                     label = cancelLabel,
-                    onClick = onDismiss,
+                    onClick = onCancel,
                     modifier = Modifier.weight(1f),
                 )
                 DialogActionButton(

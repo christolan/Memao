@@ -66,7 +66,7 @@ fun SettingsPage(vm:MemaoViewModel,modifier:Modifier=Modifier,bottomClearance:Dp
             updater.confirm(confirmation::launch)
         }
     }
-    SettingsContent(vm.state,vm::setTheme,vm::setPalette,{vm.navigate(UiPage.ACCOUNTS)},vm::loadCache,vm::clearCache,modifier,onArchive={vm.navigate(UiPage.ARCHIVE)},onTemplates={vm.navigate(UiPage.TEMPLATES)},sync={SyncSettingsEntry(vm)},bottomClearance=bottomClearance) {
+    SettingsContent(vm.state,vm::setTheme,vm::setPalette,{vm.navigate(UiPage.ACCOUNTS)},vm::loadCache,vm::clearCache,modifier,onArchive={vm.navigate(UiPage.ARCHIVE)},onTemplates={vm.navigate(UiPage.TEMPLATES)},onAiSettings={vm.navigate(UiPage.AI_SETTINGS)},sync={SyncSettingsEntry(vm)},bottomClearance=bottomClearance) {
         SettingsUpdate(
             installedVersion = updater.installedVersionName,
             state = state,
@@ -97,6 +97,7 @@ fun SettingsContent(
     modifier:Modifier=Modifier,
     onArchive: (() -> Unit)? = null,
     onTemplates: (() -> Unit)? = null,
+    onAiSettings: (() -> Unit)? = null,
     sync:@Composable ()->Unit={},
     bottomClearance:Dp=0.dp,
     appUpdate:(@Composable ()->Unit)?=null,
@@ -136,13 +137,22 @@ fun SettingsContent(
                     }
                 }
 
-                if (onTemplates != null) {
-                    SettingsHeading("模板", Modifier.padding(top = 6.dp))
+                if (onTemplates != null || onAiSettings != null) {
+                    SettingsHeading("写作辅助", Modifier.padding(top = 6.dp))
                     SettingsGroup {
-                        SettingsLinkRow(
-                            "笔记模板", if (s.templates.isEmpty()) "" else "${s.templates.size} 个模板",
-                            "settingsTemplates", onTemplates,
-                        )
+                        if (onTemplates != null) {
+                            SettingsLinkRow(
+                                "笔记模板", if (s.templates.isEmpty()) "" else "${s.templates.size} 个模板",
+                                "settingsTemplates", onTemplates,
+                            )
+                        }
+                        if (onTemplates != null && onAiSettings != null) MmRule()
+                        if (onAiSettings != null) {
+                            SettingsLinkRow(
+                                "AI 排版", s.aiConfig.summary,
+                                "settingsAiPolish", onAiSettings,
+                            )
+                        }
                     }
                 }
 

@@ -15,6 +15,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
+import com.xiaojiwei.memao.ai.AiConfig
+import com.xiaojiwei.memao.ai.AiConfigStore
+import com.xiaojiwei.memao.ai.AiPolishClient
+import com.xiaojiwei.memao.ai.AiPolishException
+import com.xiaojiwei.memao.ai.AiProvider
+import com.xiaojiwei.memao.ai.DEEPSEEK_BASE_URL
+import com.xiaojiwei.memao.ai.DEEPSEEK_MODEL
+import com.xiaojiwei.memao.ai.WordDiff
 import com.xiaojiwei.memao.domain.MemaoRepository
 import com.xiaojiwei.memao.domain.DomainRules
 import com.xiaojiwei.memao.media.ForegroundAudio
@@ -26,7 +34,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
 
-enum class UiPage(val title:String) { NOTES("笔记"), SEARCH("搜索"), DRAFTS("草稿"), ARCHIVE("归档"), SETTINGS("设置"), TEMPLATES("笔记模板"), SYNC("同步管理"), ACCOUNTS("服务器账号"), LOGIN("连接服务器") }
+enum class UiPage(val title:String) { NOTES("笔记"), SEARCH("搜索"), DRAFTS("草稿"), ARCHIVE("归档"), SETTINGS("设置"), TEMPLATES("笔记模板"), AI_SETTINGS("AI 排版"), SYNC("同步管理"), ACCOUNTS("服务器账号"), LOGIN("连接服务器") }
 
 data class MemaoUiState(
     val accounts:List<Account> = emptyList(), val accountId:String? = null,
@@ -44,6 +52,8 @@ data class MemaoUiState(
     val cacheReadError:String? = null,val cacheClearError:String? = null,
     val loginError:String? = null,val pendingAuthentication:Account? = null,
     val templates:List<NoteTemplate> = emptyList(),
+    val aiConfig:AiConfig = AiConfig(),
+    val aiPolish:AiPolishState? = null,
     val gallery:Pair<List<MediaDisplay>,Int>? = null,
 ) {
     val account:Account? get()=accounts.find {it.id==accountId}
@@ -53,7 +63,9 @@ class MemaoViewModel(
     val repository:MemaoRepository, context:Context, private val saved:SavedStateHandle, private val ownsRepository:Boolean=true,
 ) : ViewModel() {
     internal val appUpdate by lazy { AppUpdate.get(context.applicationContext) }
-    private var shellState by mutableStateOf(MemaoUiState())
+    private val aiConfigStore = AiConfigStore(context.applicationContext)
+    private val aiPolishClient = AiPolishClient()
+    private var shellState by mutableStateOf(MemaoUiState(aiConfig = aiConfigStore.config.value))
     private var nextMessageId = 0L
     private fun MemaoUiState.withMessage(message:String) = copy(message=message,messageId=++nextMessageId)
     private val cacheSettings=CacheSettingsController(
@@ -116,6 +128,9 @@ class MemaoViewModel(
     private var previewSelection by mutableStateOf<TextRange?>(null)
     private var editorInputObserver:Job?=null
     private var autosave:Job?=null
+    private var aiPolishJob:Job?=null
+    private var aiPolishSession=0L
+    private var aiSettingsReturnDraft:Pair<String,String>?=null
     private var memoLoadJob:Job?=null
     private var memoRequestId=0L
     private var editorBaseline:Draft?=null
@@ -146,6 +161,7 @@ class MemaoViewModel(
         viewModelScope.launch {repository.accounts.collect {shellState=shellState.copy(accounts=it)}}
         viewModelScope.launch {repository.settings.collect {shellState=shellState.copy(settings=it)}}
         viewModelScope.launch {repository.templates.collect {shellState=shellState.copy(templates=it)}}
+        viewModelScope.launch {aiConfigStore.config.collect {shellState=shellState.copy(aiConfig=it)}}
         viewModelScope.launch {
             repository.activeAccountId.collectLatest {id ->
                 if(id!=state.accountId) {
@@ -403,12 +419,14 @@ class MemaoViewModel(
 
     private fun clearEditor() {
         autosave?.cancel()
+        aiPolishJob?.cancel()
+        aiPolishJob=null
         editorInputObserver?.cancel()
         shellState.editor?.id?.let { saved.remove<Boolean>("focused:$it") }
         editorInput=null
         previewSelection=null
         editorBaseline=null;savedEditor=null;editorSession++;discardUnchangedEditor=false
-        shellState=shellState.copy(editor=null,preview=false,saveError=null,saving=false)
+        shellState=shellState.copy(editor=null,preview=false,saveError=null,saving=false,aiPolish=null)
     }
     fun togglePreview() {
         val input=editorInput?:return
@@ -462,16 +480,15 @@ class MemaoViewModel(
     private suspend fun flushEditorOrThrow(){if(!flushEditor())throw IllegalStateException(state.saveError?:"本地保存失败")}
     fun retrySave(){viewModelScope.launch {flushEditor()}}
     fun flushOnStop(){if(!state.sending&&!state.importing)viewModelScope.launch {flushEditor()}}
-    private fun leaveEditor(after:suspend ()->Unit) {
+    private fun leaveEditor(notifyDraftSaved:Boolean=false,after:suspend ()->Unit) {
         if(state.sending||state.importing)return
         cancelMemoRequest()
         val requestId=memoRequestId
         val accountId=state.accountId
         viewModelScope.launch {
             autosave?.cancel()
+            var draftSaved=false
             val left=saveMutex.withLock {
-                // Keep saving, optional cleanup and clearing the editor in one critical section:
-                // a queued autosave/background flush must not recreate a just-discarded copy.
                 while(true) {
                     if(requestId!=memoRequestId||state.accountId!=accountId)return@withLock false
                     if(!flushEditorLocked())return@withLock false
@@ -479,7 +496,8 @@ class MemaoViewModel(
                     val current=currentEditor()
                     if(current!=null&&current!=savedEditor)continue
                     val baseline=editorBaseline
-                    if(current!=null&&baseline!=null&&discardUnchangedEditor&&current.hasSameContentAs(baseline)) {
+                    val shouldDiscard=current!=null&&baseline!=null&&discardUnchangedEditor&&current.hasSameContentAs(baseline)
+                    if(shouldDiscard) {
                         try {repository.discardUnchangedEdit(baseline,current)}
                         catch(e:Exception) {
                             if(e is CancellationException)throw e
@@ -487,15 +505,18 @@ class MemaoViewModel(
                             return@withLock false
                         }
                     }
-                    // Text entered during repository IO belongs to the user; save it before leaving.
                     if(currentEditor()!=current)continue
                     if(requestId!=memoRequestId||state.accountId!=accountId)return@withLock false
+                    draftSaved=notifyDraftSaved&&current!=null&&!current.empty&&!shouldDiscard
                     clearEditor()
                     break
                 }
                 true
             }
-            if(left)after()
+            if(left) {
+                if(draftSaved)shellState=shellState.withMessage("草稿已保存")
+                after()
+            }
         }
     }
     fun back() {
@@ -505,7 +526,20 @@ class MemaoViewModel(
         }
         val preparing=shellState.preparingMemo!=null
         cancelMemoRequest()
-        if(state.editor!=null)leaveEditor {}
+        if(state.editor!=null)leaveEditor(notifyDraftSaved=true) {}
+        else if(state.page==UiPage.AI_SETTINGS) {
+            val returnTarget=aiSettingsReturnDraft
+            aiSettingsReturnDraft=null
+            if(returnTarget!=null&&returnTarget.first==state.accountId) {
+                viewModelScope.launch {
+                    val draft=runCatching {repository.getDraft(returnTarget.first,returnTarget.second)}.getOrNull()
+                    if(draft!=null&&state.accountId==returnTarget.first) {
+                        shellState=shellState.copy(page=UiPage.NOTES,error=null,message=null)
+                        openDraft(draft)
+                    } else navigate(UiPage.SETTINGS)
+                }
+            } else navigate(UiPage.SETTINGS)
+        }
         else if(state.page==UiPage.SEARCH) {if(!preparing)closeSearch()}
         else if(state.page==UiPage.ARCHIVE&&!preparing)navigate(UiPage.SETTINGS)
         else if(state.page==UiPage.LOGIN||state.page==UiPage.ACCOUNTS||state.page==UiPage.SYNC||state.page==UiPage.TEMPLATES) {
@@ -514,6 +548,90 @@ class MemaoViewModel(
                 navigate(UiPage.LOGIN)
             } else navigate(UiPage.SETTINGS)
         }
+    }
+    fun requestAiPolish() {
+        if(state.sending||state.importing||state.preview)return
+        val current=currentEditor()?:return
+        if(current.content.isBlank())return
+        aiPolishJob?.cancel()
+        aiPolishJob=null
+        val endpoint=aiConfigStore.resolveEndpoint()
+        if(endpoint==null) {
+            shellState=shellState.copy(aiPolish=AiPolishState.Unconfigured)
+            return
+        }
+        val session=editorSession
+        val source=current.content
+        aiPolishSession=session
+        shellState=shellState.copy(aiPolish=AiPolishState.Loading)
+        aiPolishJob=viewModelScope.launch {
+            try {
+                val polished=aiPolishClient.polish(endpoint,source)
+                val normalizedSource=source.replace("\r\n","\n").replace("\r","\n")
+                val next=if(polished==normalizedSource) {
+                    AiPolishState.NoChange
+                } else {
+                    val chunks=withContext(Dispatchers.Default) {WordDiff.diff(normalizedSource,polished)}
+                    AiPolishState.Preview(normalizedSource,polished,chunks)
+                }
+                if(editorSession==session&&shellState.aiPolish==AiPolishState.Loading) {
+                    shellState=shellState.copy(aiPolish=next)
+                }
+            } catch(e:Exception) {
+                if(e is CancellationException)throw e
+                if(editorSession==session&&shellState.aiPolish==AiPolishState.Loading) {
+                    shellState=shellState.copy(aiPolish=AiPolishState.Error(readable(e)))
+                }
+            } finally {
+                if(editorSession==session)aiPolishJob=null
+            }
+        }
+    }
+    fun dismissAiPolish() {
+        aiPolishJob?.cancel()
+        aiPolishJob=null
+        shellState=shellState.copy(aiPolish=null)
+    }
+    fun applyAiPolish() {
+        val preview=shellState.aiPolish as? AiPolishState.Preview ?: return
+        if(editorSession!=aiPolishSession) {
+            dismissAiPolish()
+            return
+        }
+        val input=editorInput?:return
+        input.edit {
+            replace(0,length,preview.polished)
+            selection=TextRange(preview.polished.length)
+        }
+        dismissAiPolish()
+    }
+    fun openAiSettingsFromEditor() {
+        dismissAiPolish()
+        val returnTarget=currentEditor()?.let {it.accountId to it.id}
+        leaveEditor(notifyDraftSaved=false) {
+            aiSettingsReturnDraft=returnTarget
+            shellState=shellState.copy(page=UiPage.AI_SETTINGS,error=null,message=null)
+        }
+    }
+    fun saveAiConfig(provider:AiProvider,baseUrl:String,apiKeyInput:String,model:String,prompt:String) {
+        try {
+            aiConfigStore.save(provider,baseUrl,apiKeyInput,model,prompt)
+            shellState=shellState.withMessage("已保存 AI 排版配置")
+        } catch(e:Exception) { report(e) }
+    }
+    fun clearAiProvider(provider:AiProvider) {
+        try {
+            aiConfigStore.clearProvider(provider)
+            shellState=shellState.withMessage("已清除接口配置")
+        } catch(e:Exception) { report(e) }
+    }
+    suspend fun testAiConnection(provider:AiProvider,baseUrl:String,apiKeyInput:String,model:String):Result<Unit> = runCatching {
+        val key=apiKeyInput.trim().ifEmpty {aiConfigStore.savedApiKey(provider).orEmpty()}
+        if(key.isBlank())throw AiPolishException("请填写 API Key。")
+        val resolvedUrl=if(provider==AiProvider.DEEPSEEK) DEEPSEEK_BASE_URL else baseUrl.trim()
+        val resolvedModel=if(provider==AiProvider.DEEPSEEK) DEEPSEEK_MODEL else model.trim()
+        if(resolvedModel.isBlank())throw AiPolishException("请填写模型名称。")
+        aiPolishClient.testConnection(resolvedUrl,key,resolvedModel)
     }
     suspend fun prepareAttachmentImport():Boolean {
         val d=state.editor?:return false
@@ -656,6 +774,7 @@ class MemaoViewModel(
     private fun report(error:Throwable){if(error is CancellationException)throw error;shellState=shellState.copy(error=readable(error))}
     private fun readable(e:Throwable)=e.message?.takeIf {it.isNotBlank()}?:"操作失败，请重试。"
     override fun onCleared(){
+        aiPolishJob?.cancel()
         cacheSettings.close()
         runCatching {connection.unregisterNetworkCallback(networkCallback)}
         pageStore.clear()

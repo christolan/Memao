@@ -26,14 +26,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -183,17 +180,8 @@ fun EditorPage(
                     EditorToolbar(
                         preview = s.preview,
                         editable = editable,
+                        canPolish = editable && draft.content.isNotBlank(),
                         moreExpanded = moreToolsExpanded,
-                        status = when {
-                            s.sending -> "保存中…"
-                            s.importing -> "正在保存附件…"
-                            s.saveError != null -> "草稿保存失败"
-                            s.saving -> "正在保存草稿…"
-                            draft.empty -> "尚无内容"
-                            s.editorUnchanged -> "未修改"
-                            else -> "草稿已保存到本机"
-                        },
-                        statusError = s.saveError != null,
                         onFormat = { prefix, suffix -> format(prefix, suffix) },
                         onImage = {
                             moreToolsExpanded = false
@@ -202,6 +190,11 @@ fun EditorPage(
                                     images.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                                 }
                             }
+                        },
+                        onPolish = {
+                            keyboard?.hide()
+                            moreToolsExpanded = false
+                            vm.requestAiPolish()
                         },
                         onToggleMore = { moreToolsExpanded = !moreToolsExpanded },
                     )
@@ -224,17 +217,26 @@ fun EditorPage(
             onConfirm = { vm.removeAttachment(item.key); removing = null },
         )
     }
+    s.aiPolish?.let { polishState ->
+        AiPolishDialog(
+            state = polishState,
+            onDismiss = vm::dismissAiPolish,
+            onApply = vm::applyAiPolish,
+            onRetry = vm::requestAiPolish,
+            onOpenSettings = vm::openAiSettingsFromEditor,
+        )
+    }
 }
 
 @Composable
 private fun EditorToolbar(
     preview: Boolean,
     editable: Boolean,
+    canPolish: Boolean,
     moreExpanded: Boolean,
-    status: String,
-    statusError: Boolean,
     onFormat: (String, String) -> Unit,
     onImage: () -> Unit,
+    onPolish: () -> Unit,
     onToggleMore: () -> Unit,
 ) {
     val c = LocalMemaoColors.current
@@ -247,21 +249,15 @@ private fun EditorToolbar(
                 EditorSymbolButton("*", "强调", editable) { onFormat("*", "") }
             }
             EditorToolButton(MmIcon.IMAGE, "添加图片", editable, onClick = onImage)
+            if (!preview) {
+                EditorToolButton(MmIcon.SPARKLES, "AI 优化排版", canPolish, Modifier.testTag("aiPolishButton"), onClick = onPolish)
+            }
             EditorToolButton(
                 if (moreExpanded) MmIcon.DOWN else MmIcon.MORE,
                 if (moreExpanded) "收起更多工具" else "更多工具",
                 editable,
                 selected = moreExpanded,
                 onClick = onToggleMore,
-            )
-            Text(
-                status,
-                Modifier.weight(1f).padding(start = 8.dp).testTag("editorSaveStatus")
-                    .semantics { liveRegion = LiveRegionMode.Polite },
-                color = if (statusError) c.danger else c.secondary,
-                style = MaterialTheme.typography.labelSmall,
-                textAlign = TextAlign.End,
-                maxLines = 1,
             )
         }
     }
@@ -329,12 +325,13 @@ private fun EditorToolButton(
     icon: MmIcon,
     label: String,
     enabled: Boolean,
+    modifier: Modifier = Modifier,
     selected: Boolean = false,
     onClick: () -> Unit,
 ) {
     val c = LocalMemaoColors.current
     Box(
-        Modifier.size(EditorBarButtonSize).alpha(if (enabled) 1f else .35f).clip(MmCorner.circle)
+        modifier.size(EditorBarButtonSize).alpha(if (enabled) 1f else .35f).clip(MmCorner.circle)
             .then(if (selected) Modifier.background(c.soft) else Modifier)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },

@@ -99,7 +99,7 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
             val dockHeight = maxOf(DockButtonSize, 32.dp + with(LocalDensity.current) { 14.sp.toDp() })
             val dockClearance = if (showDock) dockHeight + DockBottomInset + EdgeFadeBand + 8.dp else 0.dp
             var templatesOpen by remember {mutableStateOf(false)}
-            BackHandler(templatesOpen||s.editor!=null||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ARCHIVE||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||s.page==UiPage.TEMPLATES||(s.page==UiPage.LOGIN&&vm.canLeaveLogin)) {
+            BackHandler(templatesOpen||s.editor!=null||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ARCHIVE||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||s.page==UiPage.TEMPLATES||s.page==UiPage.AI_SETTINGS||(s.page==UiPage.LOGIN&&vm.canLeaveLogin)) {
                 if(templatesOpen)templatesOpen=false
                 else if(imeVisible)keyboard?.hide() else vm.back()
             }
@@ -120,6 +120,8 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
                     SyncPage(vm,Modifier.weight(1f))
                 } else if(s.page==UiPage.TEMPLATES&&s.editor==null) {
                     TemplatesPage(vm,Modifier.weight(1f))
+                } else if(s.page==UiPage.AI_SETTINGS&&s.editor==null) {
+                    AiSettingsPage(vm,Modifier.weight(1f))
                 } else {
                     AdaptivePanes(
                         showDetail=showDetail,

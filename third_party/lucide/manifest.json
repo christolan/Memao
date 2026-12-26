@@ -3,7 +3,7 @@
   "version": "1.61.0",
   "commit": "c29c276f16590cf017126671535ad8c792be64d8",
   "release_url": "https://github.com/lucide-icons/lucide/releases/tag/1.61.0",
-  "count": 43,
+  "count": 44,
   "baseline_commit": "bb81088613964f3093f283eacf1b533eb886efe3",
   "icons": [
     {
@@ -435,6 +435,16 @@
       "source_url": "https://raw.githubusercontent.com/lucide-icons/lucide/c29c276f16590cf017126671535ad8c792be64d8/icons/shield-check.svg",
       "svg_sha256": "8d4fcdbde5bba4abb1a2f6fe53e37ceb6343a1d5449a9d88f6f97c1971d26c4e",
       "android_sha256": "8c02bf08d19bc4cee835bb37b5344630b17fe2f18296eea0219aa8539a06f2f5"
+    },
+    {
+      "semantic": "SPARKLES",
+      "name": "sparkles",
+      "label": "AI 排版",
+      "svg": "source-svg/sparkles.svg",
+      "android": "app/src/main/res/drawable/ic_lucide_sparkles.xml",
+      "source_url": "https://raw.githubusercontent.com/lucide-icons/lucide/c29c276f16590cf017126671535ad8c792be64d8/icons/sparkles.svg",
+      "svg_sha256": "f5499f33f09d7158151e9bd2ec0faf79ff8fb57292f84fdd7286d96d0f0424d8",
+      "android_sha256": "c0e26d9961c3066cd6a9903474468100c3c47eb7bdfe699f6beaa2b220199172"
     }
   ],
   "generator": "python3 third_party/lucide/generate.py"
