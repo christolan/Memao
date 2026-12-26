@@ -26,7 +26,12 @@ class AiConfigStore(
         val key = savedApiKey(current.provider) ?: return null
         val prompt = current.prompt.trim().ifEmpty { DEFAULT_POLISH_PROMPT }
         return when (current.provider) {
-            AiProvider.DEEPSEEK -> ResolvedAiEndpoint(DEEPSEEK_BASE_URL, key, DEEPSEEK_MODEL, prompt)
+            AiProvider.DEEPSEEK -> ResolvedAiEndpoint(
+                DEEPSEEK_BASE_URL,
+                key,
+                current.deepSeekModel.trim().ifEmpty { DEEPSEEK_MODEL },
+                prompt,
+            )
             AiProvider.OPENAI_COMPATIBLE -> {
                 val baseUrl = current.openAiBaseUrl.trim()
                 val model = current.openAiModel.trim()
@@ -51,7 +56,9 @@ class AiConfigStore(
         val edit = preferences.edit()
             .putString(KEY_PROVIDER, provider.storageKey)
             .putString(KEY_PROMPT, normalizedPrompt)
-        if (provider == AiProvider.OPENAI_COMPATIBLE) {
+        if (provider == AiProvider.DEEPSEEK) {
+            edit.putString(KEY_DEEPSEEK_MODEL, model.trim().ifEmpty { DEEPSEEK_MODEL })
+        } else {
             edit.putString(KEY_OPENAI_BASE_URL, baseUrl.trim())
                 .putString(KEY_OPENAI_MODEL, model.trim())
         }
@@ -62,7 +69,9 @@ class AiConfigStore(
     @Synchronized
     fun clearProvider(provider: AiProvider) {
         vault.remove(provider.storageKey)
-        if (provider == AiProvider.OPENAI_COMPATIBLE) {
+        if (provider == AiProvider.DEEPSEEK) {
+            check(preferences.edit().remove(KEY_DEEPSEEK_MODEL).commit()) { "无法清除 AI 接口配置" }
+        } else {
             check(
                 preferences.edit()
                     .remove(KEY_OPENAI_BASE_URL)
@@ -79,6 +88,7 @@ class AiConfigStore(
         return AiConfig(
             provider = provider,
             deepSeekKeySaved = !vault.get(AiProvider.DEEPSEEK.storageKey).isNullOrBlank(),
+            deepSeekModel = preferences.getString(KEY_DEEPSEEK_MODEL, null)?.takeIf { it.isNotBlank() } ?: DEEPSEEK_MODEL,
             openAiBaseUrl = preferences.getString(KEY_OPENAI_BASE_URL, "").orEmpty(),
             openAiModel = preferences.getString(KEY_OPENAI_MODEL, "").orEmpty(),
             openAiKeySaved = !vault.get(AiProvider.OPENAI_COMPATIBLE.storageKey).isNullOrBlank(),
@@ -88,6 +98,7 @@ class AiConfigStore(
 
     private companion object {
         const val KEY_PROVIDER = "provider"
+        const val KEY_DEEPSEEK_MODEL = "deepseek_model"
         const val KEY_OPENAI_BASE_URL = "openai_base_url"
         const val KEY_OPENAI_MODEL = "openai_model"
         const val KEY_PROMPT = "prompt"

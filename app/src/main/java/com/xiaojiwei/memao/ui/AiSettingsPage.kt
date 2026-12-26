@@ -1,5 +1,7 @@
 package com.xiaojiwei.memao.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,11 +12,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -26,17 +32,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.ai.AiPolishClient
 import com.xiaojiwei.memao.ai.AiProvider
+import com.xiaojiwei.memao.ai.DEEPSEEK_MODEL
 import com.xiaojiwei.memao.ai.DEFAULT_POLISH_PROMPT
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 import com.xiaojiwei.memao.ui.theme.MmCorner
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
@@ -48,6 +59,13 @@ internal fun AiSettingsPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
 
     var provider by remember { mutableStateOf(config.provider) }
     var deepSeekKey by remember { mutableStateOf("") }
+    var deepSeekModel by remember { mutableStateOf(config.deepSeekModel) }
+    var deepSeekModels by remember { mutableStateOf<List<String>>(emptyList()) }
+    var modelsLoading by remember { mutableStateOf(false) }
+    var modelsError by remember { mutableStateOf<String?>(null) }
+    var modelsRefreshNonce by remember { mutableIntStateOf(0) }
+    var modelPickerOpen by remember { mutableStateOf(false) }
+
     var openAiBaseUrl by remember { mutableStateOf(config.openAiBaseUrl) }
     var openAiKey by remember { mutableStateOf("") }
     var openAiModel by remember { mutableStateOf(config.openAiModel) }
@@ -60,19 +78,50 @@ internal fun AiSettingsPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
     var testing by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
 
-    LaunchedEffect(config.openAiBaseUrl, config.openAiModel, config.prompt) {
+    LaunchedEffect(config.openAiBaseUrl, config.openAiModel, config.deepSeekModel) {
         if (openAiBaseUrl.isEmpty() && config.openAiBaseUrl.isNotEmpty()) openAiBaseUrl = config.openAiBaseUrl
         if (openAiModel.isEmpty() && config.openAiModel.isNotEmpty()) openAiModel = config.openAiModel
+        if (deepSeekModel.isEmpty() && config.deepSeekModel.isNotEmpty()) deepSeekModel = config.deepSeekModel
     }
 
     val isDeepSeek = provider == AiProvider.DEEPSEEK
     val currentKey = if (isDeepSeek) deepSeekKey else openAiKey
     val currentKeySaved = if (isDeepSeek) config.deepSeekKeySaved else config.openAiKeySaved
+    val currentModel = if (isDeepSeek) deepSeekModel else openAiModel
     val hasProviderData = if (isDeepSeek) {
-        config.deepSeekKeySaved || deepSeekKey.isNotBlank()
+        config.deepSeekKeySaved || deepSeekKey.isNotBlank() || deepSeekModel != DEEPSEEK_MODEL
     } else {
         config.openAiKeySaved || config.openAiBaseUrl.isNotBlank() || config.openAiModel.isNotBlank() ||
             openAiKey.isNotBlank() || openAiBaseUrl.isNotBlank() || openAiModel.isNotBlank()
+    }
+
+    LaunchedEffect(isDeepSeek, deepSeekKey, config.deepSeekKeySaved, modelsRefreshNonce) {
+        if (!isDeepSeek) return@LaunchedEffect
+        val trimmedKey = deepSeekKey.trim()
+        val hasUsableKey = trimmedKey.length >= 16 || (trimmedKey.isEmpty() && config.deepSeekKeySaved)
+        if (!hasUsableKey) {
+            deepSeekModels = emptyList()
+            modelsError = null
+            modelsLoading = false
+            return@LaunchedEffect
+        }
+        if (trimmedKey.isNotEmpty()) delay(500)
+        modelsLoading = true
+        modelsError = null
+        val result = vm.fetchDeepSeekModels(trimmedKey)
+        modelsLoading = false
+        result.fold(
+            onSuccess = { fetched ->
+                deepSeekModels = fetched
+                if (deepSeekModel !in fetched) {
+                    deepSeekModel = if (DEEPSEEK_MODEL in fetched) DEEPSEEK_MODEL else fetched.first()
+                }
+            },
+            onFailure = { error ->
+                deepSeekModels = emptyList()
+                modelsError = error.message ?: "获取模型列表失败。"
+            },
+        )
     }
 
     fun validateFields(requireCredentials: Boolean): Boolean {
@@ -149,7 +198,20 @@ internal fun AiSettingsPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
                         ) { keyVisible = !keyVisible }
                     },
                 )
-                if (!isDeepSeek) {
+                if (isDeepSeek) {
+                    DeepSeekModelSelector(
+                        selectedModel = deepSeekModel,
+                        models = deepSeekModels,
+                        loading = modelsLoading,
+                        error = modelsError,
+                        enabled = !testing,
+                        onOpenPicker = {
+                            keyboard?.hide()
+                            modelPickerOpen = true
+                        },
+                        onRefresh = { modelsRefreshNonce++ },
+                    )
+                } else {
                     MmField(
                         value = openAiModel,
                         onValueChange = { openAiModel = it; modelError = null; testResult = null },
@@ -174,7 +236,7 @@ internal fun AiSettingsPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
                             testing = true
                             testResult = null
                             scope.launch {
-                                val result = vm.testAiConnection(provider, openAiBaseUrl, currentKey, openAiModel)
+                                val result = vm.testAiConnection(provider, openAiBaseUrl, currentKey, currentModel)
                                 testing = false
                                 testResult = result.fold(
                                     onSuccess = { true to "连接成功，接口可用。" },
@@ -192,6 +254,9 @@ internal fun AiSettingsPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
                             .clickable(enabled = hasProviderData && !testing, role = Role.Button) {
                                 if (isDeepSeek) {
                                     deepSeekKey = ""
+                                    deepSeekModel = DEEPSEEK_MODEL
+                                    deepSeekModels = emptyList()
+                                    modelsError = null
                                 } else {
                                     openAiBaseUrl = ""
                                     openAiKey = ""
@@ -268,7 +333,7 @@ internal fun AiSettingsPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
                         (!isDeepSeek && (openAiBaseUrl.isNotBlank() || openAiModel.isNotBlank()))
                     if (hasAnyCredentialInput && !validateFields(requireCredentials = true)) return@SettingsOutlineButton
                     keyboard?.hide()
-                    vm.saveAiConfig(provider, openAiBaseUrl, currentKey, openAiModel, prompt)
+                    vm.saveAiConfig(provider, openAiBaseUrl, currentKey, currentModel, prompt)
                     if (isDeepSeek) deepSeekKey = "" else openAiKey = ""
                     testResult = null
                 },
@@ -276,6 +341,176 @@ internal fun AiSettingsPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
                 enabled = !testing,
                 primary = true,
             )
+        }
+    }
+
+    if (modelPickerOpen && isDeepSeek) {
+        DeepSeekModelPickerDialog(
+            selected = deepSeekModel,
+            models = deepSeekModels,
+            loading = modelsLoading,
+            error = modelsError,
+            onDismiss = { modelPickerOpen = false },
+            onRefresh = { modelsRefreshNonce++ },
+            onSelect = { chosen ->
+                deepSeekModel = chosen
+                testResult = null
+                modelPickerOpen = false
+            },
+        )
+    }
+}
+
+@Composable
+private fun DeepSeekModelSelector(
+    selectedModel: String,
+    models: List<String>,
+    loading: Boolean,
+    error: String?,
+    enabled: Boolean,
+    onOpenPicker: () -> Unit,
+    onRefresh: () -> Unit,
+) {
+    val c = LocalMemaoColors.current
+    val statusText = when {
+        loading -> "获取模型列表中…"
+        models.isNotEmpty() -> "${models.size} 个可用模型"
+        else -> ""
+    }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("模型", color = c.secondary, style = MaterialTheme.typography.bodySmall)
+            if (statusText.isNotEmpty()) {
+                Text(statusText, color = c.secondary, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth()
+                .heightIn(min = 46.dp)
+                .clip(MmCorner.control)
+                .background(c.background)
+                .border(1.dp, if (error != null) c.danger else c.divider, MmCorner.control)
+                .clickable(enabled = enabled, role = Role.Button, onClick = onOpenPicker)
+                .testTag("aiDeepSeekModelSelector")
+                .padding(start = 12.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                selectedModel.ifBlank { DEEPSEEK_MODEL },
+                Modifier.weight(1f),
+                color = c.ink,
+                fontSize = 14.sp,
+                lineHeight = 22.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (loading) {
+                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp,
+                        color = c.secondary,
+                    )
+                }
+            } else {
+                Box(
+                    Modifier.size(40.dp).clip(MmCorner.circle)
+                        .clickable(enabled = enabled, role = Role.Button, onClick = onRefresh)
+                        .semantics { contentDescription = "刷新模型列表" }
+                        .testTag("aiRefreshModels"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    LineIcon(MmIcon.REFRESH, Modifier.size(16.dp), tint = c.secondary)
+                }
+            }
+            Box(Modifier.padding(end = 8.dp), contentAlignment = Alignment.Center) {
+                LineIcon(MmIcon.DOWN, Modifier.size(16.dp), tint = c.secondary)
+            }
+        }
+        if (error != null) {
+            Text(error, color = c.danger, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun DeepSeekModelPickerDialog(
+    selected: String,
+    models: List<String>,
+    loading: Boolean,
+    error: String?,
+    onDismiss: () -> Unit,
+    onRefresh: () -> Unit,
+    onSelect: (String) -> Unit,
+) {
+    val c = LocalMemaoColors.current
+    var pending by remember(selected) { mutableStateOf(selected) }
+    val options = remember(models, selected) {
+        if (models.isNotEmpty()) models else listOf(selected.ifBlank { DEEPSEEK_MODEL })
+    }
+    LaunchedEffect(options) {
+        if (pending !in options && options.isNotEmpty()) pending = options.first()
+    }
+    MmDialog(
+        title = "选择模型",
+        onDismiss = onDismiss,
+        confirmLabel = "确定",
+        confirmEnabled = !loading && options.isNotEmpty(),
+        onConfirm = { onSelect(pending) },
+        headerAction = { DialogHeaderAction("刷新", onClick = onRefresh, enabled = !loading) },
+    ) {
+        if (loading) {
+            Column(
+                Modifier.fillMaxWidth().padding(vertical = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(28.dp),
+                    strokeWidth = 2.5.dp,
+                    color = c.strong,
+                    trackColor = c.divider,
+                )
+                Text("正在获取可用模型…", color = c.secondary, fontSize = 13.sp)
+            }
+        } else {
+            if (error != null) {
+                Text(error, color = c.danger, fontSize = 13.sp, lineHeight = 19.sp)
+            }
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                options.forEach { modelId ->
+                    val isSelected = modelId == pending
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .heightIn(min = 44.dp)
+                            .clip(MmCorner.widget)
+                            .background(if (isSelected) c.action.selected else c.soft)
+                            .clickable(role = Role.RadioButton) { pending = modelId }
+                            .testTag("aiModelOption:$modelId")
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            modelId,
+                            Modifier.weight(1f),
+                            color = if (isSelected) c.action.selectedContent else c.ink,
+                            fontSize = 14.sp,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (isSelected) {
+                            LineIcon(MmIcon.CHECK, Modifier.size(18.dp), tint = c.action.selectedContent)
+                        }
+                    }
+                }
+            }
         }
     }
 }

@@ -17,6 +17,7 @@ const val OUTPUT_FORMAT_SYSTEM_INSTRUCTION =
 data class AiConfig(
     val provider: AiProvider = AiProvider.DEEPSEEK,
     val deepSeekKeySaved: Boolean = false,
+    val deepSeekModel: String = DEEPSEEK_MODEL,
     val openAiBaseUrl: String = "",
     val openAiModel: String = "",
     val openAiKeySaved: Boolean = false,

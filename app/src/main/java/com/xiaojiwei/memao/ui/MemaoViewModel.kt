@@ -629,9 +629,14 @@ class MemaoViewModel(
         val key=apiKeyInput.trim().ifEmpty {aiConfigStore.savedApiKey(provider).orEmpty()}
         if(key.isBlank())throw AiPolishException("请填写 API Key。")
         val resolvedUrl=if(provider==AiProvider.DEEPSEEK) DEEPSEEK_BASE_URL else baseUrl.trim()
-        val resolvedModel=if(provider==AiProvider.DEEPSEEK) DEEPSEEK_MODEL else model.trim()
+        val resolvedModel=if(provider==AiProvider.DEEPSEEK) model.trim().ifEmpty {DEEPSEEK_MODEL} else model.trim()
         if(resolvedModel.isBlank())throw AiPolishException("请填写模型名称。")
         aiPolishClient.testConnection(resolvedUrl,key,resolvedModel)
+    }
+    suspend fun fetchDeepSeekModels(apiKeyInput:String):Result<List<String>> = runCatching {
+        val key=apiKeyInput.trim().ifEmpty {aiConfigStore.savedApiKey(AiProvider.DEEPSEEK).orEmpty()}
+        if(key.isBlank())throw AiPolishException("请先填写 API Key。")
+        aiPolishClient.fetchModels(DEEPSEEK_BASE_URL,key)
     }
     suspend fun prepareAttachmentImport():Boolean {
         val d=state.editor?:return false

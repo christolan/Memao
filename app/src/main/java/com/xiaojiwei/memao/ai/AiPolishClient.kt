@@ -66,8 +66,22 @@ class AiPolishClient(client: OkHttpClient = OkHttpClient()) {
                     .put(JSONObject().put("role", "user").put("content", "Reply OK")),
             )
         val responseBody = execute(url, apiKey, payload)
-        extractContent(responseBody)
+        verifyTestResponse(responseBody)
         Unit
+    }
+
+    suspend fun fetchModels(baseUrl: String, apiKey: String): List<String> = withContext(Dispatchers.IO) {
+        val url = normalizeModelsUrl(baseUrl)
+        val trimmedKey = apiKey.trim()
+        if (trimmedKey.isEmpty()) throw AiPolishException("请填写 API Key。")
+        val request = Request.Builder()
+            .url(url)
+            .header("Authorization", "Bearer $trimmedKey")
+            .header("Accept", "application/json")
+            .get()
+            .build()
+        val body = executeRequest(request)
+        extractModels(body)
     }
 
     private suspend fun execute(url: HttpUrl, apiKey: String, payload: JSONObject): String {
@@ -79,6 +93,10 @@ class AiPolishClient(client: OkHttpClient = OkHttpClient()) {
             .header("Accept", "application/json")
             .post(payload.toString().toRequestBody(JSON_MEDIA_TYPE))
             .build()
+        return executeRequest(request)
+    }
+
+    private suspend fun executeRequest(request: Request): String {
         val response = try {
             awaitCall(http.newCall(request))
         } catch (error: SocketTimeoutException) {
@@ -131,6 +149,42 @@ class AiPolishClient(client: OkHttpClient = OkHttpClient()) {
             val trimmed = raw.trim().trimEnd('/')
             val target = if (trimmed.endsWith("/chat/completions")) trimmed else "$trimmed/chat/completions"
             return target.toHttpUrlOrNull() ?: throw AiPolishException("请输入有效的 HTTP 或 HTTPS 接口地址。")
+        }
+
+        fun normalizeModelsUrl(raw: String): HttpUrl {
+            validateBaseUrl(raw)?.let { throw AiPolishException(it) }
+            val trimmed = raw.trim().trimEnd('/').removeSuffix("/chat/completions")
+            val target = if (trimmed.endsWith("/models")) trimmed else "$trimmed/models"
+            return target.toHttpUrlOrNull() ?: throw AiPolishException("请输入有效的 HTTP 或 HTTPS 接口地址。")
+        }
+
+        private fun extractModels(body: String): List<String> {
+            val json = runCatching { JSONObject(body) }.getOrNull()
+                ?: throw AiPolishException("模型列表返回格式异常。")
+            val data = json.optJSONArray("data")
+                ?: throw AiPolishException("未获取到可用模型列表。")
+            val models = mutableListOf<String>()
+            for (i in 0 until data.length()) {
+                val id = data.optJSONObject(i)?.optString("id")?.trim().orEmpty()
+                if (id.isNotEmpty() && id !in models) models += id
+            }
+            if (models.isEmpty()) throw AiPolishException("未获取到可用模型。")
+            return models
+        }
+
+        private fun verifyTestResponse(body: String) {
+            val json = runCatching { JSONObject(body) }.getOrNull()
+                ?: throw AiPolishException("接口返回格式异常，无法解析响应。")
+            val choices = json.optJSONArray("choices")
+                ?: throw AiPolishException("接口未返回可用结果。")
+            if (choices.length() == 0) throw AiPolishException("接口未返回可用结果。")
+            val message = choices.optJSONObject(0)?.optJSONObject("message")
+                ?: throw AiPolishException("接口未返回正文内容。")
+            val content = message.optString("content")
+            val reasoning = message.optString("reasoning_content")
+            if (content.isBlank() && reasoning.isBlank()) {
+                throw AiPolishException("AI 返回内容为空，请重试。")
+            }
         }
 
         private fun extractContent(body: String): String {
