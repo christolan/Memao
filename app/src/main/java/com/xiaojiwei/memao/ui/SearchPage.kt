@@ -63,6 +63,7 @@ fun SearchPage(
     audio: AudioState,
     onGallery: (List<MediaDisplay>, Int) -> Unit,
     compact: Boolean,
+    transitionSettled: Boolean = true,
 ) {
     val colors = LocalMemaoColors.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -85,8 +86,8 @@ fun SearchPage(
         vm.clearSearchScope()
     }
 
-    LaunchedEffect(page) {
-        if (page.input.isBlank()) {
+    LaunchedEffect(page, transitionSettled) {
+        if (transitionSettled && page.input.isBlank()) {
             focusRequester.requestFocus()
             keyboard?.show()
         }

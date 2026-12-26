@@ -58,19 +58,25 @@ fun EditorPage(
     audio: AudioState,
     onGallery: (List<MediaDisplay>, Int) -> Unit,
     fallback: EditorSnapshot? = null,
-) = BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {
+    transitionSettled: Boolean = true,
+) {
     val s = vm.state
     val active = s.editor != null && vm.editorInput != null
-    val draft = s.editor ?: fallback?.draft ?: return@BoxWithConstraints
-    val input = vm.editorInput ?: fallback?.input ?: return@BoxWithConstraints
+    val draft = s.editor ?: fallback?.draft ?: return
+    val input = vm.editorInput ?: fallback?.input ?: return
     val preview = if (active) s.preview else fallback?.preview ?: false
+    val liveImeBottom = WindowInsets.ime.exclude(WindowInsets.systemBars).asPaddingValues().calculateBottomPadding()
+    var frozenImeBottom by remember { mutableStateOf(0.dp) }
+    if (active) frozenImeBottom = liveImeBottom
+    val bottomIme = if (active) liveImeBottom else frozenImeBottom
+    BoxWithConstraints(Modifier.fillMaxSize().padding(bottom = bottomIme)) {
     val c = LocalMemaoColors.current
     val context=LocalContext.current
     val keyboard=LocalSoftwareKeyboardController.current
     val scope=rememberCoroutineScope()
     val focus=remember {FocusRequester()}
-    LaunchedEffect(input, preview, active) {
-        if (active && !preview) { focus.requestFocus(); if (vm.consumeEditorFocus(draft.id)) keyboard?.show() }
+    LaunchedEffect(input, preview, active, transitionSettled) {
+        if (active && transitionSettled && !preview) { focus.requestFocus(); if (vm.consumeEditorFocus(draft.id)) keyboard?.show() }
     }
     val images=rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) {uris->vm.importFiles(uris)}
     val audioPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {uri->vm.importFiles(listOfNotNull(uri))}
@@ -240,6 +246,7 @@ fun EditorPage(
             onOpenSettings = vm::openAiSettingsFromEditor,
             onDismissTag = vm::dismissAiPolishTag,
         )
+    }
     }
 }
 

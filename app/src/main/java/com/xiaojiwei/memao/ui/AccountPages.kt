@@ -57,7 +57,7 @@ fun LoginPage(
         editing != null -> "编辑账号"
         else -> "连接服务器"
     }
-    Column(modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth().imePadding()) {
         if (managed) MmTopBar(title, onBack, compact = true)
         Box(
             Modifier.weight(1f).fillMaxWidth()

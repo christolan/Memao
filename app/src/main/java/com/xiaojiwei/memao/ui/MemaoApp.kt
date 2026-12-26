@@ -15,7 +15,6 @@ import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
@@ -102,16 +101,14 @@ private fun AnimatedContentTransitionScope<ScreenTarget>.screenTransitionSpec():
     val transform = when {
         to is ScreenTarget.Editor -> {
             val enter = fadeIn(tween(EditorTransitionEnterMillis, easing = FastOutSlowInEasing)) +
-                slideInVertically(tween(EditorTransitionEnterMillis, easing = FastOutSlowInEasing)) { it / 12 } +
-                scaleIn(tween(EditorTransitionEnterMillis, easing = FastOutSlowInEasing), initialScale = 0.98f)
+                slideInVertically(tween(EditorTransitionEnterMillis, easing = FastOutSlowInEasing)) { it / 12 }
             val exit = fadeOut(tween(EditorTransitionExitMillis, easing = FastOutSlowInEasing))
             ContentTransform(enter, exit, targetContentZIndex = 1f)
         }
         from is ScreenTarget.Editor -> {
             val enter = fadeIn(tween(EditorTransitionEnterMillis, easing = FastOutSlowInEasing))
             val exit = fadeOut(tween(EditorTransitionExitMillis, easing = FastOutSlowInEasing)) +
-                slideOutVertically(tween(EditorTransitionExitMillis, easing = FastOutSlowInEasing)) { it / 12 } +
-                scaleOut(tween(EditorTransitionExitMillis, easing = FastOutSlowInEasing), targetScale = 0.98f)
+                slideOutVertically(tween(EditorTransitionExitMillis, easing = FastOutSlowInEasing)) { it / 12 }
             ContentTransform(enter, exit, targetContentZIndex = 0f)
         }
         from is ScreenTarget.Page && to is ScreenTarget.Page && to.depth > from.depth -> {
@@ -185,6 +182,8 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
                 showDetail -> ScreenTarget.Editor
                 else -> ScreenTarget.Page(s.page, pageDepth(s.page, vm.canLeaveLogin))
             }
+            val screenTransition = updateTransition(targetState = screenTarget, label = "screenTransition")
+            val screenSettled = screenTransition.currentState == screenTransition.targetState && !screenTransition.isRunning
             var templatesOpen by remember {mutableStateOf(false)}
             BackHandler(templatesOpen||s.editor!=null||s.preparingMemo!=null||s.page==UiPage.SEARCH||s.page==UiPage.ARCHIVE||s.page==UiPage.ACCOUNTS||s.page==UiPage.SYNC||s.page==UiPage.TEMPLATES||s.page==UiPage.AI_SETTINGS||(s.page==UiPage.LOGIN&&vm.canLeaveLogin)) {
                 if(templatesOpen)templatesOpen=false
@@ -194,17 +193,17 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
             val showGallery:(List<MediaDisplay>,Int)->Unit=vm::showGallery
             Column(
                 Modifier.fillMaxSize().then(dockBackdrop?.source() ?: Modifier)
-                    .memaoAtmosphere().safeDrawingPadding(),
+                    .memaoAtmosphere().safeSystemPadding(),
             ) {
-                AnimatedContent(
-                    targetState = screenTarget,
+                screenTransition.AnimatedContent(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     transitionSpec = { screenTransitionSpec() },
                     contentKey = { it.contentKey },
-                    label = "screenTransition",
                 ) { target ->
                     when (target) {
-                        ScreenTarget.Editor -> EditorPage(vm, audio, showGallery, fallback = lastEditor)
+                        ScreenTarget.Editor -> EditorPage(
+                            vm, audio, showGallery, fallback = lastEditor, transitionSettled = screenSettled,
+                        )
                         is ScreenTarget.Page -> when (target.page) {
                             UiPage.LOGIN -> LoginPage(
                                 s, onConnect, if (vm.canLeaveLogin) ({ vm.back() }) else null, Modifier.fillMaxSize(),
@@ -217,13 +216,16 @@ fun MemaoApp(vm:MemaoViewModel,onPasswordConnect:((String,String,String)->Unit)?
                             UiPage.AI_SETTINGS -> AiSettingsPage(vm, Modifier.fillMaxSize())
                             UiPage.DRAFTS -> DraftsPage(vm, vm.drafts, false, bottomClearance = tabDockClearance)
                             UiPage.ARCHIVE -> ArchivePage(vm, vm.archive, audio, showGallery, false)
-                            UiPage.SEARCH -> SearchPage(vm, vm.search, audio, showGallery, false)
+                            UiPage.SEARCH -> SearchPage(
+                                vm, vm.search, audio, showGallery, false,
+                                transitionSettled = screenSettled && s.page == UiPage.SEARCH,
+                            )
                             UiPage.NOTES -> NotesPage(vm, vm.notes, audio, showGallery, false, bottomClearance = tabDockClearance)
                         }
                     }
                 }
             }
-            Box(Modifier.fillMaxSize().safeDrawingPadding().testTag("navigationShell")) {
+            Box(Modifier.fillMaxSize().safeSystemPadding().testTag("navigationShell")) {
                 dockTransition.AnimatedVisibility(
                     visible = { it },
                     modifier = Modifier.align(Alignment.BottomCenter).padding(
@@ -316,6 +318,10 @@ private fun RowScope.DockDestination(label: String, icon: MmIcon, tag: String, s
         Text(label, color = tint, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 14.sp), maxLines = 1)
     }
 }
+
+@Composable
+private fun Modifier.safeSystemPadding(): Modifier =
+    windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
 
 private tailrec fun activityOf(context:Context):Activity?=when(context) {
     is Activity->context
