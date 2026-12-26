@@ -37,10 +37,13 @@ class AiPolishClient(client: OkHttpClient = OkHttpClient()) {
         .writeTimeout(30, TimeUnit.SECONDS)
         .build()
 
-    suspend fun polish(endpoint: ResolvedAiEndpoint, content: String): String = withContext(Dispatchers.IO) {
+    suspend fun polish(
+        endpoint: ResolvedAiEndpoint,
+        content: String,
+        existingTags: List<String> = emptyList(),
+    ): AiPolishResult = withContext(Dispatchers.IO) {
         val url = normalizeCompletionsUrl(endpoint.baseUrl)
-        val systemPrompt = endpoint.prompt.trim().ifEmpty { DEFAULT_POLISH_PROMPT } +
-            "\n\n" + OUTPUT_FORMAT_SYSTEM_INSTRUCTION
+        val systemPrompt = buildSystemPrompt(endpoint.prompt, existingTags)
         val payload = JSONObject()
             .put("model", endpoint.model.trim())
             .put("temperature", 0.2)
@@ -52,7 +55,7 @@ class AiPolishClient(client: OkHttpClient = OkHttpClient()) {
             )
         val responseBody = execute(url, endpoint.apiKey, payload)
         val raw = extractContent(responseBody)
-        sanitizePolishedText(raw, content)
+        parsePolishResult(raw, content)
     }
 
     suspend fun testConnection(baseUrl: String, apiKey: String, model: String) = withContext(Dispatchers.IO) {
@@ -200,18 +203,72 @@ class AiPolishClient(client: OkHttpClient = OkHttpClient()) {
             return content
         }
 
-        private fun sanitizePolishedText(raw: String, original: String): String {
-            var cleaned = raw.replace("\r\n", "\n").replace("\r", "\n")
+        private fun buildSystemPrompt(userPrompt: String, existingTags: List<String>): String = buildString {
+            append(userPrompt.trim().ifEmpty { DEFAULT_POLISH_PROMPT })
+            append("\n\n")
+            append(OUTPUT_FORMAT_SYSTEM_INSTRUCTION)
+            if (existingTags.isNotEmpty()) {
+                append("\n\n已有单级标签（若出现在正文非标题位置请优先精确复用）：")
+                append(existingTags.joinToString("、"))
+            }
+        }
+
+        internal fun parsePolishResult(raw: String, original: String): AiPolishResult {
+            val cleaned = stripReasoningAndOuterFence(raw, original)
+            val json = parseJsonObject(cleaned)
+            if (json != null && json.has("content")) {
+                val contentValue = json.optString("content")
+                if (contentValue.isNotBlank()) {
+                    val normalizedContent = alignEdgeNewlines(normalizeLineEndings(contentValue), original)
+                    val tagsArray = json.optJSONArray("tags")
+                    val tags = buildList {
+                        if (tagsArray != null) {
+                            for (i in 0 until tagsArray.length()) {
+                                val tag = tagsArray.optString(i).trim()
+                                if (tag.isNotEmpty()) add(tag)
+                            }
+                        }
+                    }
+                    return AiPolishResult(normalizedContent, tags)
+                }
+            }
+            return AiPolishResult(sanitizePolishedText(raw, original), emptyList())
+        }
+
+        private fun parseJsonObject(text: String): JSONObject? {
+            val trimmed = text.trim()
+            runCatching { JSONObject(trimmed) }.getOrNull()?.let { return it }
+            val start = trimmed.indexOf('{')
+            val end = trimmed.lastIndexOf('}')
+            if (start >= 0 && end > start) {
+                return runCatching { JSONObject(trimmed.substring(start, end + 1)) }.getOrNull()
+            }
+            return null
+        }
+
+        private fun normalizeLineEndings(value: String): String =
+            value.replace("\r\n", "\n").replace("\r", "\n")
+
+        private fun stripReasoningAndOuterFence(raw: String, original: String): String {
+            var cleaned = normalizeLineEndings(raw)
             cleaned = THINK_BLOCK.replace(cleaned, "")
             val trimmed = cleaned.trim()
             if (!original.trimStart().startsWith("```")) {
                 OUTER_FENCE.matchEntire(trimmed)?.let { cleaned = it.groupValues[1] }
             }
-            if (!original.startsWith("\n")) cleaned = cleaned.trimStart('\n')
-            if (!original.endsWith("\n")) cleaned = cleaned.trimEnd('\n')
-            if (cleaned.isBlank()) throw AiPolishException("AI 返回内容为空，请重试。")
             return cleaned
         }
+
+        private fun alignEdgeNewlines(value: String, original: String): String {
+            var result = value
+            if (!original.startsWith("\n")) result = result.trimStart('\n')
+            if (!original.endsWith("\n")) result = result.trimEnd('\n')
+            if (result.isBlank()) throw AiPolishException("AI 返回内容为空，请重试。")
+            return result
+        }
+
+        private fun sanitizePolishedText(raw: String, original: String): String =
+            alignEdgeNewlines(stripReasoningAndOuterFence(raw, original), original)
 
         private fun mapHttpError(code: Int, body: String): String {
             val serverMessage = runCatching {

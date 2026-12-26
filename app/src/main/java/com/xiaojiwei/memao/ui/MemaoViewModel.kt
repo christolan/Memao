@@ -20,6 +20,7 @@ import com.xiaojiwei.memao.ai.AiConfigStore
 import com.xiaojiwei.memao.ai.AiPolishClient
 import com.xiaojiwei.memao.ai.AiPolishException
 import com.xiaojiwei.memao.ai.AiProvider
+import com.xiaojiwei.memao.ai.AiTagPlanner
 import com.xiaojiwei.memao.ai.DEEPSEEK_BASE_URL
 import com.xiaojiwei.memao.ai.DEEPSEEK_MODEL
 import com.xiaojiwei.memao.ai.WordDiff
@@ -562,17 +563,23 @@ class MemaoViewModel(
         }
         val session=editorSession
         val source=current.content
+        val accountId=state.accountId
         aiPolishSession=session
         shellState=shellState.copy(aiPolish=AiPolishState.Loading)
         aiPolishJob=viewModelScope.launch {
             try {
-                val polished=aiPolishClient.polish(endpoint,source)
+                val existingTagCounts=if(accountId!=null) runCatching {repository.tags(accountId,cachedOnly=true)}.getOrDefault(emptyList()) else emptyList()
+                val preparedExistingTags=withContext(Dispatchers.Default) {AiTagPlanner.prepareExistingTags(source,existingTagCounts)}
+                val result=aiPolishClient.polish(endpoint,source,preparedExistingTags)
                 val normalizedSource=source.replace("\r\n","\n").replace("\r","\n")
-                val next=if(polished==normalizedSource) {
+                val insertions=withContext(Dispatchers.Default) {
+                    AiTagPlanner.plan(result.content,result.suggestedTags,preparedExistingTags)
+                }
+                val next=if(result.content==normalizedSource&&insertions.isEmpty()) {
                     AiPolishState.NoChange
                 } else {
-                    val chunks=withContext(Dispatchers.Default) {WordDiff.diff(normalizedSource,polished)}
-                    AiPolishState.Preview(normalizedSource,polished,chunks)
+                    val chunks=withContext(Dispatchers.Default) {WordDiff.diff(normalizedSource,result.content)}
+                    AiPolishState.Preview(normalizedSource,result.content,chunks,insertions)
                 }
                 if(editorSession==session&&shellState.aiPolish==AiPolishState.Loading) {
                     shellState=shellState.copy(aiPolish=next)
@@ -587,6 +594,12 @@ class MemaoViewModel(
             }
         }
     }
+    fun dismissAiPolishTag(tagId:String) {
+        val preview=shellState.aiPolish as? AiPolishState.Preview ?: return
+        if(editorSession!=aiPolishSession)return
+        if(tagId in preview.dismissedTagIds)return
+        shellState=shellState.copy(aiPolish=preview.copy(dismissedTagIds=preview.dismissedTagIds+tagId))
+    }
     fun dismissAiPolish() {
         aiPolishJob?.cancel()
         aiPolishJob=null
@@ -594,14 +607,15 @@ class MemaoViewModel(
     }
     fun applyAiPolish() {
         val preview=shellState.aiPolish as? AiPolishState.Preview ?: return
-        if(editorSession!=aiPolishSession) {
+        if(editorSession!=aiPolishSession||!preview.hasChanges) {
             dismissAiPolish()
             return
         }
         val input=editorInput?:return
+        val applied=preview.finalText
         input.edit {
-            replace(0,length,preview.polished)
-            selection=TextRange(preview.polished.length)
+            replace(0,length,applied)
+            selection=TextRange(applied.length)
         }
         dismissAiPolish()
     }

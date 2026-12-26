@@ -224,6 +224,7 @@ fun EditorPage(
             onApply = vm::applyAiPolish,
             onRetry = vm::requestAiPolish,
             onOpenSettings = vm::openAiSettingsFromEditor,
+            onDismissTag = vm::dismissAiPolishTag,
         )
     }
 }

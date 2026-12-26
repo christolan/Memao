@@ -317,7 +317,7 @@ internal fun AiSettingsPage(vm: MemaoViewModel, modifier: Modifier = Modifier) {
                         inputModifier = Modifier.heightIn(min = 108.dp),
                     )
                     Text(
-                        "调用时系统自动附带「仅返回修改后正文」的输出格式约束。",
+                        "调用时系统自动附带已有单级标签参考与结构化输出约束。",
                         Modifier.padding(horizontal = 4.dp),
                         color = c.secondary,
                         fontSize = 12.sp,
