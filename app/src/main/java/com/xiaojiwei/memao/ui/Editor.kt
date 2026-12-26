@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiaojiwei.memao.media.AudioState
+import com.xiaojiwei.memao.model.Draft
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
 import com.xiaojiwei.memao.ui.theme.MmCorner
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -43,33 +45,45 @@ import kotlinx.coroutines.launch
 
 private val EditorBarButtonSize = 44.dp
 
+data class EditorSnapshot(
+    val draft: Draft,
+    val input: TextFieldState,
+    val preview: Boolean,
+)
+
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
 fun EditorPage(
     vm: MemaoViewModel,
     audio: AudioState,
     onGallery: (List<MediaDisplay>, Int) -> Unit,
+    fallback: EditorSnapshot? = null,
 ) = BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {
-    val s=vm.state;val draft=s.editor?:return@BoxWithConstraints;val c=LocalMemaoColors.current
-    val input=vm.editorInput?:return@BoxWithConstraints
+    val s = vm.state
+    val active = s.editor != null && vm.editorInput != null
+    val draft = s.editor ?: fallback?.draft ?: return@BoxWithConstraints
+    val input = vm.editorInput ?: fallback?.input ?: return@BoxWithConstraints
+    val preview = if (active) s.preview else fallback?.preview ?: false
+    val c = LocalMemaoColors.current
     val context=LocalContext.current
     val keyboard=LocalSoftwareKeyboardController.current
     val scope=rememberCoroutineScope()
     val focus=remember {FocusRequester()}
-    LaunchedEffect(input,s.preview) {
-        if(!s.preview){focus.requestFocus();if(vm.consumeEditorFocus(draft.id))keyboard?.show()}
+    LaunchedEffect(input, preview, active) {
+        if (active && !preview) { focus.requestFocus(); if (vm.consumeEditorFocus(draft.id)) keyboard?.show() }
     }
     val images=rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) {uris->vm.importFiles(uris)}
     val audioPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {uri->vm.importFiles(listOfNotNull(uri))}
-    var moreToolsExpanded by rememberSaveable(draft.id, s.preview) { mutableStateOf(false) }
+    var moreToolsExpanded by rememberSaveable(draft.id, preview) { mutableStateOf(false) }
     var removing by remember {mutableStateOf<MediaDisplay?>(null)}
-    val editable=!s.sending&&!s.importing
+    val editable = !s.sending && !s.importing
     val toolColumns = if (maxWidth >= 360.dp && LocalDensity.current.fontScale <= 1.15f) 3 else 2
     val toolTrayMaxHeight = maxHeight / 2
     val writingStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 28.sp)
-    BackHandler(enabled = moreToolsExpanded && !WindowInsets.isImeVisible) { moreToolsExpanded = false }
+    BackHandler(enabled = active && moreToolsExpanded && !WindowInsets.isImeVisible) { moreToolsExpanded = false }
 
     fun format(prefix: String, suffix: String = "") {
+        if (!active) return
         moreToolsExpanded = false
         vm.format(prefix, suffix)
         focus.requestFocus()
@@ -80,18 +94,18 @@ fun EditorPage(
             Column {
                 MmTopBar(
                     if (draft.isNew) "新的记录" else "编辑记录",
-                    vm::back,
+                    { if (active) vm.back() },
                     titleAction = {
                         Box(
                             Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                                .clickable(enabled = editable, role = Role.Button) {
-                                    if (!s.preview) keyboard?.hide()
+                                .clickable(enabled = active && editable, role = Role.Button) {
+                                    if (!preview) keyboard?.hide()
                                     moreToolsExpanded = false
                                     vm.togglePreview()
                                 }.padding(horizontal = 4.dp),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(if (s.preview) "编辑" else "预览", color = c.secondary, fontSize = 13.sp)
+                            Text(if (preview) "编辑" else "预览", color = c.secondary, fontSize = 13.sp)
                         }
                     },
                 ) {
@@ -99,7 +113,7 @@ fun EditorPage(
                     val saveSurface = if (canSave) Modifier.memaoFloatingAction(MmCorner.circle) else Modifier.memaoFloatingGlass(MmCorner.circle)
                     Box(
                         Modifier.heightIn(min = 52.dp).then(saveSurface)
-                            .clickable(enabled = canSave, role = Role.Button) {
+                            .clickable(enabled = active && canSave, role = Role.Button) {
                                 keyboard?.hide()
                                 vm.saveNote()
                             }
@@ -114,8 +128,8 @@ fun EditorPage(
                 }
             }
         }) { topInset ->
-            key(input,s.preview) {
-                val scrollKey="editor:${draft.id}:${s.preview}"
+            key(input, preview) {
+                val scrollKey = "editor:${draft.id}:$preview"
                 val scroll=rememberScrollState(vm.scroll(scrollKey).second)
                 LaunchedEffect(scroll){snapshotFlow {scroll.value}.distinctUntilChanged().collect {vm.saveScroll(scrollKey,0,it)}}
                 Column(
@@ -128,7 +142,7 @@ fun EditorPage(
                             .padding(horizontal = 16.dp, vertical = 18.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        if (s.preview) {
+                        if (preview) {
                             if (draft.content.isNotBlank()) Markdown(draft.content)
                             else if (draft.attachments.isEmpty()) Text("预览会显示在这里", color = c.secondary, style = MaterialTheme.typography.bodyMedium)
                         } else BasicTextField(
@@ -152,7 +166,7 @@ fun EditorPage(
                     }
                     if (moreToolsExpanded) {
                         EditorToolTray(
-                            preview = s.preview,
+                            preview = preview,
                             editable = editable,
                             columns = toolColumns,
                             maxHeight = toolTrayMaxHeight,
@@ -178,7 +192,7 @@ fun EditorPage(
                         )
                     }
                     EditorToolbar(
-                        preview = s.preview,
+                        preview = preview,
                         editable = editable,
                         canPolish = editable && draft.content.isNotBlank(),
                         moreExpanded = moreToolsExpanded,
