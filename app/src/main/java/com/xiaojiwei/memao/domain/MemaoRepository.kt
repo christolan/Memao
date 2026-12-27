@@ -136,19 +136,42 @@ class MemaoRepository(
             initialized.await()
             val origin = DomainRules.normalizeServer(server)
             val previous = editingId?.let { account(it) }
-            require(previous == null || previous.serverUrl == origin) { "请使用原服务器地址重新登录" }
-            val connection = gateway.signIn(origin, username.trim(), password)
-            val info = validateConnection(connection.info)
-            require(previous == null || previous.userName == info.userName) { "请使用原账号重新登录" }
+            val trimmedUsername = username.trim()
+            val reuseSession = password.isEmpty() && previous != null && previous.passwordLogin &&
+                !previous.needsAuthentication && trimmedUsername == previous.username
+            val info: ConnectionInfo
+            val newRefreshToken: String?
+            if (reuseSession) {
+                requireNotNull(tokenVault.get(previous.credentialKey)) { "登录会话已失效，请填写密码" }
+                info = validateConnection(gateway.inspect(previous.copy(serverUrl = origin), ""))
+                newRefreshToken = null
+            } else {
+                require(password.isNotEmpty()) { "请填写密码" }
+                val connection = gateway.signIn(origin, trimmedUsername, password)
+                info = validateConnection(connection.info)
+                newRefreshToken = connection.refreshToken
+            }
+            require(previous == null || previous.userName == info.userName) {
+                if (origin != previous?.serverUrl) "新地址返回了不同的账号" else "请使用原账号重新登录"
+            }
             val value = syncLock.withLock {
                 localLock.withLock {
                     val accounts = savedAccounts()
                     if (previous != null) {
-                        check(accounts.any { it.id == previous.id && it.credentialKey == previous.credentialKey }) {
+                        val current = accounts.firstOrNull { it.id == previous.id }
+                        check(current?.credentialKey == previous.credentialKey) {
                             "该账号已变更，请重新打开编辑"
                         }
+                        require(accounts.none { it.id != previous.id && it.serverUrl == origin && it.userName == info.userName }) {
+                            "该服务器账号已存在"
+                        }
+                        val refreshToken = newRefreshToken ?: requireNotNull(tokenVault.get(previous.credentialKey)) {
+                            "登录会话已失效，请填写密码"
+                        }
+                        persistConnection(origin, info, refreshToken, previous.id, previous.credentialKey, passwordLogin = true)
+                    } else {
+                        saveConnection(origin, info, requireNotNull(newRefreshToken), accounts, passwordLogin = true)
                     }
-                    saveConnection(origin, info, connection.refreshToken, accounts, passwordLogin = true)
                 }
             }
             if (previous == null && activate) selectAccount(value.id)
@@ -159,14 +182,8 @@ class MemaoRepository(
         initialized.await()
         val previous = account(id)
         val origin = DomainRules.normalizeServer(server)
-        require(!previous.passwordLogin || origin == previous.serverUrl) { "请先改用访问令牌，再修改服务器地址" }
         val savedToken = if (previous.passwordLogin) null else tokenVault.get(previous.credentialKey)
         val credential = token.trim().ifEmpty { requireNotNull(savedToken) { "请填写新的访问令牌" } }
-        if (origin != previous.serverUrl && credential != savedToken) {
-            requireNotNull(savedToken) { "请先更新原地址的访问令牌，再修改服务器地址" }
-            val original = inspectAccount(origin, savedToken)
-            require(original.userName == previous.userName) { "新地址无法验证原账号" }
-        }
         val info = inspectAccount(origin, credential)
         require(origin == previous.serverUrl || info.userName == previous.userName) { "新地址返回了不同的账号" }
         require(!previous.passwordLogin || info.userName == previous.userName) { "请使用原账号的访问令牌" }

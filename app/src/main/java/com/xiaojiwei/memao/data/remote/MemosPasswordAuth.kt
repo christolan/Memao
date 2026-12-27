@@ -32,7 +32,7 @@ internal class MemosPasswordAuth(
         val refreshToken = readRefreshToken(key) ?: throw expired()
         val refreshBefore = Instant.now().plusSeconds(30)
         accessTokens.values.removeAll { it.expiresAt <= refreshBefore }
-        accessTokens[key]?.let { return@withLock it.value }
+        accessTokens[key]?.takeIf { it.origin == origin }?.let { return@withLock it.value }
         withContext(NonCancellable) {
             val session = session(origin, "RefreshToken", JSONObject(), refreshToken)
             if (!replaceRefreshToken(key, refreshToken, session.refreshToken)) throw expired()
@@ -68,7 +68,7 @@ internal class MemosPasswordAuth(
                 it.name == "memos_refresh" && it.matches(url("RefreshToken")) && it.value.isNotEmpty() &&
                     it.expiresAt > System.currentTimeMillis()
             } ?: throw MemosException("服务器未返回可用的登录会话")
-            val token = AccessToken(result.getString("accessToken"), Instant.parse(result.getString("accessTokenExpireTime")))
+            val token = AccessToken(result.getString("accessToken"), Instant.parse(result.getString("accessTokenExpireTime")), origin)
             Session(token, cookie.value)
         }
     }
@@ -76,5 +76,5 @@ internal class MemosPasswordAuth(
     private fun expired() = MemosException("登录会话已过期，请重新登录", 401)
 
     class Session(val accessToken: AccessToken, val refreshToken: String)
-    class AccessToken(val value: String, val expiresAt: Instant)
+    class AccessToken(val value: String, val expiresAt: Instant, val origin: HttpUrl)
 }

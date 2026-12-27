@@ -48,8 +48,10 @@ fun LoginPage(
     var serverError by remember {mutableStateOf<String?>(null)}
     var usernameError by remember {mutableStateOf<String?>(null)}
     var credentialError by remember {mutableStateOf<String?>(null)}
-    val fixedServer=editing!=null&&(passwordLogin||editing.passwordLogin)
     val savedTokenAvailable=editing!=null&&!editing.passwordLogin&&!editing.needsAuthentication
+    val savedSessionAvailable=editing!=null&&editing.passwordLogin&&!editing.needsAuthentication&&
+        editing.username.isNotBlank()&&username.trim()==editing.username
+    val serverChanged=editing!=null&&server.trim().trimEnd('/')!=editing.serverUrl
     val credentialLabel=if(passwordLogin)"密码" else "访问令牌"
     val managed = onBack != null
     val title = when {
@@ -90,9 +92,9 @@ fun LoginPage(
                     )
                 }
                 SettingsPanel {
-                    MmField(if(fixedServer)editing.serverUrl else server,{server=it;serverError=null},
+                    MmField(server,{server=it;serverError=null},
                         "服务器地址",placeholder="https://memos.example.com",error=serverError,
-                        keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Uri),inputTag="server",enabled=!s.busy&&!fixedServer)
+                        keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Uri),inputTag="server",enabled=!s.busy)
                     if(passwordLogin) {
                         MmField(username,{username=it;usernameError=null},"用户名",error=usernameError,
                             keyboardOptions=KeyboardOptions(autoCorrectEnabled=false),inputTag="username",enabled=!s.busy)
@@ -102,6 +104,7 @@ fun LoginPage(
                         credentialError=null
                     },if(passwordLogin)"密码" else "访问令牌 Token",
                         placeholder=when {
+                            passwordLogin&&savedSessionAvailable->"留空则使用已保存的登录会话"
                             passwordLogin->""
                             savedTokenAvailable->"留空则使用已保存的令牌"
                             else->"粘贴 Memos 访问令牌"
@@ -114,11 +117,12 @@ fun LoginPage(
                     s.loginError?.let {Text(it,color=c.danger,style=MaterialTheme.typography.bodySmall)}
                     SettingsOutlineButton(when {
                         s.busy->"正在验证连接…"
+                        editing!=null&&!editing.needsAuthentication->"保存"
                         passwordLogin->"登录"
                         editing!=null->"保存"
                         else->"连接服务器"
                     },{
-                        val address=if(fixedServer)editing.serverUrl else server.trim()
+                        val address=server.trim()
                         val parsed=runCatching {URI(address)}.getOrNull()
                         serverError=when {
                             parsed==null||parsed.scheme !in listOf("http","https")||parsed.host.isNullOrBlank()->"请输入有效的 HTTP 或 HTTPS 服务器地址。"
@@ -128,7 +132,7 @@ fun LoginPage(
                         }
                         usernameError=if(passwordLogin&&username.isBlank())"请填写用户名。" else null
                         credentialError=when {
-                            passwordLogin&&password.isEmpty()->"请填写密码。"
+                            passwordLogin&&!savedSessionAvailable&&password.isEmpty()->"请填写密码。"
                             !passwordLogin&&!savedTokenAvailable&&token.isBlank()->"请填写访问令牌。"
                             else->null
                         }
@@ -138,7 +142,11 @@ fun LoginPage(
                             else onConnect(address,token.trim())
                         }
                     },Modifier.fillMaxWidth().testTag("connect"),primary=true,
-                        enabled=!s.busy&&(passwordLogin||editing==null||!fixedServer&&server.trim().trimEnd('/')!=editing.serverUrl||token.isNotBlank()))
+                        enabled=!s.busy&&when {
+                            editing==null->true
+                            passwordLogin->!savedSessionAvailable||serverChanged||password.isNotEmpty()
+                            else->serverChanged||token.isNotBlank()
+                        })
                     if (!managed) Text("需要 Memos 26.11.3 · 支持 HTTP 和 HTTPS", color = c.secondary, style = MaterialTheme.typography.bodySmall)
                 }
             }
