@@ -59,7 +59,14 @@ class OkHttpMemosGateway(
         .writeTimeout(45, TimeUnit.SECONDS)
         .build()
 
-    private val passwordAuth = MemosPasswordAuth(tokenProvider, replaceRefreshToken) { execute(it, write = false) }
+    private val authHttp = http.newBuilder()
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(15, TimeUnit.SECONDS)
+        .writeTimeout(15, TimeUnit.SECONDS)
+        .callTimeout(20, TimeUnit.SECONDS)
+        .build()
+
+    private val passwordAuth = MemosPasswordAuth(tokenProvider, replaceRefreshToken) { execute(it, write = false, client = authHttp) }
 
     override suspend fun signIn(serverUrl: String, username: String, password: String): PasswordConnection = io {
         val session = passwordAuth.signIn(MemosProtocol.serverOrigin(serverUrl), username, password)
@@ -72,12 +79,12 @@ class OkHttpMemosGateway(
     override suspend fun inspect(serverUrl: String, token: String): ConnectionInfo = io {
         val origin = MemosProtocol.serverOrigin(serverUrl)
         requireToken(token)
-        val profile = json(origin, endpoint(origin, "api/instance/profile"), token)
+        val profile = json(origin, endpoint(origin, "api/instance/profile"), token, client = authHttp)
         val version = profile.optString("version").removePrefix("v")
         if (version != MEMOS_VERSION) throw MemosException(
             "需要 Memos $MEMOS_VERSION，当前服务器版本为 ${version.ifBlank { "未知" }}", 412,
         )
-        val user = json(origin, endpoint(origin, "api/auth/me"), token).getJSONObject("user")
+        val user = json(origin, endpoint(origin, "api/auth/me"), token, client = authHttp).getJSONObject("user")
         ConnectionInfo(
             userName = MemosProtocol.resourceName(user.getString("name"), "users"),
             displayName = user.optString("displayName").ifBlank { user.optString("username") },
@@ -338,6 +345,7 @@ class OkHttpMemosGateway(
         token: String,
         method: String = "GET",
         payload: JSONObject? = null,
+        client: OkHttpClient = http,
     ): JSONObject {
         if (!sameOrigin(origin, url)) throw MemosException("接口地址不属于当前服务器")
         val write = method != "GET"
@@ -346,7 +354,7 @@ class OkHttpMemosGateway(
             .header("Accept", "application/json")
             .method(method, body).build()
         try {
-            return execute(request, write).use { response ->
+            return execute(request, write, client).use { response ->
                 if (!response.isSuccessful) throw failure(response, token, write, api = true)
                 val text = response.body?.string().orEmpty()
                 if (text.isBlank()) JSONObject() else try {
@@ -361,8 +369,8 @@ class OkHttpMemosGateway(
         }
     }
 
-    private suspend fun execute(request: Request, write: Boolean): Response {
-        val call = http.newCall(request)
+    private suspend fun execute(request: Request, write: Boolean, client: OkHttpClient = http): Response {
+        val call = client.newCall(request)
         return suspendCancellableCoroutine { continuation ->
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(object : Callback {

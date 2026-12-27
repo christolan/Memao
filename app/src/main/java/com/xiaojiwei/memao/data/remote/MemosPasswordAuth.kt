@@ -20,23 +20,28 @@ internal class MemosPasswordAuth(
     private val replaceRefreshToken: (String, String, String) -> Boolean,
     private val execute: suspend (Request) -> Response,
 ) {
-    private val refreshLock = Mutex()
+    private val locks = mutableMapOf<String, Mutex>()
     private val accessTokens = mutableMapOf<String, AccessToken>()
 
     suspend fun signIn(origin: HttpUrl, username: String, password: String): Session =
         session(origin, "SignIn", JSONObject().put("passwordCredentials",
             JSONObject().put("username", username).put("password", password)))
 
-    suspend fun accessToken(account: Account, origin: HttpUrl): String = refreshLock.withLock {
+    suspend fun accessToken(account: Account, origin: HttpUrl): String {
         val key = account.credentialKey
-        val refreshToken = readRefreshToken(key) ?: throw expired()
-        val refreshBefore = Instant.now().plusSeconds(30)
-        accessTokens.values.removeAll { it.expiresAt <= refreshBefore }
-        accessTokens[key]?.takeIf { it.origin == origin }?.let { return@withLock it.value }
-        withContext(NonCancellable) {
+        val lock = synchronized(locks) { locks.getOrPut("$key\n$origin") { Mutex() } }
+        return lock.withLock {
+            val refreshToken = readRefreshToken(key) ?: throw expired()
+            val refreshBefore = Instant.now().plusSeconds(30)
+            synchronized(accessTokens) {
+                accessTokens.values.removeAll { it.expiresAt <= refreshBefore }
+                accessTokens[key]?.takeIf { it.origin == origin }?.let { return@withLock it.value }
+            }
             val session = session(origin, "RefreshToken", JSONObject(), refreshToken)
-            if (!replaceRefreshToken(key, refreshToken, session.refreshToken)) throw expired()
-            accessTokens[key] = session.accessToken
+            withContext(NonCancellable) {
+                if (!replaceRefreshToken(key, refreshToken, session.refreshToken)) throw expired()
+                synchronized(accessTokens) { accessTokens[key] = session.accessToken }
+            }
             session.accessToken.value
         }
     }

@@ -25,12 +25,16 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -69,6 +73,8 @@ class MemaoRepository(
     private val root = (filesRoot ?: File(app.filesDir, "accounts")).apply { mkdirs() }
     private val localLock = Mutex()
     private val syncLock = Mutex()
+    private val syncJobsLock = Any()
+    private val activeSyncs = mutableSetOf<Job>()
     private val syncEngine = SyncEngine(gateway)
     private val initialized = CompletableDeferred<Unit>()
     private val blobLocks = mutableMapOf<String, Mutex>()
@@ -136,6 +142,7 @@ class MemaoRepository(
             initialized.await()
             val origin = DomainRules.normalizeServer(server)
             val previous = editingId?.let { account(it) }
+            if (previous != null) cancelActiveSyncs()
             val trimmedUsername = username.trim()
             val reuseSession = password.isEmpty() && previous != null && previous.passwordLogin &&
                 !previous.needsAuthentication && trimmedUsername == previous.username
@@ -154,7 +161,7 @@ class MemaoRepository(
             require(previous == null || previous.userName == info.userName) {
                 if (origin != previous?.serverUrl) "新地址返回了不同的账号" else "请使用原账号重新登录"
             }
-            val value = syncLock.withLock {
+            val value = withSyncLockPriority {
                 localLock.withLock {
                     val accounts = savedAccounts()
                     if (previous != null) {
@@ -181,13 +188,14 @@ class MemaoRepository(
     suspend fun editAccount(id: String, server: String, token: String): Account = withContext(Dispatchers.IO) {
         initialized.await()
         val previous = account(id)
+        cancelActiveSyncs()
         val origin = DomainRules.normalizeServer(server)
         val savedToken = if (previous.passwordLogin) null else tokenVault.get(previous.credentialKey)
         val credential = token.trim().ifEmpty { requireNotNull(savedToken) { "请填写新的访问令牌" } }
         val info = inspectAccount(origin, credential)
         require(origin == previous.serverUrl || info.userName == previous.userName) { "新地址返回了不同的账号" }
         require(!previous.passwordLogin || info.userName == previous.userName) { "请使用原账号的访问令牌" }
-        syncLock.withLock {
+        withSyncLockPriority {
             localLock.withLock {
                 val accounts = savedAccounts()
                 val current = accounts.firstOrNull { it.id == id }
@@ -251,7 +259,7 @@ class MemaoRepository(
 
     suspend fun removeAccount(id: String) = withContext(Dispatchers.IO) {
         initialized.await()
-        syncLock.withLock { removeAccountData(id) }
+        withSyncLockPriority { removeAccountData(id) }
     }
 
     private suspend fun removeAccountData(id: String) {
@@ -845,7 +853,45 @@ class MemaoRepository(
         scheduleSync()
     }
 
-    internal suspend fun synchronize(retry: Boolean): Boolean = syncLock.withLock {
+    private fun cancelActiveSyncs() {
+        synchronized(syncJobsLock) { activeSyncs.toList() }.forEach { it.cancel() }
+    }
+
+    private suspend fun <T> withSyncLockPriority(block: suspend () -> T): T {
+        while (true) {
+            cancelActiveSyncs()
+            if (syncLock.tryLock()) {
+                return try {
+                    block()
+                } finally {
+                    syncLock.unlock()
+                }
+            }
+            val current = synchronized(syncJobsLock) { activeSyncs.toList() }
+            if (current.isEmpty()) return syncLock.withLock { block() }
+            current.forEach { it.cancel() }
+            current.forEach { it.join() }
+        }
+    }
+
+    internal suspend fun synchronize(retry: Boolean): Boolean = coroutineScope {
+        val task = async(start = CoroutineStart.LAZY) {
+            syncLock.withLock {
+                synchronizeLocked(retry)
+            }
+        }
+        synchronized(syncJobsLock) { activeSyncs.add(task) }
+        try {
+            task.await()
+        } catch (cancelled: CancellationException) {
+            currentCoroutineContext().ensureActive()
+            false
+        } finally {
+            synchronized(syncJobsLock) { activeSyncs.remove(task) }
+        }
+    }
+
+    private suspend fun synchronizeLocked(retry: Boolean): Boolean {
         initialized.await()
         var needsRetry = false
         accounts@ for (record in dao.accounts()) {
@@ -944,7 +990,7 @@ class MemaoRepository(
                 needsRetry = needsRetry || retryableSyncError(error)
             }
         }
-        needsRetry
+        return needsRetry
     }
 
     private suspend fun readSyncProgress(owner: Account, progress: SyncProgress, full: Boolean): SyncProgress {
