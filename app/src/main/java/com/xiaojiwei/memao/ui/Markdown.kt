@@ -54,14 +54,25 @@ private val markdownParser = Parser.builder()
 
 /** CommonMark is only parsed to native text. HTML is shown literally and is never executed. */
 @Composable
-fun Markdown(content: String, modifier: Modifier = Modifier, compact: Boolean = false) {
+fun Markdown(
+    content: String,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+    tags: List<String> = emptyList(),
+) {
     val root = remember(content) { markdownParser.parse(content) }
     val lines = remember(content) { content.lines() }
+    val tagStyle = memoBodyTextStyle().copy(
+        fontSize = if (compact) 14.sp else 15.sp,
+        fontWeight = FontWeight.Medium,
+        lineHeight = MemoTagHeight,
+    )
+    val tagContent = rememberTagInlineContent(tags, tagStyle)
     SelectionContainer(modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(if(compact) 6.dp else 12.dp)) {
             var child = root.firstChild
             while(child != null) {
-                MarkdownBlock(child, lines, compact)
+                MarkdownBlock(child, lines, compact, tags, tagContent)
                 child = child.next
             }
         }
@@ -159,6 +170,22 @@ private fun MemoTag(text: String, style: TextStyle) {
 }
 
 @Composable
+private fun rememberTagInlineContent(tags: List<String>, tagStyle: TextStyle): Map<String, InlineTextContent> {
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val uniqueTags = remember(tags) { tags.filter { it.isNotBlank() }.distinct() }
+    if (uniqueTags.isEmpty()) return emptyMap()
+    return buildMap(uniqueTags.size) {
+        for (tag in uniqueTags) {
+            val width = with(density) {
+                (measurer.measure(AnnotatedString("#$tag"), tagStyle).size.width + MemoTagPadding.roundToPx() * 2).toSp()
+            }
+            put(tag, InlineTextContent(Placeholder(width, MemoTagHeight, PlaceholderVerticalAlign.TextCenter)) { MemoTag(it, tagStyle) })
+        }
+    }
+}
+
+@Composable
 internal fun MemoMarkdown(
     content: String,
     onLongClick: ()->Unit,
@@ -178,11 +205,7 @@ internal fun MemoMarkdown(
     val heading=body.copy(fontSize=17.sp,fontWeight=FontWeight.Medium)
     val blocks=remember(content,c.ink,c.secondary,compact,tags) {memoTextBlocks(markdownParser.parse(content),content.lines(),c.ink,compact,tags,c.secondary)}
     val tagStyle=body.copy(fontWeight=FontWeight.Medium,lineHeight=MemoTagHeight)
-    val tagContent=mutableMapOf<String,InlineTextContent>()
-    for(tag in tags.filter {it.isNotBlank()}.distinct()) {
-        val width=with(density) {(measurer.measure(AnnotatedString("#"+tag),tagStyle).size.width+MemoTagPadding.roundToPx()*2).toSp()}
-        tagContent[tag]=InlineTextContent(Placeholder(width,MemoTagHeight,PlaceholderVerticalAlign.TextCenter)) {MemoTag(it,tagStyle)}
-    }
+    val tagContent=rememberTagInlineContent(tags,tagStyle)
     val iconSize=with(density) {body.fontSize.toDp()}.coerceAtLeast(MmIconSize.Toolbar)
     val markerLineHeight=with(density) {body.lineHeight.toDp()}.coerceAtLeast(iconSize)
     fun indentWidth(indent:MemoIndent)=when {
@@ -255,26 +278,65 @@ private fun source(node: Node, lines: List<String>): String = node.sourceSpans.j
 }
 
 @Composable
-private fun MarkdownBlock(node: Node, lines: List<String>, compact: Boolean) {
+private fun MarkdownText(
+    text: AnnotatedString,
+    color: Color,
+    style: TextStyle,
+    tagContent: Map<String, InlineTextContent>,
+) {
+    val overflowTags = remember(text) { mutableStateListOf<String>() }
+    val tagLinks = remember(text) { text.getStringAnnotations("tag", 0, text.length) }
+    Text(
+        text = text,
+        color = color,
+        style = style,
+        inlineContent = if (overflowTags.isEmpty()) tagContent else tagContent.filterKeys { it !in overflowTags },
+        onTextLayout = { layout ->
+            tagLinks.forEach { tag ->
+                if (tag.item !in overflowTags && layout.getBoundingBox(tag.start).right > layout.size.width) {
+                    overflowTags.add(tag.item)
+                }
+            }
+        },
+    )
+}
+
+@Composable
+private fun MarkdownBlock(
+    node: Node,
+    lines: List<String>,
+    compact: Boolean,
+    tags: List<String>,
+    tagContent: Map<String, InlineTextContent>,
+) {
     val c = LocalMemaoColors.current
     val body = if(compact) MaterialTheme.typography.bodyMedium.copy(fontSize=14.sp,lineHeight=26.sp)
         else MaterialTheme.typography.bodyLarge
     when(node) {
         is Heading -> {
             val raw = source(node, lines)
-            // Memos 0.31 disables Setext headings; preserve them as ordinary text here too.
             if(raw.lines().drop(1).any { it.trim().matches(Regex("=+|-+")) }) {
                 Text(raw,color=c.ink,style=body)
-            } else Text(inlineText(node,c.ink),color=c.ink,style=body.copy(
-                fontSize=(if(compact) 18 else 24).sp,
-                lineHeight=(if(compact) 28 else 34).sp,
-                fontWeight=FontWeight.Medium,
-            ))
+            } else MarkdownText(
+                inlineText(node,c.ink,tags=tags,tagColor=c.secondary),
+                color=c.ink,
+                style=body.copy(
+                    fontSize=(if(compact) 18 else 24).sp,
+                    lineHeight=(if(compact) 28 else 34).sp,
+                    fontWeight=FontWeight.Medium,
+                ),
+                tagContent=tagContent,
+            )
         }
-        is Paragraph -> Text(inlineText(node,c.ink),color=c.ink,style=body)
+        is Paragraph -> MarkdownText(
+            inlineText(node,c.ink,tags=tags,tagColor=c.secondary),
+            color=c.ink,
+            style=body,
+            tagContent=tagContent,
+        )
         is BlockQuote -> Row {
             Box(Modifier.width(2.dp).heightIn(min=28.dp).background(c.divider))
-            Column(Modifier.padding(start=14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) { Children(node,lines,compact) }
+            Column(Modifier.padding(start=14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) { Children(node,lines,compact,tags,tagContent) }
         }
         is BulletList, is OrderedList -> {
             var item=node.firstChild
@@ -282,7 +344,6 @@ private fun MarkdownBlock(node: Node, lines: List<String>, compact: Boolean) {
             Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 while(item!=null) {
                     val current=item
-                    // CommonMark prepends the marker to ListItem, before its Paragraph.
                     val task=current.firstChild as? TaskListItemMarker
                     Row {
                         if(task!=null) {
@@ -295,28 +356,34 @@ private fun MarkdownBlock(node: Node, lines: List<String>, compact: Boolean) {
                                 LineIcon(if(task.isChecked)MmIcon.CHECKED else MmIcon.UNCHECKED,Modifier.size(iconSize),c.secondary)
                             }
                         } else Text(if(node is OrderedList) "${index++}.  " else "•  ",color=c.secondary,style=body)
-                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) { Children(current,lines,compact) }
+                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) { Children(current,lines,compact,tags,tagContent) }
                     }
                     item=current.next
                 }
             }
         }
-        is TaskListItemMarker -> Unit // The list row renders its read-only icon.
+        is TaskListItemMarker -> Unit
         is ThematicBreak -> MmRule()
         is FencedCodeBlock -> Text(source(node,lines).ifBlank { node.literal },color=c.secondary,style=body)
         is IndentedCodeBlock -> Text(source(node,lines).ifBlank { node.literal },color=c.secondary,style=body)
         is HtmlBlock -> Text(node.literal.trimEnd(),color=c.secondary,style=body)
         else -> {
-            if(node.firstChild!=null) Column { Children(node,lines,compact) }
+            if(node.firstChild!=null) Column { Children(node,lines,compact,tags,tagContent) }
             else source(node,lines).takeIf { it.isNotBlank() }?.let { Text(it,color=c.ink,style=body) }
         }
     }
 }
 
 @Composable
-private fun Children(node: Node, lines: List<String>, compact: Boolean) {
+private fun Children(
+    node: Node,
+    lines: List<String>,
+    compact: Boolean,
+    tags: List<String>,
+    tagContent: Map<String, InlineTextContent>,
+) {
     var child=node.firstChild
-    while(child!=null) { MarkdownBlock(child,lines,compact);child=child.next }
+    while(child!=null) { MarkdownBlock(child,lines,compact,tags,tagContent);child=child.next }
 }
 
 private fun inlineText(node: Node, color: Color, nativeLinks: Boolean = true, tags: List<String> = emptyList(), tagColor: Color = color): AnnotatedString {

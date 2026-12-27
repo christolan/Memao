@@ -28,8 +28,10 @@ object DomainRules {
             (if (query.untagged) memo.tags.isEmpty() else query.tag == null || query.tag in memo.tags) &&
             asciiFold(memo.content).contains(asciiFold(query.keyword))
 
+    private val tagPattern = Regex("""(?<![\p{L}\p{N}_/#])#([\p{L}\p{N}_-]+(?:/[\p{L}\p{N}_-]+)*)(?=$|[^\p{L}\p{N}_/-])""")
+
     fun extractTags(content: String): List<String> =
-        Regex("""(?:^|\s)#([\p{L}\p{N}_-]+)""").findAll(content).map { it.groupValues[1] }.distinct().toList()
+        tagPattern.findAll(content).map { it.groupValues[1] }.distinct().toList()
 
     fun renderTemplate(content: String, date: LocalDate = LocalDate.now()): String = content
         .replace("{YYYY}", date.year.toString().padStart(4, '0'))

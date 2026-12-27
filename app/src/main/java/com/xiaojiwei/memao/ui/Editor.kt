@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.xiaojiwei.memao.domain.DomainRules
 import com.xiaojiwei.memao.media.AudioState
 import com.xiaojiwei.memao.model.Draft
 import com.xiaojiwei.memao.ui.theme.LocalMemaoColors
@@ -149,7 +150,11 @@ fun EditorPage(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         if (preview) {
-                            if (draft.content.isNotBlank()) Markdown(draft.content)
+                            val previewTags = remember(draft.content, draft.baseMemo) {
+                                if (draft.baseMemo != null && draft.content == draft.baseMemo.content) draft.baseMemo.tags
+                                else (DomainRules.extractTags(draft.content) + draft.baseMemo?.tags.orEmpty()).distinct()
+                            }
+                            if (draft.content.isNotBlank()) Markdown(draft.content, tags = previewTags)
                             else if (draft.attachments.isEmpty()) Text("预览会显示在这里", color = c.secondary, style = MaterialTheme.typography.bodyMedium)
                         } else BasicTextField(
                             state = input,

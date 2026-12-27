@@ -432,11 +432,10 @@ class MemaoViewModel(
     fun togglePreview() {
         val input=editorInput?:return
         if(shellState.preview) {
-            // Removing the text field for preview can collapse its selection on focus loss.
             previewSelection?.let {range->if(input.selection!=range)input.edit {selection=range}}
             previewSelection=null
         } else previewSelection=input.selection
-        shellState=shellState.copy(preview=!shellState.preview)
+        shellState=shellState.copy(editor=currentEditor()?:shellState.editor,preview=!shellState.preview)
     }
     fun format(prefix:String,suffix:String="") {
         editorInput?.edit {
